@@ -1,0 +1,770 @@
+/* ==========================================================================
+   Periodic Table 3D Module Stylesheet (css/periodic-table.css)
+   Designed for edgarfigueira.github.io/portfolio/ editorial system
+   Full Desktop, Tablet (<= 1100px), and Mobile (<= 680px) responsiveness
+   ========================================================================== */
+
+:root {
+  /* Restrained mineralogical / cartographic category palette (Light) */
+  --pt-alkali: #b84437;
+  --pt-alkaline: #c26a27;
+  --pt-transition: #36628c;
+  --pt-post: #2c7a7b;
+  --pt-metalloid: #2d7d63;
+  --pt-nonmetal: #3b7a47;
+  --pt-halogen: #9e7b1b;
+  --pt-noble: #6d4c94;
+  --pt-lanthanide: #9c4668;
+  --pt-actinide: #a63a50;
+}
+
+html[data-theme="dark"] {
+  --pt-alkali: #e06d5f;
+  --pt-alkaline: #e08b49;
+  --pt-transition: #659ad2;
+  --pt-post: #4db3b5;
+  --pt-metalloid: #4dbd98;
+  --pt-nonmetal: #5fb870;
+  --pt-halogen: #d4ae3b;
+  --pt-noble: #a782d4;
+  --pt-lanthanide: #d47298;
+  --pt-actinide: #de687f;
+}
+
+.pt-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Wide container option for 18-col table + 3D side panel on desktop */
+.pt-shell {
+  max-width: 1380px;
+}
+
+/* Sticky Toolbar (matches .filters in portfolio works.html) */
+.pt-toolbar {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.1fr) auto auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.pt-temp-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pt-temp-box strong {
+  color: var(--text);
+  font-weight: 620;
+  min-width: 92px;
+  text-align: right;
+}
+
+.pt-temp-box input[type="range"] {
+  width: 92px;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+
+.pt-view-switch {
+  display: none;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+  height: 38px;
+}
+
+.pt-view-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pt-view-switch button.is-active {
+  background: var(--invert);
+  color: var(--invtext);
+}
+
+/* Category Filter Strip — horizontally scrollable on touch devices */
+.pt-legend-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.pt-chip:hover {
+  color: var(--text);
+  border-color: var(--line2);
+}
+
+.pt-chip.is-active {
+  color: var(--text);
+  border-color: var(--chip-color, var(--text));
+  background: color-mix(in srgb, var(--chip-color, var(--text)) 14%, var(--paper));
+  font-weight: 650;
+}
+
+.pt-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--chip-color, var(--text));
+}
+
+/* Split Layout: Table Left + Sticky 3D Lab Stage Right */
+.pt-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.92fr);
+  gap: 34px;
+  align-items: start;
+}
+
+.pt-table-col {
+  min-width: 0;
+}
+
+.pt-scroll-wrap {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding-bottom: 8px;
+}
+
+.pt-grid {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(39px, 1fr));
+  grid-template-rows: repeat(7, minmax(49px, auto)) 10px repeat(2, minmax(49px, auto));
+  gap: 3px;
+  min-width: 736px;
+}
+
+/* Mobile Compact Card-List Alternative (when toggled on phone/tablet) */
+.pt-grid.is-list-view {
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  grid-template-rows: auto;
+  gap: 6px;
+}
+
+.pt-grid.is-list-view .pt-cell {
+  grid-row: auto !important;
+  grid-column: auto !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 6px 10px;
+}
+
+.pt-grid.is-list-view .pt-placeholder {
+  display: none;
+}
+
+.pt-grid.is-list-view .pt-cell-name {
+  font-size: 11px;
+  max-width: 78px;
+}
+
+.pt-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 5px;
+  min-height: 50px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--el-color) 40%, var(--line));
+  background: color-mix(in srgb, var(--el-color) 9%, var(--paper));
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, opacity 0.15s ease;
+}
+
+.pt-cell:hover {
+  border-color: var(--el-color);
+  background: color-mix(in srgb, var(--el-color) 18%, var(--paper));
+  z-index: 4;
+}
+
+.pt-cell.is-selected {
+  border-color: var(--text);
+  outline: 1.5px solid var(--text);
+  outline-offset: 0;
+  background: color-mix(in srgb, var(--el-color) 24%, var(--paper));
+  z-index: 5;
+}
+
+.pt-cell.is-dimmed {
+  opacity: 0.2;
+  filter: grayscale(0.75);
+}
+
+.pt-cell-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+}
+
+.pt-cell-z {
+  font-size: 9.5px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.pt-phase {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.pt-phase--solid { background: var(--muted); }
+.pt-phase--liquid { background: #2b7ab8; }
+.pt-phase--gas { background: #c27c1b; }
+.pt-phase--unknown { border: 1px dashed var(--muted); background: transparent; }
+
+html[data-theme="dark"] .pt-phase--liquid { background: #58a6e8; }
+html[data-theme="dark"] .pt-phase--gas { background: #e6a23c; }
+
+.pt-cell-sym {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.pt-cell-name {
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pt-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line2);
+  border-radius: 2px;
+  color: var(--muted);
+  font-size: 9.5px;
+  text-align: center;
+  line-height: 1.2;
+  padding: 2px;
+}
+
+.pt-table-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pt-phase-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pt-phase-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ==========================================================================
+   Right Column: Editorial 3D Scientific Inspector Stage
+   ========================================================================== */
+.pt-lab {
+  position: sticky;
+  top: 78px;
+  border-top: 1px solid var(--line2);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Quick Element Stepper Bar (ideal for thumb navigation on phone & tablet) */
+.pt-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-step-btn {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pt-step-btn:hover {
+  border-color: var(--text);
+}
+
+.pt-quick-select {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--text);
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* Element Hero Header */
+.pt-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pt-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pt-symbol-tile {
+  width: 58px;
+  height: 58px;
+  border: 1.5px solid var(--hero-color, var(--text));
+  background: color-mix(in srgb, var(--hero-color, var(--text)) 12%, var(--paper));
+  border-radius: 3px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.pt-symbol-tile .z {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.pt-symbol-tile .sym {
+  font-size: 23px;
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.pt-hero-titles {
+  min-width: 0;
+}
+
+.pt-hero-titles h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 690;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.pt-hero-meta {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.pt-cat-tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1.5px solid var(--hero-color, var(--line2));
+  padding-bottom: 1px;
+}
+
+/* 4 Visualization Mode Tabs */
+.pt-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pt-modes button {
+  min-height: 36px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.pt-modes button:hover {
+  color: var(--text);
+  border-color: var(--line2);
+}
+
+.pt-modes button.is-active {
+  background: var(--invert);
+  color: var(--invtext);
+  border-color: var(--invert);
+}
+
+/* 3D Canvas Viewport */
+.pt-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  background: var(--paper);
+  border-top: 1px solid var(--line2);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.pt-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  /* Critical for mobile/tablet: 1-finger drag rotates 3D without scrolling page, 2-finger pinches */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pt-canvas-wrap canvas:active {
+  cursor: grabbing;
+}
+
+.pt-hud {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.pt-hud-card {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+  color: var(--muted);
+  max-width: 68%;
+}
+
+.pt-hud-card strong {
+  display: block;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.pt-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.pt-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pt-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  min-height: 28px;
+}
+
+.pt-toggles input[type="checkbox"] {
+  accent-color: var(--text);
+  width: 15px;
+  height: 15px;
+}
+
+/* Isotope Selector Strip */
+.pt-isotopes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+}
+
+.pt-isotopes strong {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.pt-iso-btn {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pt-iso-btn.is-active {
+  background: var(--invert);
+  color: var(--invtext);
+  border-color: var(--invert);
+  font-weight: 600;
+}
+
+/* Editorial Data Sheet Grid */
+.pt-props {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.pt-prop {
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-prop span {
+  display: block;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.pt-prop strong {
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--text);
+}
+
+.pt-summary {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+.pt-summary strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* Mobile Floating Quick-Jump Pill */
+.pt-mobile-fab {
+  display: none;
+}
+
+/* ==========================================================================
+   Tablet & Mobile Breakpoints
+   ========================================================================== */
+@media (max-width: 1160px) {
+  .pt-workspace {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  /* On tablet & mobile, place the 3D Lab Stage ABOVE or easily reachable,
+     and remove sticky locking so both sections breathe naturally */
+  .pt-lab {
+    position: static;
+    order: -1;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--line2);
+    padding: 16px;
+    border-radius: 2px;
+  }
+
+  .pt-toolbar {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .pt-view-switch {
+    display: inline-flex;
+  }
+
+  .pt-mobile-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 90;
+    height: 40px;
+    padding: 0 14px;
+    background: var(--invert);
+    color: var(--invtext);
+    border: 1px solid var(--invert);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 760px) {
+  .pt-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pt-toolbar .search-input {
+    grid-column: 1 / -1;
+  }
+
+  .pt-temp-box {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .pt-temp-box input[type="range"] {
+    flex: 1;
+    width: auto;
+  }
+
+  .pt-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pt-modes button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  .pt-canvas-wrap {
+    height: 300px;
+  }
+
+  .pt-grid {
+    grid-template-columns: repeat(18, minmax(42px, 1fr));
+    min-width: 790px;
+  }
+}
+
+@media (max-width: 520px) {
+  .pt-lab {
+    padding: 12px;
+  }
+
+  .pt-props {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pt-canvas-wrap {
+    height: 275px;
+  }
+
+  .pt-step-btn span {
+    display: none;
+  }
+
+  .pt-hud {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pt-hud-card {
+    max-width: 100%;
+    padding: 4px 7px;
+  }
+}

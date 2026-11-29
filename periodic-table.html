@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="styles.css" rel="stylesheet"/>
+<link href="css/periodic-table.css" rel="stylesheet"/>
+<meta content="Explorador interativo 3D da Tabela Periódica — estrutura nuclear em aglomerados, nuclídeos cosmogénicos, orbitais quânticas, redes cristalinas e espetros óticos." data-i18n-content="ptable_meta_description" name="description"/>
+<title data-i18n="ptable_meta_title">Tabela Periódica 3D · Edgar Figueira</title>
+<link data-site-favicon="1" href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<!-- SEO & social metadata -->
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
+<meta name="author" content="Edgar Figueira"/>
+<link rel="canonical" href="https://edgarfigueira.github.io/portfolio/periodic-table.html" data-seo-canonical="1"/>
+<meta property="og:type" content="website" data-seo-og-type="1"/>
+<meta property="og:site_name" content="Edgar Figueira · Scientific Portfolio" data-seo-site-name="1"/>
+<meta property="og:title" content="Tabela Periódica 3D · Edgar Figueira" data-seo-title="1"/>
+<meta property="og:description" content="Explorador interativo 3D da Tabela Periódica — estrutura nuclear em aglomerados, nuclídeos cosmogénicos, orbitais quânticas, redes cristalinas e espetros óticos." data-seo-description="1"/>
+<meta property="og:url" content="https://edgarfigueira.github.io/portfolio/periodic-table.html" data-seo-url="1"/>
+<meta property="og:locale" content="pt_PT" data-seo-locale="1"/>
+<meta property="og:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-image="1"/>
+<meta property="og:image:alt" content="Edgar Figueira" data-seo-image-alt="1"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Tabela Periódica 3D · Edgar Figueira" data-seo-twitter-title="1"/>
+<meta name="twitter:description" content="Explorador interativo 3D da Tabela Periódica — estrutura nuclear em aglomerados, nuclídeos cosmogénicos, orbitais quânticas, redes cristalinas e espetros óticos." data-seo-twitter-description="1"/>
+<meta name="twitter:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-twitter-image="1"/>
+<!-- End SEO & social metadata -->
+</head>
+<body>
+<a class="skip-link" data-i18n="skip" href="#main"></a>
+<header class="site-header">
+<nav aria-label="Navegação principal" class="navbar" data-i18n-aria="nav_primary">
+<a class="brand" href="index.html"><span class="brand-mark" data-profile-mark="1">EF</span><span data-profile-name="1">Edgar Figueira</span></a>
+<div class="nav-links" id="navLinks">
+<a data-i18n="nav_home" href="index.html"></a><a data-i18n="nav_works" href="works.html"></a><a data-i18n="nav_research" href="research.html"></a><a aria-current="page" data-i18n="nav_lab" href="lab.html"></a><a data-i18n="nav_atlas" href="atlas.html"></a><a data-i18n="nav_mobility" href="mobility.html"></a><a data-i18n="nav_training" href="training.html"></a><a data-i18n="nav_cv" href="cv.html"></a><a data-i18n="nav_contact" href="contact.html"></a>
+</div>
+<div class="nav-actions">
+<select aria-label="Selecionar idioma" class="lang-select" data-i18n-aria="language_select" id="languageSelect">
+<option value="pt">PT</option>
+<option value="es">ES</option>
+<option value="en">EN</option>
+<option value="de">DE</option>
+<option value="fr">FR</option>
+<option value="it">IT</option>
+<option value="no">NO</option>
+<option value="zh">中文</option></select><button class="icon-btn" data-i18n-aria="theme" id="themeToggle">◐</button><button aria-expanded="false" class="icon-btn menu-btn" data-i18n-aria="menu" id="menuToggle">☰</button>
+</div>
+</nav>
+</header>
+<main id="main">
+<section class="page-hero">
+<div class="shell pt-shell">
+<nav aria-label="Lab" class="lab-subnav">
+<a class="lab-subnav-back" href="lab.html">← <span data-i18n="nav_lab">Lab</span></a>
+<span aria-hidden="true" class="lab-subnav-sep">/</span>
+<div class="lab-subnav-tabs">
+<a data-i18n="nav_terms" href="terminology.html"></a>
+<a aria-current="page" data-i18n="nav_ptable" href="periodic-table.html"></a>
+</div>
+</nav>
+<div class="kicker" data-pt-i18n="kicker">Física Atómica · Nuclídeos Cosmogénicos · Mineralogia</div>
+<h1 data-pt-i18n="pageTitle">Tabela Periódica 3D</h1>
+<p data-pt-i18n="pageIntro">Visualização tridimensional interativa de todos os 118 elementos: orbitais quânticas de valência, empacotamento nuclear e isótopos cosmogénicos (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), células unitárias cristalinas, estrutura de bandas e espetros de emissão.</p>
+</div>
+</section>
+<section class="section">
+<div class="shell pt-shell">
+<div class="pt-toolbar">
+<input class="search-input" id="pt-search" placeholder="Pesquisar nome, símbolo ou número atómico Z…" type="search"/>
+<select aria-label="Color Mode" class="filter-select" id="pt-color-mode">
+<option data-pt-i18n="colorCategory" value="category">Cor: Família química</option>
+<option data-pt-i18n="colorEneg" value="eneg">Cor: Eletronegatividade</option>
+<option data-pt-i18n="colorRadius" value="radius">Cor: Raio atómico</option>
+<option data-pt-i18n="colorIE1" value="ie1">Cor: 1.ª Energia de ionização</option>
+<option data-pt-i18n="colorMelt" value="melt">Cor: Ponto de fusão</option>
+</select>
+<div class="pt-temp-box">
+<span data-pt-i18n="tempLabel">Temperatura</span>
+<input id="pt-temp-slider" max="6000" min="0" step="10" type="range" value="298"/>
+<strong class="pt-mono" id="pt-temp-readout">298 K (25°C)</strong>
+</div>
+<div aria-label="Layout Mode" class="pt-view-switch" role="group">
+<button class="is-active" data-pt-i18n="viewGrid" id="pt-view-grid" type="button">18×7</button>
+<button data-pt-i18n="viewList" id="pt-view-list" type="button">Lista</button>
+</div>
+</div>
+<div class="pt-legend-strip" id="pt-legend"></div>
+<div class="pt-workspace">
+<div class="pt-table-col" id="pt-table-anchor">
+<div class="pt-scroll-wrap">
+<div aria-label="Periodic Table of Elements" class="pt-grid" id="pt-grid"></div>
+</div>
+<div class="pt-table-meta">
+<div class="pt-phase-key">
+<span><i class="pt-phase pt-phase--solid"></i> <em data-pt-i18n="phaseSolid" style="font-style:normal;">Sólido</em></span>
+<span><i class="pt-phase pt-phase--liquid"></i> <em data-pt-i18n="phaseLiquid" style="font-style:normal;">Líquido</em></span>
+<span><i class="pt-phase pt-phase--gas"></i> <em data-pt-i18n="phaseGas" style="font-style:normal;">Gás</em></span>
+<span><i class="pt-phase pt-phase--unknown"></i> <em data-pt-i18n="phaseUnknown" style="font-style:normal;">Previsto</em></span>
+</div>
+<span data-pt-i18n="tableHint" id="pt-table-hint">Toque ou clique num elemento para inspecionar o modelo 3D</span>
+</div>
+</div>
+<aside class="pt-lab" id="pt-lab-anchor">
+<div class="pt-stepper">
+<button class="pt-step-btn" id="pt-prev" type="button">‹ <span data-pt-i18n="prevEl">Anterior</span></button>
+<select aria-label="Select Element" class="pt-quick-select pt-mono" id="pt-quick-select"></select>
+<button class="pt-step-btn" id="pt-next" type="button"><span data-pt-i18n="nextEl">Seguinte</span> ›</button>
+</div>
+<div class="pt-hero">
+<div class="pt-hero-left">
+<div class="pt-symbol-tile" id="pt-hero-tile">
+<span class="z pt-mono" id="pt-hero-z">4</span>
+<span class="sym" id="pt-hero-sym">Be</span>
+</div>
+<div class="pt-hero-titles">
+<h2 id="pt-hero-name">Berílio</h2>
+<div class="pt-hero-meta">
+<span class="pt-cat-tag" id="pt-hero-cat">Alcalino-terroso</span>
+<span class="pt-mono" id="pt-hero-mass">9.0122 u</span>
+<span id="pt-hero-phase">Sólido</span>
+</div>
+</div>
+</div>
+<button class="text-action" data-pt-i18n="resetView" id="pt-reset-3d" type="button">Repor 3D</button>
+</div>
+<div class="pt-modes" id="pt-modes">
+<button class="is-active" data-mode="atom" data-pt-i18n="modeAtom" type="button">Átomo &amp; Orbitais</button>
+<button data-mode="nucleus" data-pt-i18n="modeNucleus" type="button">Núcleo 3D</button>
+<button data-mode="crystal" data-pt-i18n="modeCrystal" type="button">Cristal &amp; Bandas</button>
+<button data-mode="spectrum" data-pt-i18n="modeSpectrum" type="button">Espetro &amp; Período</button>
+</div>
+<div class="pt-canvas-wrap">
+<canvas id="viz-canvas"></canvas>
+<div class="pt-hud">
+<div class="pt-hud-card">
+<strong id="pt-hud-title">Camadas Atómicas 3D</strong>
+<span id="pt-hud-sub">[He] 2s²</span>
+</div>
+<div class="pt-hud-card pt-mono" id="pt-hud-right">Z=4 · Bloco S</div>
+</div>
+</div>
+<div class="pt-stage-bar">
+<div class="pt-toggles">
+<label>
+<input checked="" id="pt-chk-cloud" type="checkbox"/>
+<span data-pt-i18n="toggleCloud">Nuvem quântica / campo</span>
+</label>
+<label>
+<input checked="" id="pt-chk-spin" type="checkbox"/>
+<span data-pt-i18n="toggleSpin">Auto-rotação</span>
+</label>
+</div>
+<span class="pt-mono" data-pt-i18n="dragHint" style="font-size:10.5px;">Arraste 1 dedo · Pinça 2 dedos / Scroll zoom</span>
+</div>
+<div class="pt-isotopes" id="pt-isotopes"></div>
+<div class="pt-props" id="pt-props"></div>
+<p class="pt-summary" id="pt-summary"></p>
+</aside>
+</div>
+</div>
+</section>
+</main>
+<button class="pt-mobile-fab" id="pt-mobile-fab" type="button">Tabela ↓</button>
+<footer>
+<div class="shell pt-shell footer-row">
+<span><span data-i18n="footer"></span> · <span data-current-year=""></span></span>
+<div class="footer-links">
+<a data-i18n="nav_contact" href="contact.html"></a><a data-profile-link="orcid" href="https://orcid.org/0000-0001-9567-1648" rel="noopener" target="_blank">ORCID</a><a data-profile-link="researchgate" href="https://www.researchgate.net/profile/Edgar-Figueira-2" rel="noopener" target="_blank">ResearchGate</a><a data-profile-link="googleScholar" href="https://scholar.google.com/citations?user=lm7kI1sAAAAJ&amp;hl=pt-PT&amp;oi=ao" rel="noopener" target="_blank">Google Scholar</a><a data-profile-link="cegot" href="https://cegot.pt/pt/membros/edgar-junceiro-ramos-carneiro-figueira" rel="noopener" target="_blank">CEGOT</a>
+</div>
+</div>
+</footer>
+<script src="js/data-loader.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ptable-i18n.js"></script>
+<script src="js/ptable-elements.js"></script>
+<script src="js/ptable-elements-i18n.js"></script>
+<script src="js/ptable-viz3d.js"></script>
+<script src="js/ptable-app.js"></script>
+</body>
+</html>

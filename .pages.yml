@@ -542,7 +542,9 @@ content:
       - { name: code_works, label: Works HTML, type: file, path: works.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_work, label: Work detail HTML, type: file, path: work.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_research, label: Research HTML, type: file, path: research.html, format: code, operations: { create: false, rename: false, delete: false } }
+      - { name: code_lab, label: Lab Hub HTML, type: file, path: lab.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_terms, label: Terminology HTML, type: file, path: terminology.html, format: code, operations: { create: false, rename: false, delete: false } }
+      - { name: code_ptable, label: Periodic Table 3D HTML, type: file, path: periodic-table.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_atlas, label: Atlas HTML, type: file, path: atlas.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_mobility, label: Mobility HTML, type: file, path: mobility.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_training, label: Training HTML, type: file, path: training.html, format: code, operations: { create: false, rename: false, delete: false } }

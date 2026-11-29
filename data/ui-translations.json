@@ -2737,5 +2737,159 @@
     "it": "Visualizzazioni",
     "no": "Visninger",
     "zh": "浏览量"
+  },
+  {
+    "key": "nav_lab",
+    "pt": "Lab",
+    "en": "Lab",
+    "es": "Lab",
+    "de": "Lab",
+    "fr": "Lab",
+    "it": "Lab",
+    "no": "Lab",
+    "zh": "实验室"
+  },
+  {
+    "key": "nav_ptable",
+    "pt": "Tabela 3D",
+    "en": "3D Table",
+    "es": "Tabla 3D",
+    "de": "3D-PSE",
+    "fr": "Tableau 3D",
+    "it": "Tavola 3D",
+    "no": "3D-tabell",
+    "zh": "三维周期表"
+  },
+  {
+    "key": "lab_meta_title",
+    "pt": "Lab · Edgar Figueira",
+    "en": "Lab · Edgar Figueira",
+    "es": "Lab · Edgar Figueira",
+    "de": "Lab · Edgar Figueira",
+    "fr": "Lab · Edgar Figueira",
+    "it": "Lab · Edgar Figueira",
+    "no": "Lab · Edgar Figueira",
+    "zh": "实验室 · Edgar Figueira"
+  },
+  {
+    "key": "lab_meta_description",
+    "pt": "Lab — ferramentas científicas interativas: terminologia paleoglaciária multilingue e explorador 3D da Tabela Periódica e nuclídeos cosmogénicos.",
+    "en": "Lab — interactive scientific tools: multilingual palaeoglacial terminology and 3D Periodic Table & cosmogenic nuclides explorer.",
+    "es": "Lab — herramientas científicas interactivas: terminología paleoglaciar multilingüe y explorador 3D de la Tabla Periódica y núclidos cosmogénicos.",
+    "de": "Lab — interaktive wissenschaftliche Werkzeuge: mehrsprachige paläoglaziale Terminologie sowie 3D-Periodensystem und kosmogene Nuklide.",
+    "fr": "Lab — outils scientifiques interactifs : terminologie paléoglaciaire multilingue et explorateur 3D du tableau périodique et des nucléides cosmogéniques.",
+    "it": "Lab — strumenti scientifici interattivi: terminologia paleoglaciale multilingue ed esploratore 3D della Tavola Periodica e dei nuclidi cosmogenici.",
+    "no": "Lab — interaktive vitenskapelige verktøy: flerspråklig paleoglasial terminologi og 3D-utforsker for periodesystemet og kosmogene nuklider.",
+    "zh": "实验室 — 交互式科学工具：多语种古冰川术语库以及三维元素周期表与宇宙成因核素探索器。"
+  },
+  {
+    "key": "lab_intro",
+    "pt": "Instrumentos interativos de referência terminológica, estrutura atómica, mineralogia e nuclídeos cosmogénicos.",
+    "en": "Interactive tools for controlled terminology, atomic structure, mineralogy, and cosmogenic nuclides.",
+    "es": "Instrumentos interactivos de referencia terminológica, estructura atómica, mineralogía y núclidos cosmogénicos.",
+    "de": "Interaktive Werkzeuge für kontrollierte Fachbegriffe, Atomstruktur, Mineralogie und kosmogene Nuklide.",
+    "fr": "Instruments interactifs de référence terminologique, structure atomique, minéralogie et nucléides cosmogéniques.",
+    "it": "Strumenti interattivi di riferimento terminologico, struttura atomica, mineralogia e nuclidi cosmogenici.",
+    "no": "Interaktive verktøy for kontrollert terminologi, atomstruktur, mineralogi og kosmogene nuklider.",
+    "zh": "涵盖受控术语参考、原子结构、矿物学与宇宙成因核素的交互式工具。"
+  },
+  {
+    "key": "lab_terms_badge",
+    "pt": "Glossário controlado",
+    "en": "Controlled glossary",
+    "es": "Glosario controlado",
+    "de": "Kontrolliertes Glossar",
+    "fr": "Glossaire contrôlé",
+    "it": "Glossario controllato",
+    "no": "Kontrollert ordliste",
+    "zh": "受控术语库"
+  },
+  {
+    "key": "lab_terms_count_unit",
+    "pt": "termos",
+    "en": "terms",
+    "es": "términos",
+    "de": "Begriffe",
+    "fr": "termes",
+    "it": "termini",
+    "no": "termer",
+    "zh": "词条"
+  },
+  {
+    "key": "lab_terms_desc",
+    "pt": "Vocabulário técnico comparativo em oito idiomas para formas de relevo glaciário, processos criogénicos e reconstrução paleoglaciária.",
+    "en": "Comparative technical vocabulary across eight languages for glacial landforms, cryogenic processes, and palaeoglacial reconstruction.",
+    "es": "Vocabulario técnico comparativo en ocho idiomas sobre formas glaciares, procesos criogénicos y reconstrucción paleoglaciar.",
+    "de": "Vergleichendes Fachvokabular in acht Sprachen zu glazialen Reliefformen, kryogenen Prozessen und paläoglazialer Rekonstruktion.",
+    "fr": "Vocabulaire technique comparatif en huit langues pour les formes glaciaires, les processus cryogéniques et la reconstruction paléoglaciaire.",
+    "it": "Vocabolario tecnico comparativo in otto lingue per forme glaciali, processi criogenici e ricostruzione paleoglaciale.",
+    "no": "Komparativt fagvokabular på åtte språk for glasiale landformer, kryogene prosesser og paleoglasial rekonstruksjon.",
+    "zh": "涵盖冰川地貌、冰缘过程与古冰川重建的八语种对比专业词汇库。"
+  },
+  {
+    "key": "lab_ptable_badge",
+    "pt": "118 elementos · 3D",
+    "en": "118 elements · 3D",
+    "es": "118 elementos · 3D",
+    "de": "118 Elemente · 3D",
+    "fr": "118 éléments · 3D",
+    "it": "118 elementi · 3D",
+    "no": "118 grunnstoffer · 3D",
+    "zh": "118 种元素 · 3D"
+  },
+  {
+    "key": "lab_ptable_title",
+    "pt": "Tabela Periódica 3D",
+    "en": "3D Periodic Table",
+    "es": "Tabla Periódica 3D",
+    "de": "3D-Periodensystem",
+    "fr": "Tableau Périodique 3D",
+    "it": "Tavola Periodica 3D",
+    "no": "3D-periodesystem",
+    "zh": "三维元素周期表"
+  },
+  {
+    "key": "lab_ptable_desc",
+    "pt": "Simulação tridimensional de orbitais quânticas, empacotamento nuclear, isótopos cosmogénicos (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), redes cristalinas e espetros óticos.",
+    "en": "Three-dimensional simulation of quantum orbitals, nuclear packing, cosmogenic isotopes (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), crystal lattices, and optical spectra.",
+    "es": "Simulación tridimensional de orbitales cuánticos, empaquetamiento nuclear, isótopos cosmogénicos (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), redes cristalinas y espectros ópticos.",
+    "de": "Dreidimensionale Simulation von Quantenorbitalen, Kernpackung, kosmogenen Isotopen (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), Kristallgittern und optischen Spektren.",
+    "fr": "Simulation tridimensionnelle des orbitales quantiques, de l’empilement nucléaire, des isotopes cosmogéniques (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), des réseaux cristallins et des spectres optiques.",
+    "it": "Simulazione tridimensionale di orbitali quantici, impacchettamento nucleare, isotopi cosmogenici (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), reticoli cristallini e spettri ottici.",
+    "no": "Tredimensjonal simulering av kvanteorbitaler, kjernepakking, kosmogene isotoper (¹⁰Be, ¹⁴C, ²⁶Al, ³⁶Cl), krystallgitter og optiske spektre.",
+    "zh": "量子轨道、原子核堆积、宇宙成因同位素（¹⁰Be、¹⁴C、²⁶Al、³⁶Cl）、晶格结构与光学光谱的三维模拟。"
+  },
+  {
+    "key": "lab_open",
+    "pt": "Abrir",
+    "en": "Open",
+    "es": "Abrir",
+    "de": "Öffnen",
+    "fr": "Ouvrir",
+    "it": "Apri",
+    "no": "Åpne",
+    "zh": "打开"
+  },
+  {
+    "key": "ptable_meta_title",
+    "pt": "Tabela Periódica 3D · Edgar Figueira",
+    "en": "3D Periodic Table · Edgar Figueira",
+    "es": "Tabla Periódica 3D · Edgar Figueira",
+    "de": "3D-Periodensystem · Edgar Figueira",
+    "fr": "Tableau Périodique 3D · Edgar Figueira",
+    "it": "Tavola Periodica 3D · Edgar Figueira",
+    "no": "3D-periodesystem · Edgar Figueira",
+    "zh": "三维元素周期表 · Edgar Figueira"
+  },
+  {
+    "key": "ptable_meta_description",
+    "pt": "Explorador interativo 3D da Tabela Periódica — estrutura nuclear em aglomerados, nuclídeos cosmogénicos, orbitais quânticas, redes cristalinas e espetros óticos.",
+    "en": "Interactive 3D Periodic Table explorer — clustered nuclear structure, cosmogenic nuclides, quantum orbitals, crystal lattices, and optical spectra.",
+    "es": "Explorador interactivo 3D de la Tabla Periódica — estructura nuclear en cúmulos, núclidos cosmogénicos, orbitales cuánticos, redes cristalinas y espectros ópticos.",
+    "de": "Interaktives 3D-Periodensystem — Kernclusterstruktur, kosmogene Nuklide, Quantenorbitale, Kristallgitter und optische Spektren.",
+    "fr": "Explorateur interactif 3D du tableau périodique — structure nucléaire en agrégats, nucléides cosmogéniques, orbitales quantiques, réseaux cristallins et spectres optiques.",
+    "it": "Esploratore interattivo 3D della Tavola Periodica — struttura nucleare a cluster, nuclidi cosmogenici, orbitali quantici, reticoli cristallini e spettri ottici.",
+    "no": "Interaktiv 3D-utforsker for periodesystemet — klyngekjernefysikk, kosmogene nuklider, kvanteorbitaler, krystallgitter og optiske spektre.",
+    "zh": "交互式三维元素周期表探索器——团簇核结构、宇宙成因核素、量子轨道、晶格与光学光谱。"
   }
 ]
