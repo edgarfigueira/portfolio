@@ -259,12 +259,10 @@ export function initTutorial({ sheetController }) {
     if (activeIndex >= 0) renderStep(activeIndex);
   });
 
-  // Auto-start gently on first standalone visit; inside embedded portfolio iframe wait for `?` click
-  if (!isEmbeddedMode() && !hasCompletedBefore()) {
-    window.setTimeout(() => {
-      if (activeIndex < 0) start();
-    }, 900);
-  }
+  // Always start guided tutorial on page load
+  window.setTimeout(() => {
+    if (activeIndex < 0) start();
+  }, 900);
 
   return { start, close, isOpen };
 }
