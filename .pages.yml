@@ -545,6 +545,7 @@ content:
       - { name: code_lab, label: Lab Hub HTML, type: file, path: lab.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_terms, label: Terminology HTML, type: file, path: terminology.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_ptable, label: Periodic Table 3D HTML, type: file, path: periodic-table.html, format: code, operations: { create: false, rename: false, delete: false } }
+      - { name: code_earthquakes, label: Earthquakes Atlas HTML, type: file, path: earthquakes.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_atlas, label: Atlas HTML, type: file, path: atlas.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_mobility, label: Mobility HTML, type: file, path: mobility.html, format: code, operations: { create: false, rename: false, delete: false } }
       - { name: code_training, label: Training HTML, type: file, path: training.html, format: code, operations: { create: false, rename: false, delete: false } }

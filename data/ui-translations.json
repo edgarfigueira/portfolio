@@ -2773,25 +2773,25 @@
   },
   {
     "key": "lab_meta_description",
-    "pt": "Lab — ferramentas científicas interativas: terminologia paleoglaciária multilingue e explorador 3D da Tabela Periódica e nuclídeos cosmogénicos.",
-    "en": "Lab — interactive scientific tools: multilingual palaeoglacial terminology and 3D Periodic Table & cosmogenic nuclides explorer.",
-    "es": "Lab — herramientas científicas interactivas: terminología paleoglaciar multilingüe y explorador 3D de la Tabla Periódica y núclidos cosmogénicos.",
-    "de": "Lab — interaktive wissenschaftliche Werkzeuge: mehrsprachige paläoglaziale Terminologie sowie 3D-Periodensystem und kosmogene Nuklide.",
-    "fr": "Lab — outils scientifiques interactifs : terminologie paléoglaciaire multilingue et explorateur 3D du tableau périodique et des nucléides cosmogéniques.",
-    "it": "Lab — strumenti scientifici interattivi: terminologia paleoglaciale multilingue ed esploratore 3D della Tavola Periodica e dei nuclidi cosmogenici.",
-    "no": "Lab — interaktive vitenskapelige verktøy: flerspråklig paleoglasial terminologi og 3D-utforsker for periodesystemet og kosmogene nuklider.",
-    "zh": "实验室 — 交互式科学工具：多语种古冰川术语库以及三维元素周期表与宇宙成因核素探索器。"
+    "pt": "Lab — ferramentas científicas interativas: terminologia paleoglaciária multilingue, Tabela Periódica 3D (nuclídeos cosmogénicos) e Atlas Sísmico Global USGS.",
+    "en": "Lab — interactive scientific tools: multilingual palaeoglacial terminology, 3D Periodic Table (cosmogenic nuclides), and global USGS Earthquake Atlas.",
+    "es": "Lab — herramientas científicas interactivas: terminología paleoglaciar multilingüe, Tabla Periódica 3D (núclidos cosmogénicos) y Atlas Sísmico Global USGS.",
+    "de": "Lab — interaktive wissenschaftliche Werkzeuge: mehrsprachige paläoglaziale Terminologie, 3D-Periodensystem (kosmogene Nuklide) und globaler USGS-Erdbebenatlas.",
+    "fr": "Lab — outils scientifiques interactifs : terminologie paléoglaciaire multilingue, tableau périodique 3D (nucléides cosmogéniques) et atlas sismique mondial USGS.",
+    "it": "Lab — strumenti scientifici interattivi: terminologia paleoglaciale multilingue, Tavola Periodica 3D (nuclidi cosmogenici) e Atlante Sismico Globale USGS.",
+    "no": "Lab — interaktive vitenskapelige verktøy: flerspråklig paleoglasial terminologi, 3D-periodesystem (kosmogene nuklider) og globalt USGS-jordskjelvatlas.",
+    "zh": "实验室 — 交互式科学工具：多语种古冰川术语库、三维元素周期表（宇宙成因核素）与 USGS 全球地震图集。"
   },
   {
     "key": "lab_intro",
-    "pt": "Instrumentos interativos de referência terminológica, estrutura atómica, mineralogia e nuclídeos cosmogénicos.",
-    "en": "Interactive tools for controlled terminology, atomic structure, mineralogy, and cosmogenic nuclides.",
-    "es": "Instrumentos interactivos de referencia terminológica, estructura atómica, mineralogía y núclidos cosmogénicos.",
-    "de": "Interaktive Werkzeuge für kontrollierte Fachbegriffe, Atomstruktur, Mineralogie und kosmogene Nuklide.",
-    "fr": "Instruments interactifs de référence terminologique, structure atomique, minéralogie et nucléides cosmogéniques.",
-    "it": "Strumenti interattivi di riferimento terminologico, struttura atomica, mineralogia e nuclidi cosmogenici.",
-    "no": "Interaktive verktøy for kontrollert terminologi, atomstruktur, mineralogi og kosmogene nuklider.",
-    "zh": "涵盖受控术语参考、原子结构、矿物学与宇宙成因核素的交互式工具。"
+    "pt": "Instrumentos interativos de referência terminológica, estrutura atómica e nuclídeos cosmogénicos, e monitorização sismotectónica global.",
+    "en": "Interactive tools for controlled terminology, atomic structure & cosmogenic nuclides, and global seismotectonic monitoring.",
+    "es": "Instrumentos interactivos de referencia terminológica, estructura atómica y núclidos cosmogénicos, y monitorización sismotectónica global.",
+    "de": "Interaktive Werkzeuge für kontrollierte Fachbegriffe, Atomstruktur & kosmogene Nuklide sowie globale seismotektonische Überwachung.",
+    "fr": "Instruments interactifs de référence terminologique, de structure atomique et nucléides cosmogéniques, et de suivi sismotectonique mondial.",
+    "it": "Strumenti interattivi di riferimento terminologico, struttura atomica e nuclidi cosmogenici, e monitoraggio sismotettonico globale.",
+    "no": "Interaktive verktøy for kontrollert terminologi, atomstruktur og kosmogene nuklider, samt global seismotektonisk overvåking.",
+    "zh": "涵盖受控术语参考、原子结构与宇宙成因核素以及全球地震构造监测的交互式工具。"
   },
   {
     "key": "lab_terms_badge",
@@ -2891,5 +2891,93 @@
     "it": "Esploratore interattivo 3D della Tavola Periodica — struttura nucleare a cluster, nuclidi cosmogenici, orbitali quantici, reticoli cristallini e spettri ottici.",
     "no": "Interaktiv 3D-utforsker for periodesystemet — klyngekjernefysikk, kosmogene nuklider, kvanteorbitaler, krystallgitter og optiske spektre.",
     "zh": "交互式三维元素周期表探索器——团簇核结构、宇宙成因核素、量子轨道、晶格与光学光谱。"
+  },
+  {
+    "key": "nav_earthquakes",
+    "pt": "Sismos USGS",
+    "en": "USGS Quakes",
+    "es": "Sismos USGS",
+    "de": "USGS-Erdbeben",
+    "fr": "Séismes USGS",
+    "it": "Sismi USGS",
+    "no": "USGS-skjelv",
+    "zh": "USGS 地震"
+  },
+  {
+    "key": "lab_eq_badge",
+    "pt": "Tempo real · USGS",
+    "en": "Real-time · USGS",
+    "es": "Tiempo real · USGS",
+    "de": "Echtzeit · USGS",
+    "fr": "Temps réel · USGS",
+    "it": "Tempo reale · USGS",
+    "no": "Sanntid · USGS",
+    "zh": "实时监测 · USGS"
+  },
+  {
+    "key": "lab_eq_title",
+    "pt": "Atlas Sísmico Global",
+    "en": "Global Seismic Atlas",
+    "es": "Atlas Sísmico Global",
+    "de": "Globaler Erdbebenatlas",
+    "fr": "Atlas Sismique Mondial",
+    "it": "Atlante Sismico Globale",
+    "no": "Globalt Jordskjelvatlas",
+    "zh": "全球地震构造图集"
+  },
+  {
+    "key": "lab_eq_desc",
+    "pt": "Cartografia WebGIS em tempo real da atividade sísmica mundial (USGS), placas tectónicas e falhas ativas (GEM/UCERF3), com estimativa de energia Gutenberg–Richter e potencial Wells & Coppersmith.",
+    "en": "Real-time WebGIS cartography of global seismicity (USGS), tectonic plates, and active faults (GEM/UCERF3), featuring Gutenberg–Richter radiated energy and Wells & Coppersmith rupture scaling.",
+    "es": "Cartografía WebGIS en tiempo real de la sismicidad mundial (USGS), placas tectónicas y fallas activas (GEM/UCERF3), con energía radiada Gutenberg–Richter y escalado Wells & Coppersmith.",
+    "de": "Echtzeit-WebGIS-Kartografie globaler Seismizität (USGS), tektonischer Platten und aktiver Störungen (GEM/UCERF3) mit Gutenberg–Richter-Energie und Wells-&-Coppersmith-Skalierung.",
+    "fr": "Cartographie WebSIG en temps réel de la sismicité mondiale (USGS), des plaques tectoniques et failles actives (GEM/UCERF3), avec énergie Gutenberg–Richter et lois d’échelle de Wells & Coppersmith.",
+    "it": "Cartografia WebGIS in tempo reale della sismicità globale (USGS), placche tettoniche e faglie attive (GEM/UCERF3), con energia radiata Gutenberg–Richter e relazioni di Wells & Coppersmith.",
+    "no": "Sanntids WebGIS-kartografi over global seismisitet (USGS), tektoniske plater og aktive forkastninger (GEM/UCERF3), med Gutenberg–Richter-energi og Wells & Coppersmith-skalering.",
+    "zh": "全球地震活动（USGS）、构造板块与活动断层（GEM/UCERF3）实时 WebGIS 制图，集成古登堡-里克特辐射能量与 Wells & Coppersmith 破裂标度律。"
+  },
+  {
+    "key": "eq_meta_title",
+    "pt": "Atlas Sísmico USGS · Edgar Figueira",
+    "en": "USGS Seismic Atlas · Edgar Figueira",
+    "es": "Atlas Sísmico USGS · Edgar Figueira",
+    "de": "USGS-Erdbebenatlas · Edgar Figueira",
+    "fr": "Atlas Sismique USGS · Edgar Figueira",
+    "it": "Atlante Sismico USGS · Edgar Figueira",
+    "no": "USGS Jordskjelvatlas · Edgar Figueira",
+    "zh": "USGS 全球地震图集 · Edgar Figueira"
+  },
+  {
+    "key": "eq_meta_description",
+    "pt": "Atlas sísmico e neotectónico interativo em tempo real (USGS) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells & Coppersmith.",
+    "en": "Real-time interactive seismic and neotectonic atlas (USGS) — tectonic plates, active faults (GEM/UCERF3), Gutenberg–Richter radiated energy, and Wells & Coppersmith regressions.",
+    "es": "Atlas sísmico y neotectónico interactivo en tempo real (USGS) — placas tectónicas, fallas activas (GEM/UCERF3), energía sísmica Gutenberg–Richter y regresiones Wells & Coppersmith.",
+    "de": "Interaktiver Echtzeit-Erdbeben- und Neotektonik-Atlas (USGS) — tektonische Platten, aktive Störungen (GEM/UCERF3), Gutenberg–Richter-Energie und Wells-&-Coppersmith-Regressionen.",
+    "fr": "Atlas sismique et néotectonique interactif en temps réel (USGS) — plaques tectoniques, failles actives (GEM/UCERF3), énergie Gutenberg–Richter et régressions de Wells & Coppersmith.",
+    "it": "Atlante sismico e neotettonico interattivo in tempo reale (USGS) — placche tettoniche, faglie attive (GEM/UCERF3), energia sismica Gutenberg–Richter e regressioni di Wells & Coppersmith.",
+    "no": "Interaktivt sanntids jordskjelv- og neotektonisk atlas (USGS) — tektoniske plater, aktive forkastninger (GEM/UCERF3), Gutenberg–Richter-energi og Wells & Coppersmith-regresjoner.",
+    "zh": "实时交互式地震与新构造图集（USGS）——构造板块、活动断层（GEM/UCERF3）、古登堡-里克特地震能量与 Wells & Coppersmith 回归模型。"
+  },
+  {
+    "key": "eq_kicker",
+    "pt": "Sismologia · Neotectónica · Cartografia WebGIS",
+    "en": "Seismology · Neotectonics · WebGIS Cartography",
+    "es": "Sismología · Neotectónica · Cartografía WebGIS",
+    "de": "Seismologie · Neotektonik · WebGIS-Kartografie",
+    "fr": "Sismologie · Néotectonique · Cartographie WebSIG",
+    "it": "Sismologia · Neotettonica · Cartografia WebGIS",
+    "no": "Seismologi · Neotektonikk · WebGIS-kartografi",
+    "zh": "地震学 · 新构造学 · WebGIS 制图"
+  },
+  {
+    "key": "eq_intro",
+    "pt": "Monitorização cartográfica em tempo real de catálogos sísmicos USGS, fronteiras de placas tectónicas e falhas ativas (GEM/UCERF3), com cálculo transparente de energia radiada (Gutenberg–Richter) e potencial sismogénico (Wells & Coppersmith).",
+    "en": "Real-time cartographic monitoring of USGS seismic catalogs, tectonic plate boundaries, and active faults (GEM/UCERF3), featuring transparent Gutenberg–Richter radiated energy and Wells & Coppersmith seismogenic potential.",
+    "es": "Monitorización cartográfica en tiempo real de catálogos sísmicos USGS, límites de placas tectónicas y fallas activas (GEM/UCERF3), con cálculo transparente de energía radiada (Gutenberg–Richter) y potencial sismogénico (Wells & Coppersmith).",
+    "de": "Echtzeit-Kartografie der USGS-Erdbebenkataloge, Plattengrenzen und aktiven Störungen (GEM/UCERF3) mit transparenter Berechnung der abgestrahlten Energie (Gutenberg–Richter) und des seismogenen Potenzials (Wells & Coppersmith).",
+    "fr": "Suivi cartographique en temps réel des catalogues sismiques USGS, limites de plaques tectoniques et failles actives (GEM/UCERF3), avec calcul transparent de l’énergie rayonnée (Gutenberg–Richter) et du potentiel sismogène (Wells & Coppersmith).",
+    "it": "Monitoraggio cartografico in tempo reale dei cataloghi sismici USGS, margini di placca e faglie attive (GEM/UCERF3), con calcolo trasparente dell’energia radiata (Gutenberg–Richter) e del potenziale sismogenetico (Wells & Coppersmith).",
+    "no": "Sanntids kartografisk overvåking av USGS-jordskjelvkataloger, plategrenser og aktive forkastninger (GEM/UCERF3), med transparent beregning av utstrålt energi (Gutenberg–Richter) og seismogent potensial (Wells & Coppersmith).",
+    "zh": "实时制图监测 USGS 地震目录、板块边界与活动断层（GEM/UCERF3），内置透明的古登堡-里克特辐射能量与 Wells & Coppersmith 发震潜力计算。"
   }
 ]
