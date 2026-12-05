@@ -1,0 +1,381 @@
+/**
+ * Unified, scientifically transparent detail inspector for Earthquakes,
+ * Geological Faults, and Tectonic Plates (localized across all 8 languages).
+ */
+
+import { t } from "../i18n/index.js";
+import { state, subscribe } from "../state.js";
+import {
+  EARTH_SURFACE_KM2,
+  estimateFaultMaxMagnitude,
+  estimateSeismicEnergy,
+  formatCoords,
+  getDepthInfo,
+  getEarthquakeFillColor,
+  getEffectiveFaultColor,
+  getEffectivePlateColor,
+  getFaultCatalogInfo,
+  getImpactRadiusKm,
+  getMagTypeDescription,
+  getPlateContext,
+  getSlipTypeInfo,
+  safeMagnitude,
+  shouldUseDarkText
+} from "../utils/cartography.js";
+import {
+  formatInt,
+  formatLocalDateTime,
+  formatRelativeTime,
+  formatUtcDateTime
+} from "../utils/format.js";
+
+export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
+  const card = document.getElementById("detail-card");
+  const closeBtn = document.getElementById("detail-close-btn");
+  const magBadge = document.getElementById("detail-mag-badge");
+  const magPrefix = document.getElementById("detail-mag-prefix");
+  const magValue = document.getElementById("detail-mag-value");
+  const placeEl = document.getElementById("detail-place");
+  const relTimeEl = document.getElementById("detail-time-rel");
+  const statusPill = document.getElementById("detail-status-pill");
+  const contextNoteEl = document.getElementById("detail-context-note");
+  const metric1Label = document.getElementById("detail-metric1-label");
+  const metric1Val = document.getElementById("detail-metric1-val");
+  const metric1Sub = document.getElementById("detail-metric1-sub");
+  const metric2Label = document.getElementById("detail-metric2-label");
+  const metric2Val = document.getElementById("detail-metric2-val");
+  const metric2Sub = document.getElementById("detail-metric2-sub");
+  const metaList = document.getElementById("detail-meta-list");
+  const rawDetailsEl = document.getElementById("detail-raw-attrs");
+  const rawListEl = document.getElementById("detail-raw-list");
+  const methodBtn = document.getElementById("detail-methodology-btn");
+  const actionsWrap = document.getElementById("detail-actions");
+  const recenterBtn = document.getElementById("detail-recenter-btn");
+  const sourceLink = document.getElementById("detail-source-link");
+
+  let currentItem = null;
+
+  function addRow(listEl, label, value) {
+    const li = document.createElement("li");
+    const lSpan = document.createElement("span");
+    lSpan.textContent = label;
+    const vStrong = document.createElement("strong");
+    vStrong.className = "mono";
+    vStrong.textContent = value;
+    li.append(lSpan, vStrong);
+    listEl.appendChild(li);
+  }
+
+  function applyBadgeColor(hex) {
+    magBadge.style.backgroundColor = hex;
+    magBadge.style.color = shouldUseDarkText(hex) ? "#141923" : "#ffffff";
+  }
+
+  function renderEarthquake(item) {
+    const feature = item.feature;
+    const p = feature.properties || {};
+    const [lng, lat, depthKm] = feature.geometry?.coordinates || [];
+
+    const mag = safeMagnitude(p.mag);
+    const fillHex = getEarthquakeFillColor(
+      feature,
+      state.activeBasemap,
+      state.layerColors.earthquakes
+    );
+    const depth = getDepthInfo(depthKm);
+    const impactKm = getImpactRadiusKm(mag);
+    const energy = estimateSeismicEnergy(p.mag);
+    const magTypeDesc = getMagTypeDescription(p.magType);
+
+    applyBadgeColor(fillHex);
+    magPrefix.textContent = p.magType
+      ? String(p.magType).toUpperCase()
+      : t("detail_mag_prefix");
+    magValue.textContent =
+      typeof p.mag === "number" && Number.isFinite(p.mag)
+        ? p.mag.toFixed(1)
+        : "—";
+
+    placeEl.textContent = p.place || t("detail_no_place");
+    relTimeEl.textContent = `${formatRelativeTime(p.time)} · ${formatLocalDateTime(
+      p.time
+    )}`;
+
+    if (p.tsunami === 1) {
+      statusPill.className = "status-pill status-pill--danger";
+      statusPill.textContent = t("detail_tsunami_yes");
+    } else {
+      statusPill.className = "status-pill status-pill--ok";
+      statusPill.textContent = t("detail_tsunami_no");
+    }
+
+    const notes = [magTypeDesc, depth.note].filter(Boolean);
+    contextNoteEl.hidden = notes.length === 0;
+    contextNoteEl.textContent = notes.join(" ");
+
+    metric1Label.textContent = t("detail_depth");
+    metric1Val.textContent = depth.formatted;
+    metric1Sub.textContent = depth.label;
+
+    metric2Label.textContent = t("detail_energy");
+    metric2Val.textContent = energy ? energy.tntLabel : "—";
+    metric2Sub.textContent = energy
+      ? `${energy.joulesSci} J`
+      : t("detail_energy_fallback");
+
+    metaList.innerHTML = "";
+    addRow(metaList, t("detail_coords"), formatCoords(lat, lng));
+    addRow(metaList, t("detail_utc_time"), formatUtcDateTime(p.time));
+    addRow(metaList, t("detail_impact_radius"), `~${formatInt(impactKm)} km`);
+    if (typeof p.felt === "number" && p.felt > 0) {
+      addRow(metaList, t("detail_felt"), formatInt(p.felt));
+    }
+    if (typeof p.mmi === "number") {
+      addRow(metaList, t("detail_mmi"), p.mmi.toFixed(1));
+    } else if (typeof p.cdi === "number") {
+      addRow(metaList, t("detail_cdi"), p.cdi.toFixed(1));
+    }
+
+    rawListEl.innerHTML = "";
+    if (p.sig != null) addRow(rawListEl, t("detail_sig"), String(p.sig));
+    if (p.status) {
+      addRow(
+        rawListEl,
+        t("detail_status"),
+        p.status === "reviewed" ? t("detail_reviewed") : t("detail_automatic")
+      );
+    }
+    if (typeof p.gap === "number") addRow(rawListEl, t("detail_gap"), `${Math.round(p.gap)}°`);
+    if (typeof p.rms === "number") addRow(rawListEl, t("detail_rms"), `${p.rms.toFixed(2)} s`);
+    if (p.net) addRow(rawListEl, t("detail_net"), String(p.net).toUpperCase());
+    rawDetailsEl.hidden = rawListEl.children.length === 0;
+    rawDetailsEl.open = false;
+
+    recenterBtn.textContent = t("detail_recenter_eq");
+    if (typeof p.url === "string" && /^https?:\/\//i.test(p.url)) {
+      sourceLink.href = p.url;
+      sourceLink.textContent = t("detail_usgs_link");
+      sourceLink.hidden = false;
+      actionsWrap.classList.remove("detail-actions--single");
+    } else {
+      sourceLink.hidden = true;
+      actionsWrap.classList.add("detail-actions--single");
+    }
+  }
+
+  function renderFault(item) {
+    const s = item.stats || {};
+    const p = item.feature?.properties || {};
+    const rawSlipType = String(p.slip_type || s.rawSlipType || "").trim();
+    const slipInfo = getSlipTypeInfo(rawSlipType);
+    const catalogInfo = getFaultCatalogInfo(p.catalog_na || s.catalog);
+    const wcEstimate = estimateFaultMaxMagnitude(s.lengthKm, rawSlipType);
+    const faultColor = getEffectiveFaultColor(
+      state.activeBasemap,
+      state.layerColors.faults
+    );
+
+    const rawName = String(p.name || "").trim();
+    const fallbackName = p.catalog_id
+      ? t("detail_fault_prefix_id", { id: String(p.catalog_id).trim() })
+      : t("detail_fault_unnamed");
+
+    applyBadgeColor(faultColor);
+    magPrefix.textContent = t("detail_fault_prefix");
+    magValue.textContent = "╱";
+
+    placeEl.textContent = rawName || fallbackName;
+    relTimeEl.textContent = catalogInfo
+      ? `${catalogInfo.region} · ${p.catalog_na || s.catalog}`
+      : p.catalog_na || t("detail_fault_structural");
+
+    statusPill.className = "status-pill status-pill--info";
+    statusPill.textContent = slipInfo.regime
+      ? t("detail_fault_movement", {
+          slip: slipInfo.label,
+          regime: slipInfo.regime
+        })
+      : slipInfo.label;
+
+    const notes = [slipInfo.description];
+    if (wcEstimate?.isMegafault) {
+      notes.push(t("detail_fault_megafault"));
+    }
+    const cleanNotes = notes.filter(Boolean);
+    contextNoteEl.hidden = cleanNotes.length === 0;
+    contextNoteEl.textContent = cleanNotes.join(" ");
+
+    metric1Label.textContent = t("detail_fault_len");
+    metric1Val.textContent =
+      s.lengthKm >= 1
+        ? `${formatInt(Math.round(s.lengthKm))} km`
+        : `${(s.lengthKm * 1000).toFixed(0)} m`;
+    metric1Sub.textContent = "Haversine (WGS 84)";
+
+    metric2Label.textContent = t("detail_fault_wc");
+    metric2Val.textContent = wcEstimate ? `~Mw ${wcEstimate.mw.toFixed(1)}` : "—";
+    metric2Sub.textContent = wcEstimate
+      ? wcEstimate.isMegafault
+        ? t("detail_fault_wc_seg")
+        : wcEstimate.regimeLabel
+      : t("detail_fault_wc_short");
+
+    metaList.innerHTML = "";
+    addRow(
+      metaList,
+      t("detail_fault_nearby"),
+      s.nearbyQuakes > 0
+        ? `${formatInt(s.nearbyQuakes)}${
+            s.nearbyMaxMag != null
+              ? t("detail_fault_nearby_max", { mag: s.nearbyMaxMag.toFixed(1) })
+              : ""
+          }`
+        : t("detail_fault_nearby_zero")
+    );
+    if (s.midpoint) {
+      addRow(
+        metaList,
+        t("detail_fault_midpoint"),
+        formatCoords(s.midpoint[0], s.midpoint[1])
+      );
+    }
+    if (catalogInfo?.fullName) {
+      addRow(metaList, t("detail_fault_catalog"), catalogInfo.fullName);
+    }
+
+    rawListEl.innerHTML = "";
+    if (s.objectId != null) addRow(rawListEl, "OBJECTID", String(s.objectId));
+    if (s.catalogId) addRow(rawListEl, "catalog_id", String(s.catalogId));
+    if (rawSlipType) addRow(rawListEl, t("detail_fault_orig_slip"), rawSlipType);
+    if (s.rawShapeLengthDeg != null) {
+      addRow(
+        rawListEl,
+        t("detail_fault_shape_len"),
+        `${s.rawShapeLengthDeg.toFixed(4)}°`
+      );
+    }
+    if (wcEstimate?.formula) {
+      addRow(rawListEl, t("detail_fault_eq_applied"), wcEstimate.formula);
+    }
+    rawDetailsEl.hidden = rawListEl.children.length === 0;
+    rawDetailsEl.open = false;
+
+    recenterBtn.textContent = t("detail_fault_fit");
+    sourceLink.hidden = true;
+    actionsWrap.classList.add("detail-actions--single");
+  }
+
+  function renderPlate(item) {
+    const s = item.stats || {};
+    const ctx = getPlateContext(s.nameEn || item.id);
+    const plateColor = getEffectivePlateColor(
+      state.activeBasemap,
+      state.layerColors.plates
+    );
+
+    applyBadgeColor(plateColor);
+    magPrefix.textContent = t("detail_plate_prefix");
+    magValue.textContent = "⬡";
+
+    placeEl.textContent = ctx.namePt || s.nameEn || t("detail_plate_prefix");
+    relTimeEl.textContent = ctx.crust || s.nameEn || "";
+
+    statusPill.className = "status-pill status-pill--warn";
+    statusPill.textContent =
+      s.quakeCount > 0
+        ? t("detail_plate_quakes_inside", {
+            count: formatInt(s.quakeCount),
+            density: s.densityPerMkm2.toFixed(2)
+          })
+        : t("detail_plate_no_quakes");
+
+    contextNoteEl.hidden = !ctx.summary;
+    contextNoteEl.textContent = ctx.summary || "";
+
+    const areaMillions = (s.areaKm2 || 0) / 1e6;
+    const earthPct = ((s.areaKm2 || 0) / EARTH_SURFACE_KM2) * 100;
+    metric1Label.textContent = t("detail_plate_area");
+    metric1Val.textContent =
+      areaMillions >= 1
+        ? `${areaMillions.toFixed(2)} M km²`
+        : `${formatInt(Math.round(s.areaKm2 || 0))} km²`;
+    metric1Sub.textContent = t("detail_plate_area_pct", {
+      pct: earthPct.toFixed(1)
+    });
+
+    metric2Label.textContent = t("detail_plate_perim");
+    metric2Val.textContent = `~${formatInt(s.boundaryKm || 0)} km`;
+    metric2Sub.textContent =
+      s.maxMag !== null && s.maxMag !== undefined
+        ? t("detail_plate_max_mag", { mag: s.maxMag.toFixed(1) })
+        : t("detail_plate_perim_sub");
+
+    metaList.innerHTML = "";
+    if (s.nameEn) addRow(metaList, t("detail_plate_name_en"), s.nameEn);
+    if (s.nameFr) addRow(metaList, t("detail_plate_name_fr"), s.nameFr);
+    addRow(metaList, t("detail_plate_quakes_filter"), formatInt(s.quakeCount || 0));
+
+    rawListEl.innerHTML = "";
+    if (s.platesId != null) addRow(rawListEl, "PLATES_ID", String(s.platesId));
+    if (s.fids?.length) addRow(rawListEl, "FID(s)", s.fids.join(", "));
+    if (s.origFid != null) addRow(rawListEl, "ORIG_FID", String(s.origFid));
+    addRow(rawListEl, t("detail_plate_polys"), String(s.segmentCount || 1));
+    if (s.rawShapeAreaDeg2 > 0) {
+      addRow(
+        rawListEl,
+        t("detail_plate_shape_area"),
+        `${s.rawShapeAreaDeg2.toFixed(1)} °²`
+      );
+    }
+    if (s.rawShapeLengthDeg > 0) {
+      addRow(
+        rawListEl,
+        t("detail_fault_shape_len"),
+        `${s.rawShapeLengthDeg.toFixed(1)}°`
+      );
+    }
+    rawDetailsEl.hidden = rawListEl.children.length === 0;
+    rawDetailsEl.open = false;
+
+    recenterBtn.textContent = t("detail_plate_fit");
+    sourceLink.hidden = true;
+    actionsWrap.classList.add("detail-actions--single");
+  }
+
+  function render(item) {
+    currentItem = item;
+    if (!item) {
+      card.classList.remove("is-open");
+      card.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("detail-open");
+      return;
+    }
+
+    if (item.type === "fault") renderFault(item);
+    else if (item.type === "plate") renderPlate(item);
+    else renderEarthquake(item);
+
+    card.classList.add("is-open");
+    card.setAttribute("aria-hidden", "false");
+    document.body.classList.add("detail-open");
+  }
+
+  closeBtn?.addEventListener("click", () => onClose());
+  recenterBtn?.addEventListener("click", () => {
+    if (currentItem) onRecenter(currentItem);
+  });
+  methodBtn?.addEventListener("click", () => {
+    onOpenMethodology?.(currentItem?.type || "all");
+  });
+
+  subscribe("selection:changed", render);
+  subscribe("basemap:changed", () => {
+    if (currentItem) render(currentItem);
+  });
+  subscribe("style:changed", () => {
+    if (currentItem) render(currentItem);
+  });
+  subscribe("lang:changed", () => {
+    if (currentItem) render(currentItem);
+  });
+}

@@ -1,0 +1,160 @@
+/**
+ * Centralized reactive application state (pub/sub).
+ * Holds UI theme, basemap, custom layer colors, filters, and unified feature selection.
+ */
+
+import { MAG_CLASSES, USGS_FEEDS } from "./config.js";
+import { getMagnitudeClassId } from "./utils/cartography.js";
+
+const listeners = new Map();
+
+export const state = {
+  lang: "pt",
+  uiTheme: "light", // "light" | "dark"
+
+  feedKey: "day",
+  rawGeoJson: null,
+  features: [],
+  filteredFeatures: [],
+  lastUpdated: null,
+  isLoadingFeed: false,
+
+  // Temporal scrubber (true chronological ordering across feed window)
+  minTime: Date.now() - USGS_FEEDS.day.durationMs,
+  maxTime: Date.now(),
+  stepMs: USGS_FEEDS.day.stepMs,
+  totalSteps: 24,
+  currentStep: 24,
+  timelineMode: "cumulative", // "cumulative" | "window"
+  isPlaying: false,
+
+  // Active magnitude classes
+  activeMagClasses: new Set(MAG_CLASSES.map((c) => c.id)),
+
+  // Unified selection: null | { type: "earthquake" | "fault" | "plate", id, feature, stats }
+  selectedItem: null,
+
+  // Map basemap & thematic overlays
+  activeBasemap: "light",
+  overlays: {
+    earthquakes: { visible: true, opacity: 0.88, loaded: true, loading: false },
+    heatmap: { visible: false, opacity: 0.75, loaded: true, loading: false },
+    plates: { visible: true, opacity: 0.85, loaded: false, loading: false },
+    faults: { visible: false, opacity: 0.85, loaded: false, loading: false }
+  },
+
+  // User-customizable layer styles (null = automatic basemap-adaptive color)
+  layerColors: {
+    earthquakes: {
+      mode: "magnitude", // "magnitude" | "depth" | "custom"
+      customColor: "#ea580c"
+    },
+    plates: null,
+    faults: null
+  },
+
+  // Custom uploaded GeoJSON/KML overlays
+  customLayers: []
+};
+
+export function subscribe(event, callback) {
+  if (!listeners.has(event)) listeners.set(event, new Set());
+  listeners.get(event).add(callback);
+  return () => listeners.get(event)?.delete(callback);
+}
+
+export function emit(event, payload) {
+  const set = listeners.get(event);
+  if (!set) return;
+  for (const fn of set) fn(payload);
+}
+
+export function setSelectedItem(item) {
+  state.selectedItem = item || null;
+  emit("selection:changed", state.selectedItem);
+}
+
+export function setLayerColor(layerKey, colorOrNull) {
+  if (layerKey === "plates" || layerKey === "faults") {
+    state.layerColors[layerKey] = colorOrNull || null;
+    emit("style:changed", { layerKey, color: state.layerColors[layerKey] });
+  }
+}
+
+export function setEarthquakeColorStyle({ mode, customColor }) {
+  if (mode) state.layerColors.earthquakes.mode = mode;
+  if (customColor) state.layerColors.earthquakes.customColor = customColor;
+  emit("style:changed", {
+    layerKey: "earthquakes",
+    style: state.layerColors.earthquakes
+  });
+}
+
+/**
+ * Compute active time bounds [start, end] for current timeline step.
+ */
+export function getActiveTimeWindow() {
+  const end =
+    state.currentStep >= state.totalSteps
+      ? state.maxTime
+      : state.minTime + state.currentStep * state.stepMs;
+
+  if (state.timelineMode === "window") {
+    const start = Math.max(state.minTime, end - state.stepMs);
+    return { start, end };
+  }
+  return { start: state.minTime, end };
+}
+
+/**
+ * Recompute filteredFeatures based on active magnitude classes & chronological window.
+ */
+export function recomputeFilteredFeatures() {
+  const { start, end } = getActiveTimeWindow();
+  const isFullRange =
+    state.timelineMode === "cumulative" && state.currentStep >= state.totalSteps;
+
+  state.filteredFeatures = state.features.filter((feature) => {
+    const magClass = getMagnitudeClassId(feature.properties?.mag);
+    if (!state.activeMagClasses.has(magClass)) return false;
+
+    if (isFullRange) return true;
+    const t = feature.properties?.time;
+    if (typeof t !== "number") return true;
+    return t >= start && t <= end;
+  });
+
+  emit("filter:changed", {
+    filtered: state.filteredFeatures,
+    total: state.features.length
+  });
+}
+
+/**
+ * Set newly fetched USGS GeoJSON dataset and configure chronological timeline bounds.
+ */
+export function setFeedData(feedKey, geojson) {
+  const feed = USGS_FEEDS[feedKey] || USGS_FEEDS.day;
+  const now = Date.now();
+  const features = Array.isArray(geojson?.features) ? geojson.features : [];
+
+  state.feedKey = feed.key;
+  state.rawGeoJson = geojson;
+  state.features = features;
+  state.lastUpdated = now;
+  state.maxTime = now;
+  state.minTime = now - feed.durationMs;
+  state.stepMs = feed.stepMs;
+  state.totalSteps = Math.max(1, Math.round(feed.durationMs / feed.stepMs));
+  state.currentStep = state.totalSteps;
+
+  if (
+    state.selectedItem?.type === "earthquake" &&
+    !features.some((f) => f.id === state.selectedItem.id)
+  ) {
+    setSelectedItem(null);
+  }
+
+  emit("feed:loaded", { feed, count: features.length });
+  recomputeFilteredFeatures();
+}
