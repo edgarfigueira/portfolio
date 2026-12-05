@@ -1,15 +1,26 @@
 /**
- * Period selector, basemap-adaptive magnitude filter chips with live counts,
- * and USGS feed refresh control (localized in 8 languages).
+ * Seismic source selector (Combined USGS+IPMA / USGS / IPMA), period selector,
+ * basemap-adaptive magnitude filter chips with live counts, and feed refresh control
+ * (localized in 8 languages).
  */
 
-import { MAG_CLASSES, USGS_FEEDS } from "../config.js";
+import { DATA_SOURCES, MAG_CLASSES, USGS_FEEDS } from "../config.js";
 import { t } from "../i18n/index.js";
 import { recomputeFilteredFeatures, state, subscribe } from "../state.js";
 import { getActivePalette, getMagnitudeClassId } from "../utils/cartography.js";
 import { formatInt, formatShortUtc } from "../utils/format.js";
 
-export function initFiltersUI({ onSelectFeed, onRefresh }) {
+const SOURCE_ORDER = ["combined", "usgs", "ipma"];
+
+export function initFiltersUI({
+  onSelectSource,
+  onSelectFeed,
+  onRefresh,
+  onFocusPortugal
+}) {
+  const sourceGroup = document.getElementById("source-group");
+  const sourceBreakdownEl = document.getElementById("source-breakdown");
+  const focusPtBtn = document.getElementById("focus-portugal-btn");
   const periodGroup = document.getElementById("period-group");
   const magGrid = document.getElementById("mag-grid");
   const selectAllBtn = document.getElementById("mag-select-all");
@@ -19,9 +30,69 @@ export function initFiltersUI({ onSelectFeed, onRefresh }) {
   const subtitleEl = document.getElementById("brand-subtitle");
   const countPillEl = document.getElementById("count-pill-text");
 
+  function renderSourceButtons() {
+    if (!sourceGroup) return;
+    sourceGroup.innerHTML = "";
+
+    for (const key of SOURCE_ORDER) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "period-btn";
+      btn.dataset.source = key;
+      btn.setAttribute("aria-pressed", String(state.dataSource === key));
+
+      const title = document.createElement("span");
+      title.textContent = t(`source_${key}`);
+
+      const sub = document.createElement("span");
+      sub.className = "period-btn-sub";
+      sub.textContent = t(`source_${key}_sub`);
+
+      btn.append(title, sub);
+      btn.addEventListener("click", () => {
+        if (state.dataSource !== key) onSelectSource?.(key);
+      });
+      sourceGroup.appendChild(btn);
+    }
+  }
+
+  function renderSourceBreakdown() {
+    if (!sourceBreakdownEl) return;
+    if (!state.rawGeoJson) {
+      sourceBreakdownEl.textContent = "";
+      return;
+    }
+
+    const { usgsCount = 0, ipmaCount = 0, mergedDuplicates = 0 } =
+      state.feedStats || {};
+
+    if (state.dataSource === "combined") {
+      sourceBreakdownEl.textContent =
+        mergedDuplicates > 0
+          ? t("source_stats_combined_dedup", {
+              usgs: formatInt(usgsCount),
+              ipma: formatInt(ipmaCount),
+              dedup: formatInt(mergedDuplicates)
+            })
+          : t("source_stats_combined", {
+              usgs: formatInt(usgsCount),
+              ipma: formatInt(ipmaCount)
+            });
+    } else if (state.dataSource === "ipma") {
+      sourceBreakdownEl.textContent = t("source_stats_ipma", {
+        ipma: formatInt(ipmaCount)
+      });
+    } else {
+      sourceBreakdownEl.textContent = t("source_stats_usgs", {
+        usgs: formatInt(usgsCount)
+      });
+    }
+  }
+
   function renderPeriodButtons() {
     if (!periodGroup) return;
     periodGroup.innerHTML = "";
+    const badge = DATA_SOURCES[state.dataSource]?.badge || "USGS + IPMA";
 
     for (const feed of Object.values(USGS_FEEDS)) {
       const btn = document.createElement("button");
@@ -34,11 +105,11 @@ export function initFiltersUI({ onSelectFeed, onRefresh }) {
       title.textContent = t(`period_${feed.key}`);
       const sub = document.createElement("span");
       sub.className = "period-btn-sub";
-      sub.textContent = "USGS";
+      sub.textContent = badge;
 
       btn.append(title, sub);
       btn.addEventListener("click", () => {
-        if (state.feedKey !== feed.key) onSelectFeed(feed.key);
+        if (state.feedKey !== feed.key) onSelectFeed?.(feed.key);
       });
       periodGroup.appendChild(btn);
     }
@@ -106,6 +177,8 @@ export function initFiltersUI({ onSelectFeed, onRefresh }) {
     }
   }
 
+  focusPtBtn?.addEventListener("click", () => onFocusPortugal?.());
+
   selectAllBtn?.addEventListener("click", () => {
     state.activeMagClasses = new Set(MAG_CLASSES.map((c) => c.id));
     renderMagChips();
@@ -120,12 +193,13 @@ export function initFiltersUI({ onSelectFeed, onRefresh }) {
     recomputeFilteredFeatures();
   });
 
-  refreshBtn?.addEventListener("click", () => onRefresh());
+  refreshBtn?.addEventListener("click", () => onRefresh?.());
 
   function updateStatus() {
     const feed = USGS_FEEDS[state.feedKey] || USGS_FEEDS.day;
+    const badge = DATA_SOURCES[state.dataSource]?.badge || "USGS + IPMA";
     if (subtitleEl) {
-      subtitleEl.textContent = `${t(`period_${feed.key}_sub`)} · USGS`;
+      subtitleEl.textContent = `${t(`period_${feed.key}_sub`)} · ${badge}`;
     }
     if (feedStatusText) {
       if (state.isLoadingFeed) {
@@ -152,6 +226,8 @@ export function initFiltersUI({ onSelectFeed, onRefresh }) {
 
   subscribe("feed:loading", updateStatus);
   subscribe("feed:loaded", () => {
+    renderSourceButtons();
+    renderSourceBreakdown();
     renderPeriodButtons();
     renderMagChips();
     updateStatus();
@@ -160,6 +236,8 @@ export function initFiltersUI({ onSelectFeed, onRefresh }) {
   subscribe("style:changed", renderMagChips);
   subscribe("filter:changed", updateCountPill);
   subscribe("lang:changed", () => {
+    renderSourceButtons();
+    renderSourceBreakdown();
     renderPeriodButtons();
     renderMagChips();
     updateStatus();
@@ -171,6 +249,8 @@ export function initFiltersUI({ onSelectFeed, onRefresh }) {
     }
   });
 
+  renderSourceButtons();
+  renderSourceBreakdown();
   renderPeriodButtons();
   renderMagChips();
   updateStatus();

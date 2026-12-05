@@ -374,7 +374,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. Fontes de dados e referência espacial</h3>
     <p>O mapa usa projeção <strong>Web Mercator (EPSG:3857)</strong> sobre o datum <strong>WGS 84 (EPSG:4326)</strong>. Todas as distâncias e áreas apresentadas são calculadas <strong>geodesicamente na esfera terrestre</strong> (<code>R = 6 371 km</code>) para eliminar distorções de projeção.</p>
     <ul class="method-list">
-      <li><strong>Sismos:</strong> API GeoJSON da <em>USGS Earthquake Hazards Program</em> (<code>all_hour</code>, <code>all_day</code>, <code>all_week</code>).</li>
+      <li><strong>Sismos (Agregado USGS + IPMA):</strong> Catálogo global em tempo real da <em>USGS Earthquake Hazards Program</em> (<code>all_hour</code>, <code>all_day</code>, <code>all_week</code>) combinado com a rede sísmica nacional do <em>IPMA — Instituto Português do Mar e da Atmosfera</em> (<code>7.json</code> Continente/Madeira e <code>3.json</code> Açores). Registos IPMA sem magnitude calculada (sentinela <code>-99.0</code>) são excluídos; eventos coincidentes entre agências (<code>Δt ≤ 60 s</code> e distância Haversine <code>Δd ≤ 50 km</code>) são fundidos automaticamente, privilegiando a solução hipocentral local do IPMA no domínio ibero-macaronésico.</li>
       <li><strong>Falhas Geológicas:</strong> 2 000 elementos dos catálogos <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em> e <em>AUS_FSD</em>.</li>
       <li><strong>Placas Tectónicas:</strong> 17 polígonos representando as 15 principais placas litosféricas globais.</li>
     </ul>
@@ -399,7 +399,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. Data sources & spatial reference</h3>
     <p>The map uses <strong>Web Mercator (EPSG:3857)</strong> over datum <strong>WGS 84 (EPSG:4326)</strong>. Because planar Web Mercator distorts scale at high latitudes, all lengths and areas in detail cards are calculated <strong>geodesically on the sphere</strong> (<code>R = 6,371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Earthquakes:</strong> Near-real-time GeoJSON feeds from the <em>USGS Earthquake Hazards Program</em> (<code>all_hour</code>, <code>all_day</code>, <code>all_week</code>).</li>
+      <li><strong>Earthquakes (Combined USGS + IPMA):</strong> Global near-real-time GeoJSON feeds from the <em>USGS Earthquake Hazards Program</em> (<code>all_hour</code>, <code>all_day</code>, <code>all_week</code>) aggregated with Portugal's national seismic network from <em>IPMA</em> (<code>7.json</code> Mainland/Madeira and <code>3.json</code> Azores). Uncalculated IPMA sentinel records (<code>-99.0</code>) are filtered out, and cross-agency duplicates within <code>Δt ≤ 60 s</code> and Haversine <code>Δd ≤ 50 km</code> are automatically merged, prioritizing IPMA hypocenters across the Ibero-Macaronesian region.</li>
       <li><strong>Active Faults:</strong> 2,000 fault lines compiled from <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, and <em>AUS_FSD</em>.</li>
       <li><strong>Tectonic Plates:</strong> 17 polygons covering the 15 major lithospheric plates.</li>
     </ul>
@@ -424,7 +424,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. Fuentes de datos y referencia espacial</h3>
     <p>Proyección <strong>Web Mercator (EPSG:3857)</strong> sobre datum <strong>WGS 84</strong>. Todas las distancias y áreas se calculan <strong>geodésicamente sobre la esfera</strong> (<code>R = 6 371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Sismos:</strong> Feeds GeoJSON de <em>USGS Earthquake Hazards Program</em>.</li>
+      <li><strong>Sismos (Agregado USGS + IPMA):</strong> Feeds globales GeoJSON de <em>USGS Earthquake Hazards Program</em> combinados con los datos abiertos del <em>IPMA</em> (<code>7.json</code> Continente/Madeira y <code>3.json</code> Azores), excluyendo valores centinela (<code>-99.0</code>) y fusionando duplicados (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) con prioridad regional IPMA.</li>
       <li><strong>Fallas:</strong> 2 000 trazas de <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em> y <em>AUS_FSD</em>.</li>
       <li><strong>Placas:</strong> 17 polígonos de las 15 principales placas tectónicas.</li>
     </ul>
@@ -448,7 +448,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. Datenquellen &amp; Raumbezug</h3>
     <p>Projektion <strong>Web Mercator (EPSG:3857)</strong> auf <strong>WGS 84</strong>. Alle Längen und Flächen werden <strong>geodätisch auf der Kugel</strong> (<code>R = 6 371 km</code>) berechnet.</p>
     <ul class="method-list">
-      <li><strong>Erdbeben:</strong> USGS Earthquake Hazards Program GeoJSON-Feeds.</li>
+      <li><strong>Erdbeben (Kombiniert USGS + IPMA):</strong> Globale GeoJSON-Feeds des <em>USGS Earthquake Hazards Program</em> kombiniert mit den offenen Daten des portugiesischen <em>IPMA</em> (<code>7.json</code> Festland/Madeira, <code>3.json</code> Azoren), inklusive Ausschluss unberechneter Sentinel-Werte (<code>-99.0</code>) und automatischer Deduplizierung (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
       <li><strong>Verwerfungen:</strong> 2.000 aktive Linien aus <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>.</li>
       <li><strong>Platten:</strong> 17 Polygone der 15 Hauptplatten.</li>
     </ul>
@@ -471,7 +471,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. Sources et référence spatiale</h3>
     <p>Projection <strong>Web Mercator (EPSG:3857)</strong> sur <strong>WGS 84</strong>. Toutes les longueurs et surfaces sont calculées <strong>géodésiquement sur la sphère</strong> (<code>R = 6 371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Séismes :</strong> Flux GeoJSON de l'<em>USGS Earthquake Hazards Program</em>.</li>
+      <li><strong>Séismes (Agrégé USGS + IPMA) :</strong> Flux mondiaux GeoJSON de l'<em>USGS Earthquake Hazards Program</em> agrégés aux données ouvertes de l'<em>IPMA</em> (<code>7.json</code> Continent/Madère et <code>3.json</code> Açores), avec filtrage des valeurs sentinelles (<code>-99.0</code>) et fusion spatio-temporelle des doublons (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
       <li><strong>Failles :</strong> 2 000 tracés (<em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>).</li>
       <li><strong>Plaques :</strong> 17 polygones des 15 plaques lithosphériques majeures.</li>
     </ul>
@@ -494,7 +494,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. Fonti dei dati e riferimento spaziale</h3>
     <p>Proiezione <strong>Web Mercator (EPSG:3857)</strong> su datum <strong>WGS 84</strong>. Distanze e aree sono calcolate <strong>geodesicamente sulla sfera</strong> (<code>R = 6 371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Sismi:</strong> Feed GeoJSON dello <em>USGS Earthquake Hazards Program</em>.</li>
+      <li><strong>Sismi (Aggregato USGS + IPMA):</strong> Feed globali GeoJSON dello <em>USGS Earthquake Hazards Program</em> uniti ai dati aperti dell'<em>IPMA</em> portoghese (<code>7.json</code> Continente/Madera e <code>3.json</code> Azzorre), con esclusione dei valori sentinella (<code>-99.0</code>) e deduplicazione spazio-temporale (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
       <li><strong>Faglie:</strong> 2.000 linee da <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>.</li>
       <li><strong>Placche:</strong> 17 poligoni delle 15 placche principali.</li>
     </ul>
@@ -517,7 +517,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. Datakilder og romlig referanse</h3>
     <p>Kartet bruker <strong>Web Mercator (EPSG:3857)</strong> på datum <strong>WGS 84</strong>. Lengder og areal beregnes <strong>geodetisk på jordkulen</strong> (<code>R = 6 371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Jordskjelv:</strong> USGS Earthquake Hazards Program GeoJSON.</li>
+      <li><strong>Jordskjelv (Kombinert USGS + IPMA):</strong> Globale GeoJSON-strømmer fra <em>USGS Earthquake Hazards Program</em> kombinert med åpne data fra portugisiske <em>IPMA</em> (<code>7.json</code> Fastland/Madeira og <code>3.json</code> Asorene), med filtrering av sentinelverdier (<code>-99.0</code>) og rom-tid-deduplisering (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
       <li><strong>Forkastninger:</strong> 2 000 linjer fra <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>.</li>
       <li><strong>Plater:</strong> 17 polygoner for 15 hovedplater.</li>
     </ul>
@@ -540,7 +540,7 @@ export const METHODOLOGY_CONTENT = {
     <h3>1. 数据源与空间基准</h3>
     <p>底图采用基于 <strong>WGS 84 (EPSG:4326)</strong> 的 <strong>Web Mercator (EPSG:3857)</strong> 投影。为避免高纬度投影面积变形，详情卡中的所有距离与面积均在<strong>地球球面上通过大地测量法</strong>（<code>R = 6,371 km</code>）精确计算。</p>
     <ul class="method-list">
-      <li><strong>地震数据：</strong>美国地质调查局（USGS）实时 GeoJSON 接口（<code>all_hour</code>、<code>all_day</code>、<code>all_week</code>）。</li>
+      <li><strong>地震数据（USGS + IPMA 聚合）：</strong>整合美国地质调查局（USGS）全球实时 GeoJSON 接口（<code>all_hour</code>、<code>all_day</code>、<code>all_week</code>）与葡萄牙海洋和大气研究所（IPMA）开放地震目录（<code>7.json</code> 本土/马德拉与 <code>3.json</code> 亚速尔群岛），自动剔除未定震级哨兵值（<code>-99.0</code>），并按 <code>Δt ≤ 60 s</code> 与大圆距离 <code>Δd ≤ 50 km</code> 对跨机构重复事件去重融合（伊比利亚—马卡罗尼西亚区域优先采用 IPMA 台网解）。</li>
       <li><strong>地质断层：</strong>汇总自 <em>UCERF3</em>、<em>Andes</em>、<em>EMME</em>、<em>Macgregor Africa</em> 与 <em>AUS_FSD</em> 的 2,000 条活动断层。</li>
       <li><strong>构造板块：</strong>全球 15 个主要岩石圈板块（17 个多边形）。</li>
     </ul>

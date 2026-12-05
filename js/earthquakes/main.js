@@ -1,10 +1,11 @@
 /**
  * Native portfolio entry point for Earthquakes Atlas (portfolio/earthquakes.html):
  * Wires i18n, theme sync, Leaflet map, tectonic/fault overlays, right-sidebar/bottom-sheet
- * controls, scientific methodology modal, guided tutorial, fullscreen stage toggle & USGS feeds.
+ * controls, scientific methodology modal, guided tutorial, fullscreen stage toggle,
+ * and unified USGS + IPMA real-time seismic feeds.
  */
 
-import { USGS_FEEDS } from "./config.js";
+import { DATA_SOURCES, PORTUGAL_SEISMIC_BOUNDS } from "./config.js";
 import { initI18nController, t } from "./i18n/index.js";
 import { emit, setFeedData, setSelectedItem, state, subscribe } from "./state.js";
 import { createMap, resetGlobalView } from "./map/mapInit.js";
@@ -23,33 +24,58 @@ import { initTutorial } from "./ui/tutorial.js";
 import { initFileIO } from "./ui/fileIO.js";
 import { showToast } from "./ui/toast.js";
 import { formatCoords } from "./utils/cartography.js";
+import { fetchUnifiedSeismicFeed } from "./utils/seismicFeeds.js";
 
-async function loadUsgsFeed(feedKey = state.feedKey, { silent = false } = {}) {
-  const feed = USGS_FEEDS[feedKey] || USGS_FEEDS.day;
+let activeRequestSeq = 0;
+
+async function loadSeismicFeed({
+  feedKey = state.feedKey,
+  dataSource = state.dataSource,
+  forceRefresh = false,
+  silent = false
+} = {}) {
+  const reqId = ++activeRequestSeq;
   state.isLoadingFeed = true;
   emit("feed:loading", true);
 
   try {
-    const resp = await fetch(feed.url, { cache: "no-cache" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    setFeedData(feed.key, data);
-    if (!silent) {
+    const result = await fetchUnifiedSeismicFeed({
+      feedKey,
+      dataSource,
+      forceRefresh
+    });
+    if (reqId !== activeRequestSeq) return;
+
+    setFeedData(result.feed.key, result.geojson, {
+      dataSource: result.dataSource,
+      stats: result.stats,
+      nowMs: result.nowMs
+    });
+
+    if (result.partialWarning === "ipma_unavailable") {
+      showToast(t("feed_partial_ipma_warn"), "warn", 4200);
+    } else if (result.partialWarning === "usgs_unavailable") {
+      showToast(t("feed_partial_usgs_warn"), "warn", 4200);
+    } else if (!silent) {
+      const badge = DATA_SOURCES[result.dataSource]?.badge || "USGS + IPMA";
       showToast(
         t("feed_loaded_toast", {
-          count: data.features?.length ?? 0,
-          period: t(`period_${feed.key}_sub`)
+          count: result.geojson.features?.length ?? 0,
+          period: `${t(`period_${result.feed.key}_sub`)} · ${badge}`
         }),
         "success",
         2400
       );
     }
   } catch (err) {
-    console.error("USGS fetch error:", err);
+    if (reqId !== activeRequestSeq) return;
+    console.error("Seismic feed fetch error:", err);
     showToast(t("feed_error_toast"), "error", 4500);
   } finally {
-    state.isLoadingFeed = false;
-    emit("feed:loading", false);
+    if (reqId === activeRequestSeq) {
+      state.isLoadingFeed = false;
+      emit("feed:loading", false);
+    }
   }
 }
 
@@ -137,8 +163,25 @@ function bootstrap() {
   const tutorial = initTutorial({ sheetController });
 
   initFiltersUI({
-    onSelectFeed: (feedKey) => loadUsgsFeed(feedKey),
-    onRefresh: () => loadUsgsFeed(state.feedKey)
+    onSelectSource: (dataSource) =>
+      loadSeismicFeed({ feedKey: state.feedKey, dataSource }),
+    onSelectFeed: (feedKey) =>
+      loadSeismicFeed({ feedKey, dataSource: state.dataSource }),
+    onRefresh: () =>
+      loadSeismicFeed({
+        feedKey: state.feedKey,
+        dataSource: state.dataSource,
+        forceRefresh: true
+      }),
+    onFocusPortugal: () => {
+      map.flyToBounds(PORTUGAL_SEISMIC_BOUNDS, {
+        padding: [28, 28],
+        duration: 0.85
+      });
+      if (window.innerWidth < 768 && sheetController.getSnap() === "full") {
+        sheetController.close();
+      }
+    }
   });
 
   initTimelineUI();
@@ -168,7 +211,7 @@ function bootstrap() {
   });
 
   initMapChrome(map, sheetController, methodology, tutorial);
-  loadUsgsFeed("day", { silent: true });
+  loadSeismicFeed({ feedKey: "day", dataSource: "combined", silent: true });
 }
 
 if (document.readyState === "loading") {

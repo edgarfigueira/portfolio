@@ -3,7 +3,7 @@
  * Holds UI theme, basemap, custom layer colors, filters, and unified feature selection.
  */
 
-import { MAG_CLASSES, USGS_FEEDS } from "./config.js";
+import { DATA_SOURCES, MAG_CLASSES, USGS_FEEDS } from "./config.js";
 import { getMagnitudeClassId } from "./utils/cartography.js";
 
 const listeners = new Map();
@@ -12,8 +12,10 @@ export const state = {
   lang: "pt",
   uiTheme: "light", // "light" | "dark"
 
+  dataSource: "combined", // "combined" | "usgs" | "ipma"
   feedKey: "day",
   rawGeoJson: null,
+  feedStats: { usgsCount: 0, ipmaCount: 0, mergedDuplicates: 0 },
   features: [],
   filteredFeatures: [],
   lastUpdated: null,
@@ -131,15 +133,23 @@ export function recomputeFilteredFeatures() {
 }
 
 /**
- * Set newly fetched USGS GeoJSON dataset and configure chronological timeline bounds.
+ * Set newly fetched seismic GeoJSON dataset (USGS, IPMA, or Aggregated)
+ * and configure chronological timeline bounds.
  */
-export function setFeedData(feedKey, geojson) {
+export function setFeedData(feedKey, geojson, { dataSource, stats, nowMs } = {}) {
   const feed = USGS_FEEDS[feedKey] || USGS_FEEDS.day;
-  const now = Date.now();
+  const sourceCfg = DATA_SOURCES[dataSource] || DATA_SOURCES[state.dataSource] || DATA_SOURCES.combined;
+  const now = typeof nowMs === "number" && Number.isFinite(nowMs) ? nowMs : Date.now();
   const features = Array.isArray(geojson?.features) ? geojson.features : [];
 
+  state.dataSource = sourceCfg.key;
   state.feedKey = feed.key;
   state.rawGeoJson = geojson;
+  state.feedStats = stats || {
+    usgsCount: 0,
+    ipmaCount: 0,
+    mergedDuplicates: 0
+  };
   state.features = features;
   state.lastUpdated = now;
   state.maxTime = now;
@@ -155,6 +165,11 @@ export function setFeedData(feedKey, geojson) {
     setSelectedItem(null);
   }
 
-  emit("feed:loaded", { feed, count: features.length });
+  emit("feed:loaded", {
+    feed,
+    dataSource: state.dataSource,
+    stats: state.feedStats,
+    count: features.length
+  });
   recomputeFilteredFeatures();
 }

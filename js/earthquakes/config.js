@@ -43,6 +43,46 @@ export const USGS_FEEDS = {
   }
 };
 
+export const DATA_SOURCES = {
+  combined: {
+    key: "combined",
+    badge: "USGS + IPMA"
+  },
+  usgs: {
+    key: "usgs",
+    badge: "USGS"
+  },
+  ipma: {
+    key: "ipma",
+    badge: "IPMA"
+  }
+};
+
+export const IPMA_FEEDS = [
+  {
+    idArea: 7,
+    regionKey: "continente_madeira",
+    url: "https://api.ipma.pt/open-data/observation/seismic/7.json"
+  },
+  {
+    idArea: 3,
+    regionKey: "azores",
+    url: "https://api.ipma.pt/open-data/observation/seismic/3.json"
+  }
+];
+
+export const IPMA_PORTAL_URL = "https://www.ipma.pt/pt/geofisica/sismicidade/";
+
+export const PORTUGAL_SEISMIC_BOUNDS = [
+  [31.5, -32.5],
+  [43.5, -5.5]
+];
+
+export const DEDUP_THRESHOLDS = {
+  maxDeltaTimeMs: 60 * 1000,
+  maxDistanceKm: 50
+};
+
 export const BASEMAPS = {
   light: {
     id: "light",

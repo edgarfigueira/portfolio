@@ -3,6 +3,7 @@
  * and filtered GeoJSON export (localized in 8 languages).
  */
 
+import { DATA_SOURCES } from "../config.js";
 import { t } from "../i18n/index.js";
 import { state } from "../state.js";
 import { showToast } from "./toast.js";
@@ -73,10 +74,18 @@ export function initFileIO(overlayManager, sheetController) {
     const featuresToExport =
       state.filteredFeatures.length > 0 ? state.filteredFeatures : state.features;
 
+    const sourceBadge = DATA_SOURCES[state.dataSource]?.badge || "USGS + IPMA";
     const payload = {
       type: "FeatureCollection",
       metadata: {
-        source: "USGS Earthquake Hazards Program",
+        source:
+          state.dataSource === "ipma"
+            ? "IPMA — Instituto Português do Mar e da Atmosfera"
+            : state.dataSource === "usgs"
+              ? "USGS Earthquake Hazards Program"
+              : "USGS Earthquake Hazards Program + IPMA (Open Data)",
+        sourceMode: state.dataSource,
+        badge: sourceBadge,
         period: state.feedKey,
         exportedAt: new Date().toISOString(),
         count: featuresToExport.length
@@ -90,7 +99,7 @@ export function initFileIO(overlayManager, sheetController) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `earthquakes_usgs_${state.feedKey}_${new Date()
+    a.download = `earthquakes_${state.dataSource}_${state.feedKey}_${new Date()
       .toISOString()
       .slice(0, 10)}.geojson`;
     document.body.appendChild(a);

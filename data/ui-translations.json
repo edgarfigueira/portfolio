@@ -2894,25 +2894,25 @@
   },
   {
     "key": "nav_earthquakes",
-    "pt": "Sismos USGS",
-    "en": "USGS Quakes",
-    "es": "Sismos USGS",
-    "de": "USGS-Erdbeben",
-    "fr": "Séismes USGS",
-    "it": "Sismi USGS",
-    "no": "USGS-skjelv",
-    "zh": "USGS 地震"
+    "pt": "Atlas Sísmico",
+    "en": "Seismic Atlas",
+    "es": "Atlas Sísmico",
+    "de": "Erdbebenatlas",
+    "fr": "Atlas Sismique",
+    "it": "Atlante Sismico",
+    "no": "Jordskjelvatlas",
+    "zh": "地震图集"
   },
   {
     "key": "lab_eq_badge",
-    "pt": "Tempo real · USGS",
-    "en": "Real-time · USGS",
-    "es": "Tiempo real · USGS",
-    "de": "Echtzeit · USGS",
-    "fr": "Temps réel · USGS",
-    "it": "Tempo reale · USGS",
-    "no": "Sanntid · USGS",
-    "zh": "实时监测 · USGS"
+    "pt": "Tempo real · USGS + IPMA",
+    "en": "Real-time · USGS + IPMA",
+    "es": "Tiempo real · USGS + IPMA",
+    "de": "Echtzeit · USGS + IPMA",
+    "fr": "Temps réel · USGS + IPMA",
+    "it": "Tempo reale · USGS + IPMA",
+    "no": "Sanntid · USGS + IPMA",
+    "zh": "实时监测 · USGS + IPMA"
   },
   {
     "key": "lab_eq_title",
@@ -2927,36 +2927,36 @@
   },
   {
     "key": "lab_eq_desc",
-    "pt": "Cartografia WebGIS em tempo real da atividade sísmica mundial (USGS), placas tectónicas e falhas ativas (GEM/UCERF3), com estimativa de energia Gutenberg–Richter e potencial Wells & Coppersmith.",
-    "en": "Real-time WebGIS cartography of global seismicity (USGS), tectonic plates, and active faults (GEM/UCERF3), featuring Gutenberg–Richter radiated energy and Wells & Coppersmith rupture scaling.",
-    "es": "Cartografía WebGIS en tiempo real de la sismicidad mundial (USGS), placas tectónicas y fallas activas (GEM/UCERF3), con energía radiada Gutenberg–Richter y escalado Wells & Coppersmith.",
-    "de": "Echtzeit-WebGIS-Kartografie globaler Seismizität (USGS), tektonischer Platten und aktiver Störungen (GEM/UCERF3) mit Gutenberg–Richter-Energie und Wells-&-Coppersmith-Skalierung.",
-    "fr": "Cartographie WebSIG en temps réel de la sismicité mondiale (USGS), des plaques tectoniques et failles actives (GEM/UCERF3), avec énergie Gutenberg–Richter et lois d’échelle de Wells & Coppersmith.",
-    "it": "Cartografia WebGIS in tempo reale della sismicità globale (USGS), placche tettoniche e faglie attive (GEM/UCERF3), con energia radiata Gutenberg–Richter e relazioni di Wells & Coppersmith.",
-    "no": "Sanntids WebGIS-kartografi over global seismisitet (USGS), tektoniske plater og aktive forkastninger (GEM/UCERF3), med Gutenberg–Richter-energi og Wells & Coppersmith-skalering.",
-    "zh": "全球地震活动（USGS）、构造板块与活动断层（GEM/UCERF3）实时 WebGIS 制图，集成古登堡-里克特辐射能量与 Wells & Coppersmith 破裂标度律。"
+    "pt": "Cartografia WebGIS em tempo real da atividade sísmica mundial (USGS) e regional portuguesa (IPMA — Continente, Açores e Madeira), placas tectónicas e falhas ativas (GEM/UCERF3), com deduplicação espaciotemporal automática, energia Gutenberg–Richter e potencial Wells & Coppersmith.",
+    "en": "Real-time WebGIS cartography of global (USGS) and Portuguese regional seismicity (IPMA — Mainland, Azores, and Madeira), tectonic plates, and active faults (GEM/UCERF3), with spatiotemporal deduplication, Gutenberg–Richter energy, and Wells & Coppersmith scaling.",
+    "es": "Cartografía WebGIS en tiempo real de la sismicidad mundial (USGS) y regional portuguesa (IPMA — Continente, Azores y Madeira), placas tectónicas y fallas activas (GEM/UCERF3), con deduplicación espaciotemporal, energía Gutenberg–Richter y escalado Wells & Coppersmith.",
+    "de": "Echtzeit-WebGIS-Kartografie globaler (USGS) und portugiesischer Seismizität (IPMA — Festland, Azoren und Madeira), tektonischer Platten und aktiver Störungen (GEM/UCERF3) mit raumzeitlicher Deduplizierung, Gutenberg–Richter-Energie und Wells-&-Coppersmith-Skalierung.",
+    "fr": "Cartographie WebSIG en temps réel de la sismicité mondiale (USGS) et portugaise (IPMA — Continent, Açores et Madère), des plaques tectoniques et failles actives (GEM/UCERF3), avec déduplication spatio-temporelle, énergie Gutenberg–Richter et lois de Wells & Coppersmith.",
+    "it": "Cartografia WebGIS in tempo reale della sismicità globale (USGS) e portoghese (IPMA — Continente, Azzorre e Madera), placche tettoniche e faglie attive (GEM/UCERF3), con deduplicazione spazio-temporale, energia Gutenberg–Richter e relazioni di Wells & Coppersmith.",
+    "no": "Sanntids WebGIS-kartografi over global (USGS) og portugisisk seismisitet (IPMA — Fastland, Asorene og Madeira), tektoniske plater og aktive forkastninger (GEM/UCERF3), med rom-tid-deduplisering, Gutenberg–Richter-energi og Wells & Coppersmith-skalering.",
+    "zh": "全球（USGS）与葡萄牙区域（IPMA——本土、亚速尔与马德拉）实时地震 WebGIS 制图，集成构造板块、活动断层（GEM/UCERF3）、时空去重融合、古登堡-里克特辐射能量及 Wells & Coppersmith 破裂标度律。"
   },
   {
     "key": "eq_meta_title",
-    "pt": "Atlas Sísmico USGS · Edgar Figueira",
-    "en": "USGS Seismic Atlas · Edgar Figueira",
-    "es": "Atlas Sísmico USGS · Edgar Figueira",
-    "de": "USGS-Erdbebenatlas · Edgar Figueira",
-    "fr": "Atlas Sismique USGS · Edgar Figueira",
-    "it": "Atlante Sismico USGS · Edgar Figueira",
-    "no": "USGS Jordskjelvatlas · Edgar Figueira",
-    "zh": "USGS 全球地震图集 · Edgar Figueira"
+    "pt": "Atlas Sísmico Global (USGS + IPMA) · Edgar Figueira",
+    "en": "Global Seismic Atlas (USGS + IPMA) · Edgar Figueira",
+    "es": "Atlas Sísmico Global (USGS + IPMA) · Edgar Figueira",
+    "de": "Globaler Erdbebenatlas (USGS + IPMA) · Edgar Figueira",
+    "fr": "Atlas Sismique Mondial (USGS + IPMA) · Edgar Figueira",
+    "it": "Atlante Sismico Globale (USGS + IPMA) · Edgar Figueira",
+    "no": "Globalt Jordskjelvatlas (USGS + IPMA) · Edgar Figueira",
+    "zh": "全球地震图集 (USGS + IPMA) · Edgar Figueira"
   },
   {
     "key": "eq_meta_description",
-    "pt": "Atlas sísmico e neotectónico interativo em tempo real (USGS) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells & Coppersmith.",
-    "en": "Real-time interactive seismic and neotectonic atlas (USGS) — tectonic plates, active faults (GEM/UCERF3), Gutenberg–Richter radiated energy, and Wells & Coppersmith regressions.",
-    "es": "Atlas sísmico y neotectónico interactivo en tempo real (USGS) — placas tectónicas, fallas activas (GEM/UCERF3), energía sísmica Gutenberg–Richter y regresiones Wells & Coppersmith.",
-    "de": "Interaktiver Echtzeit-Erdbeben- und Neotektonik-Atlas (USGS) — tektonische Platten, aktive Störungen (GEM/UCERF3), Gutenberg–Richter-Energie und Wells-&-Coppersmith-Regressionen.",
-    "fr": "Atlas sismique et néotectonique interactif en temps réel (USGS) — plaques tectoniques, failles actives (GEM/UCERF3), énergie Gutenberg–Richter et régressions de Wells & Coppersmith.",
-    "it": "Atlante sismico e neotettonico interattivo in tempo reale (USGS) — placche tettoniche, faglie attive (GEM/UCERF3), energia sismica Gutenberg–Richter e regressioni di Wells & Coppersmith.",
-    "no": "Interaktivt sanntids jordskjelv- og neotektonisk atlas (USGS) — tektoniske plater, aktive forkastninger (GEM/UCERF3), Gutenberg–Richter-energi og Wells & Coppersmith-regresjoner.",
-    "zh": "实时交互式地震与新构造图集（USGS）——构造板块、活动断层（GEM/UCERF3）、古登堡-里克特地震能量与 Wells & Coppersmith 回归模型。"
+    "pt": "Atlas sísmico e neotectónico interativo em tempo real (USGS + IPMA) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells & Coppersmith.",
+    "en": "Real-time interactive seismic and neotectonic atlas (USGS + IPMA) — tectonic plates, active faults (GEM/UCERF3), Gutenberg–Richter radiated energy, and Wells & Coppersmith regressions.",
+    "es": "Atlas sísmico y neotectónico interactivo en tiempo real (USGS + IPMA) — placas tectónicas, fallas activas (GEM/UCERF3), energía sísmica Gutenberg–Richter y regresiones Wells & Coppersmith.",
+    "de": "Interaktiver Echtzeit-Erdbeben- und Neotektonik-Atlas (USGS + IPMA) — tektonische Platten, aktive Störungen (GEM/UCERF3), Gutenberg–Richter-Energie und Wells-&-Coppersmith-Regressionen.",
+    "fr": "Atlas sismique et néotectonique interactif en temps réel (USGS + IPMA) — plaques tectoniques, failles actives (GEM/UCERF3), énergie Gutenberg–Richter et régressions de Wells & Coppersmith.",
+    "it": "Atlante sismico e neotettonico interattivo in tempo reale (USGS + IPMA) — placche tettoniche, faglie attive (GEM/UCERF3), energia sismica Gutenberg–Richter e regressioni di Wells & Coppersmith.",
+    "no": "Interaktivt sanntids jordskjelv- og neotektonisk atlas (USGS + IPMA) — tektoniske plater, aktive forkastninger (GEM/UCERF3), Gutenberg–Richter-energi og Wells & Coppersmith-regresjoner.",
+    "zh": "实时交互式地震与新构造图集（USGS + IPMA）——构造板块、活动断层（GEM/UCERF3）、古登堡-里克特地震能量与 Wells & Coppersmith 回归模型。"
   },
   {
     "key": "eq_kicker",
@@ -2971,13 +2971,13 @@
   },
   {
     "key": "eq_intro",
-    "pt": "Monitorização cartográfica em tempo real de catálogos sísmicos USGS, fronteiras de placas tectónicas e falhas ativas (GEM/UCERF3), com cálculo transparente de energia radiada (Gutenberg–Richter) e potencial sismogénico (Wells & Coppersmith).",
-    "en": "Real-time cartographic monitoring of USGS seismic catalogs, tectonic plate boundaries, and active faults (GEM/UCERF3), featuring transparent Gutenberg–Richter radiated energy and Wells & Coppersmith seismogenic potential.",
-    "es": "Monitorización cartográfica en tiempo real de catálogos sísmicos USGS, límites de placas tectónicas y fallas activas (GEM/UCERF3), con cálculo transparente de energía radiada (Gutenberg–Richter) y potencial sismogénico (Wells & Coppersmith).",
-    "de": "Echtzeit-Kartografie der USGS-Erdbebenkataloge, Plattengrenzen und aktiven Störungen (GEM/UCERF3) mit transparenter Berechnung der abgestrahlten Energie (Gutenberg–Richter) und des seismogenen Potenzials (Wells & Coppersmith).",
-    "fr": "Suivi cartographique en temps réel des catalogues sismiques USGS, limites de plaques tectoniques et failles actives (GEM/UCERF3), avec calcul transparent de l’énergie rayonnée (Gutenberg–Richter) et du potentiel sismogène (Wells & Coppersmith).",
-    "it": "Monitoraggio cartografico in tempo reale dei cataloghi sismici USGS, margini di placca e faglie attive (GEM/UCERF3), con calcolo trasparente dell’energia radiata (Gutenberg–Richter) e del potenziale sismogenetico (Wells & Coppersmith).",
-    "no": "Sanntids kartografisk overvåking av USGS-jordskjelvkataloger, plategrenser og aktive forkastninger (GEM/UCERF3), med transparent beregning av utstrålt energi (Gutenberg–Richter) og seismogent potensial (Wells & Coppersmith).",
-    "zh": "实时制图监测 USGS 地震目录、板块边界与活动断层（GEM/UCERF3），内置透明的古登堡-里克特辐射能量与 Wells & Coppersmith 发震潜力计算。"
+    "pt": "Monitorização cartográfica em tempo real de catálogos sísmicos agregados (USGS global + IPMA Continente, Açores e Madeira), fronteiras de placas tectónicas e falhas ativas (GEM/UCERF3), com cálculo transparente de energia radiada (Gutenberg–Richter) e potencial sismogénico (Wells & Coppersmith).",
+    "en": "Real-time cartographic monitoring of aggregated seismic catalogs (global USGS + Portuguese IPMA Mainland, Azores, and Madeira), tectonic plate boundaries, and active faults (GEM/UCERF3), featuring transparent Gutenberg–Richter radiated energy and Wells & Coppersmith seismogenic potential.",
+    "es": "Monitorización cartográfica en tiempo real de catálogos sísmicos agregados (USGS global + IPMA Continente, Azores y Madeira), límites de placas tectónicas y fallas activas (GEM/UCERF3), con cálculo transparente de energía radiada (Gutenberg–Richter) y potencial sismogénico (Wells & Coppersmith).",
+    "de": "Echtzeit-Kartografie aggregierter Erdbebenkataloge (global USGS + portugiesisch IPMA Festland, Azoren und Madeira), Plattengrenzen und aktiver Störungen (GEM/UCERF3) mit transparenter Berechnung der abgestrahlten Energie (Gutenberg–Richter) und des seismogenen Potenzials (Wells & Coppersmith).",
+    "fr": "Suivi cartographique en temps réel des catalogues sismiques agrégés (USGS mondial + IPMA Continent, Açores et Madère), limites de plaques tectoniques et failles actives (GEM/UCERF3), avec calcul transparent de l’énergie rayonnée (Gutenberg–Richter) et du potentiel sismogène (Wells & Coppersmith).",
+    "it": "Monitoraggio cartografico in tempo reale dei cataloghi sismici aggregati (USGS globale + IPMA Continente, Azzorre e Madera), margini di placca e faglie attive (GEM/UCERF3), con calcolo trasparente dell’energia radiata (Gutenberg–Richter) e del potenziale sismogenetico (Wells & Coppersmith).",
+    "no": "Sanntids kartografisk overvåking av aggregerte jordskjelvkataloger (global USGS + portugisisk IPMA Fastland, Asorene og Madeira), plategrenser og aktive forkastninger (GEM/UCERF3), med transparent beregning av utstrålt energi (Gutenberg–Richter) og seismogent potensial (Wells & Coppersmith).",
+    "zh": "实时制图监测聚合地震目录（全球 USGS + 葡萄牙 IPMA 本土、亚速尔与马德拉）、板块边界与活动断层（GEM/UCERF3），内置透明的古登堡-里克特辐射能量与 Wells & Coppersmith 发震潜力计算。"
   }
 ]

@@ -1118,6 +1118,14 @@ body.detail-open #eq-stage .timeline-dock {
   color: var(--accent);
 }
 
+.eq-scope .source-breakdown {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
 /* ---------- Magnitude Filter Chips ---------- */
 
 .eq-scope .mag-grid {
@@ -1926,6 +1934,14 @@ body.detail-open #eq-stage .timeline-dock {
   color: var(--ink-secondary);
 }
 
+.eq-scope .detail-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
 .eq-scope .status-pill {
   display: inline-flex;
   align-items: center;
@@ -1934,7 +1950,7 @@ body.detail-open #eq-stage .timeline-dock {
   border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .eq-scope .status-pill--danger {
@@ -2010,6 +2026,12 @@ body.detail-open #eq-stage .timeline-dock {
   background: var(--accent-hover);
 }
 
+.eq-scope .detail-alt-link {
+  grid-column: 1 / -1;
+  text-decoration: none;
+  min-height: 36px;
+}
+
 /* ---------- Toast ---------- */
 
 .eq-scope .toast {
@@ -2033,6 +2055,10 @@ body.detail-open #eq-stage .timeline-dock {
 
 .eq-scope .toast--success {
   background: #166534;
+}
+
+.eq-scope .toast--warn {
+  background: #9a3412;
 }
 
 @keyframes toast-in {

@@ -8,8 +8,8 @@
 <link href="styles.css" rel="stylesheet"/>
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
 <link href="css/earthquakes.css" rel="stylesheet"/>
-<meta content="Atlas sísmico e neotectónico interativo em tempo real (USGS) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells &amp; Coppersmith." data-i18n-content="eq_meta_description" name="description"/>
-<title data-i18n="eq_meta_title">Atlas Sísmico USGS · Edgar Figueira</title>
+<meta content="Atlas sísmico e neotectónico interativo em tempo real (USGS + IPMA) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells &amp; Coppersmith." data-i18n-content="eq_meta_description" name="description"/>
+<title data-i18n="eq_meta_title">Atlas Sísmico Global (USGS + IPMA) · Edgar Figueira</title>
 <link data-site-favicon="1" href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <!-- SEO & social metadata -->
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
@@ -17,15 +17,15 @@
 <link rel="canonical" href="https://edgarfigueira.github.io/portfolio/earthquakes.html" data-seo-canonical="1"/>
 <meta property="og:type" content="website" data-seo-og-type="1"/>
 <meta property="og:site_name" content="Edgar Figueira · Scientific Portfolio" data-seo-site-name="1"/>
-<meta property="og:title" content="Atlas Sísmico USGS · Edgar Figueira" data-seo-title="1"/>
-<meta property="og:description" content="Atlas sísmico e neotectónico interativo em tempo real (USGS) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells &amp; Coppersmith." data-seo-description="1"/>
+<meta property="og:title" content="Atlas Sísmico Global (USGS + IPMA) · Edgar Figueira" data-seo-title="1"/>
+<meta property="og:description" content="Atlas sísmico e neotectónico interativo em tempo real (USGS + IPMA) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells &amp; Coppersmith." data-seo-description="1"/>
 <meta property="og:url" content="https://edgarfigueira.github.io/portfolio/earthquakes.html" data-seo-url="1"/>
 <meta property="og:locale" content="pt_PT" data-seo-locale="1"/>
 <meta property="og:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-image="1"/>
 <meta property="og:image:alt" content="Edgar Figueira" data-seo-image-alt="1"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Atlas Sísmico USGS · Edgar Figueira" data-seo-twitter-title="1"/>
-<meta name="twitter:description" content="Atlas sísmico e neotectónico interativo em tempo real (USGS) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells &amp; Coppersmith." data-seo-twitter-description="1"/>
+<meta name="twitter:title" content="Atlas Sísmico Global (USGS + IPMA) · Edgar Figueira" data-seo-twitter-title="1"/>
+<meta name="twitter:description" content="Atlas sísmico e neotectónico interativo em tempo real (USGS + IPMA) — placas tectónicas, falhas ativas (GEM/UCERF3), energia sísmica Gutenberg–Richter e regressões Wells &amp; Coppersmith." data-seo-twitter-description="1"/>
 <meta name="twitter:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-twitter-image="1"/>
 <!-- End SEO & social metadata -->
 </head>
@@ -64,7 +64,7 @@
 </nav>
 <div class="kicker" data-i18n="eq_kicker">Sismologia · Neotectónica · Cartografia WebGIS</div>
 <h1 data-i18n="lab_eq_title">Atlas Sísmico Global</h1>
-<p data-i18n="eq_intro">Monitorização cartográfica em tempo real de catálogos sísmicos USGS, fronteiras de placas tectónicas e falhas ativas (GEM/UCERF3), com cálculo transparente de energia radiada (Gutenberg–Richter) e potencial sismogénico (Wells &amp; Coppersmith).</p>
+<p data-i18n="eq_intro">Monitorização cartográfica em tempo real de catálogos sísmicos agregados (USGS global + IPMA Continente, Açores e Madeira), fronteiras de placas tectónicas e falhas ativas (GEM/UCERF3), com cálculo transparente de energia radiada (Gutenberg–Richter) e potencial sismogénico (Wells &amp; Coppersmith).</p>
 </div>
 </section>
 
@@ -72,7 +72,7 @@
 <div class="shell eq-shell">
 <div class="eq-scope">
 <div id="eq-stage">
-  <div id="map" role="application" aria-label="Mapa interativo de atividade sísmica global da USGS"></div>
+  <div id="map" role="application" aria-label="Mapa interativo de atividade sísmica global e regional (USGS + IPMA)"></div>
 
   <!-- Floating Compact Masthead inside #eq-stage -->
   <header class="masthead">
@@ -83,8 +83,8 @@
         </svg>
       </span>
       <div class="brand-text">
-        <h2 class="brand-title" data-eq-i18n="brand_title">Sismos USGS</h2>
-        <span id="brand-subtitle" class="brand-subtitle">Últimas 24h · USGS</span>
+        <h2 class="brand-title" data-eq-i18n="brand_title">Sismos USGS + IPMA</h2>
+        <span id="brand-subtitle" class="brand-subtitle">Últimas 24h · USGS + IPMA</span>
       </div>
     </div>
 
@@ -222,6 +222,17 @@
       <section class="tab-panel is-active" data-panel="filters" role="tabpanel">
         <div class="panel-section">
           <div class="section-header">
+            <h3 class="section-title" data-eq-i18n="source_heading">Fonte sísmica</h3>
+            <div class="section-actions">
+              <button id="focus-portugal-btn" type="button" class="link-btn" data-eq-i18n="source_focus_pt">Enquadrar PT</button>
+            </div>
+          </div>
+          <div id="source-group" class="period-group"></div>
+          <p id="source-breakdown" class="source-breakdown" aria-live="polite"></p>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
             <h3 class="section-title" data-eq-i18n="period_heading">Período de análise</h3>
           </div>
           <div id="period-group" class="period-group"></div>
@@ -240,7 +251,7 @@
 
         <div class="panel-section">
           <div class="feed-status-row">
-            <span id="feed-status-text">A carregar dados USGS…</span>
+            <span id="feed-status-text">A carregar dados sísmicos…</span>
             <button id="refresh-feed-btn" type="button" class="btn-secondary" data-eq-i18n-aria="feed_refresh" aria-label="Atualizar">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" /><polyline points="21 3 21 8 16 8" />
@@ -324,7 +335,10 @@
       </button>
     </div>
     <div class="detail-card-body">
-      <div id="detail-status-pill" class="status-pill status-pill--ok">Sem alerta de tsunami</div>
+      <div class="detail-pills-row">
+        <div id="detail-status-pill" class="status-pill status-pill--ok">Sem alerta de tsunami</div>
+        <span id="detail-source-pill" class="status-pill status-pill--info" hidden>USGS</span>
+      </div>
       <p id="detail-context-note" class="detail-context-note" hidden></p>
       <div class="detail-metrics">
         <div class="metric-box">
@@ -347,6 +361,7 @@
       <div id="detail-actions" class="detail-actions">
         <button id="detail-recenter-btn" type="button" class="btn-secondary">Centrar no mapa</button>
         <a id="detail-source-link" class="detail-link" href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer">Ficha USGS &nearr;</a>
+        <a id="detail-alt-link" class="btn-secondary detail-alt-link" href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer" hidden></a>
       </div>
     </div>
   </article>

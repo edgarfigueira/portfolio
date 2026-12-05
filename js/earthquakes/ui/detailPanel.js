@@ -38,6 +38,7 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
   const placeEl = document.getElementById("detail-place");
   const relTimeEl = document.getElementById("detail-time-rel");
   const statusPill = document.getElementById("detail-status-pill");
+  const sourcePill = document.getElementById("detail-source-pill");
   const contextNoteEl = document.getElementById("detail-context-note");
   const metric1Label = document.getElementById("detail-metric1-label");
   const metric1Val = document.getElementById("detail-metric1-val");
@@ -52,6 +53,7 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
   const actionsWrap = document.getElementById("detail-actions");
   const recenterBtn = document.getElementById("detail-recenter-btn");
   const sourceLink = document.getElementById("detail-source-link");
+  const altLink = document.getElementById("detail-alt-link");
 
   let currentItem = null;
 
@@ -104,9 +106,29 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     if (p.tsunami === 1) {
       statusPill.className = "status-pill status-pill--danger";
       statusPill.textContent = t("detail_tsunami_yes");
+    } else if (p.sensed || p.degree) {
+      statusPill.className = "status-pill status-pill--warn";
+      statusPill.textContent = p.degree
+        ? `${t("detail_ipma_sensed")} · ${p.degree}`
+        : t("detail_ipma_sensed");
     } else {
       statusPill.className = "status-pill status-pill--ok";
       statusPill.textContent = t("detail_tsunami_no");
+    }
+
+    if (sourcePill) {
+      const srcLabel =
+        p.source === "IPMA+USGS"
+          ? "IPMA + USGS"
+          : p.source === "IPMA"
+            ? "IPMA"
+            : "USGS";
+      sourcePill.hidden = false;
+      sourcePill.className =
+        p.source === "IPMA+USGS"
+          ? "status-pill status-pill--warn"
+          : "status-pill status-pill--info";
+      sourcePill.textContent = srcLabel;
     }
 
     const notes = [magTypeDesc, depth.note].filter(Boolean);
@@ -124,9 +146,27 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
       : t("detail_energy_fallback");
 
     metaList.innerHTML = "";
+    addRow(metaList, t("detail_source_label"), p.source === "IPMA+USGS" ? "IPMA + USGS" : p.source || "USGS");
     addRow(metaList, t("detail_coords"), formatCoords(lat, lng));
     addRow(metaList, t("detail_utc_time"), formatUtcDateTime(p.time));
     addRow(metaList, t("detail_impact_radius"), `~${formatInt(impactKm)} km`);
+    if (p.localPlace) {
+      addRow(metaList, t("detail_ipma_local"), p.localPlace);
+    }
+    if (p.degree) {
+      addRow(metaList, t("detail_ipma_degree"), p.degree);
+    }
+    if (p.source === "IPMA+USGS" && p.altSource) {
+      const altMagStr =
+        typeof p.altMag === "number" && Number.isFinite(p.altMag)
+          ? `M ${p.altMag.toFixed(1)}`
+          : "—";
+      addRow(
+        metaList,
+        t("detail_cross_match"),
+        `${p.altSource} ${altMagStr} (Δt ${p.dedupDeltaSec ?? 0}s · ${p.dedupDistKm ?? 0} km)`
+      );
+    }
     if (typeof p.felt === "number" && p.felt > 0) {
       addRow(metaList, t("detail_felt"), formatInt(p.felt));
     }
@@ -137,6 +177,14 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     }
 
     rawListEl.innerHTML = "";
+    if (p.sismoId) addRow(rawListEl, "sismoId (IPMA)", String(p.sismoId));
+    if (p.ipmaArea) {
+      addRow(
+        rawListEl,
+        t("detail_ipma_area"),
+        p.ipmaArea === 3 ? t("detail_ipma_area_3") : t("detail_ipma_area_7")
+      );
+    }
     if (p.sig != null) addRow(rawListEl, t("detail_sig"), String(p.sig));
     if (p.status) {
       addRow(
@@ -152,14 +200,34 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     rawDetailsEl.open = false;
 
     recenterBtn.textContent = t("detail_recenter_eq");
+    const isIpmaPrimary =
+      p.source === "IPMA" || (p.source === "IPMA+USGS" && p.primaryAgency === "IPMA");
+
     if (typeof p.url === "string" && /^https?:\/\//i.test(p.url)) {
       sourceLink.href = p.url;
-      sourceLink.textContent = t("detail_usgs_link");
+      sourceLink.textContent = isIpmaPrimary
+        ? t("detail_ipma_link")
+        : t("detail_usgs_link");
       sourceLink.hidden = false;
       actionsWrap.classList.remove("detail-actions--single");
     } else {
       sourceLink.hidden = true;
       actionsWrap.classList.add("detail-actions--single");
+    }
+
+    if (altLink) {
+      if (typeof p.shakemapUrl === "string" && /^https?:\/\//i.test(p.shakemapUrl)) {
+        altLink.href = p.shakemapUrl;
+        altLink.textContent = t("detail_shakemap_link");
+        altLink.hidden = false;
+      } else if (typeof p.altUrl === "string" && /^https?:\/\//i.test(p.altUrl)) {
+        altLink.href = p.altUrl;
+        altLink.textContent =
+          p.altSource === "USGS" ? t("detail_usgs_link") : t("detail_ipma_link");
+        altLink.hidden = false;
+      } else {
+        altLink.hidden = true;
+      }
     }
   }
 
@@ -260,6 +328,8 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     rawDetailsEl.hidden = rawListEl.children.length === 0;
     rawDetailsEl.open = false;
 
+    if (sourcePill) sourcePill.hidden = true;
+    if (altLink) altLink.hidden = true;
     recenterBtn.textContent = t("detail_fault_fit");
     sourceLink.hidden = true;
     actionsWrap.classList.add("detail-actions--single");
@@ -337,6 +407,8 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     rawDetailsEl.hidden = rawListEl.children.length === 0;
     rawDetailsEl.open = false;
 
+    if (sourcePill) sourcePill.hidden = true;
+    if (altLink) altLink.hidden = true;
     recenterBtn.textContent = t("detail_plate_fit");
     sourceLink.hidden = true;
     actionsWrap.classList.add("detail-actions--single");
