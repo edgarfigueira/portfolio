@@ -2773,25 +2773,25 @@
   },
   {
     "key": "lab_meta_description",
-    "pt": "Lab — ferramentas científicas interativas: terminologia paleoglaciária multilingue, Tabela Periódica 3D (nuclídeos cosmogénicos) e Atlas Sísmico Global USGS.",
-    "en": "Lab — interactive scientific tools: multilingual palaeoglacial terminology, 3D Periodic Table (cosmogenic nuclides), and global USGS Earthquake Atlas.",
-    "es": "Lab — herramientas científicas interactivas: terminología paleoglaciar multilingüe, Tabla Periódica 3D (núclidos cosmogénicos) y Atlas Sísmico Global USGS.",
-    "de": "Lab — interaktive wissenschaftliche Werkzeuge: mehrsprachige paläoglaziale Terminologie, 3D-Periodensystem (kosmogene Nuklide) und globaler USGS-Erdbebenatlas.",
-    "fr": "Lab — outils scientifiques interactifs : terminologie paléoglaciaire multilingue, tableau périodique 3D (nucléides cosmogéniques) et atlas sismique mondial USGS.",
-    "it": "Lab — strumenti scientifici interattivi: terminologia paleoglaciale multilingue, Tavola Periodica 3D (nuclidi cosmogenici) e Atlante Sismico Globale USGS.",
-    "no": "Lab — interaktive vitenskapelige verktøy: flerspråklig paleoglasial terminologi, 3D-periodesystem (kosmogene nuklider) og globalt USGS-jordskjelvatlas.",
-    "zh": "实验室 — 交互式科学工具：多语种古冰川术语库、三维元素周期表（宇宙成因核素）与 USGS 全球地震图集。"
+    "pt": "Lab — ferramentas científicas interativas: terminologia paleoglaciária multilingue, Tabela Periódica 3D (nuclídeos cosmogénicos), Atlas Sísmico Global e extração 3D de footprints de edifícios.",
+    "en": "Lab — interactive scientific tools: multilingual palaeoglacial terminology, 3D Periodic Table (cosmogenic nuclides), Global Seismic Atlas, and 3D building footprints extraction.",
+    "es": "Lab — herramientas científicas interactivas: terminología paleoglaciar multilingüe, Tabla Periódica 3D (núclidos cosmogénicos), Atlas Sísmico Global y extracción 3D de huellas de edificios.",
+    "de": "Lab — interaktive wissenschaftliche Werkzeuge: mehrsprachige paläoglaziale Terminologie, 3D-Periodensystem (kosmogene Nuklide), globaler Erdbebenatlas und 3D-Gebäude-Footprint-Extraktion.",
+    "fr": "Lab — outils scientifiques interactifs : terminologie paléoglaciaire multilingue, tableau périodique 3D (nucléides cosmogéniques), atlas sismique mondial et extraction 3D d’emprises bâties.",
+    "it": "Lab — strumenti scientifici interattivi: terminologia paleoglaciale multilingue, Tavola Periodica 3D (nuclidi cosmogenici), Atlante Sismico Globale ed estrazione 3D di footprint di edifici.",
+    "no": "Lab — interaktive vitenskapelige verktøy: flerspråklig paleoglasial terminologi, 3D-periodesystem (kosmogene nuklider), globalt jordskjelvatlas og 3D-uttrekk av bygningsavtrykk.",
+    "zh": "实验室 — 交互式科学工具：多语种古冰川术语库、三维元素周期表（宇宙成因核素）、全球地震图集与三维建筑足迹提取。"
   },
   {
     "key": "lab_intro",
-    "pt": "Instrumentos interativos de referência terminológica, estrutura atómica e nuclídeos cosmogénicos, e monitorização sismotectónica global.",
-    "en": "Interactive tools for controlled terminology, atomic structure & cosmogenic nuclides, and global seismotectonic monitoring.",
-    "es": "Instrumentos interactivos de referencia terminológica, estructura atómica y núclidos cosmogénicos, y monitorización sismotectónica global.",
-    "de": "Interaktive Werkzeuge für kontrollierte Fachbegriffe, Atomstruktur & kosmogene Nuklide sowie globale seismotektonische Überwachung.",
-    "fr": "Instruments interactifs de référence terminologique, de structure atomique et nucléides cosmogéniques, et de suivi sismotectonique mondial.",
-    "it": "Strumenti interattivi di riferimento terminologico, struttura atomica e nuclidi cosmogenici, e monitoraggio sismotettonico globale.",
-    "no": "Interaktive verktøy for kontrollert terminologi, atomstruktur og kosmogene nuklider, samt global seismotektonisk overvåking.",
-    "zh": "涵盖受控术语参考、原子结构与宇宙成因核素以及全球地震构造监测的交互式工具。"
+    "pt": "Instrumentos interativos de referência terminológica, estrutura atómica e nuclídeos cosmogénicos, monitorização sismotectónica global e extração de footprints de edifícios.",
+    "en": "Interactive tools for controlled terminology, atomic structure & cosmogenic nuclides, global seismotectonic monitoring, and building footprints extraction.",
+    "es": "Instrumentos interactivos de referencia terminológica, estructura atómica y núclidos cosmogénicos, monitorización sismotectónica global y extracción de huellas de edificios.",
+    "de": "Interaktive Werkzeuge für kontrollierte Fachbegriffe, Atomstruktur & kosmogene Nuklide, globale seismotektonische Überwachung und Extraktion von Gebäude-Footprints.",
+    "fr": "Instruments interactifs de référence terminologique, structure atomique et nucléides cosmogéniques, suivi sismotectonique mondial et extraction d’emprises bâties.",
+    "it": "Strumenti interattivi di riferimento terminologico, struttura atomica e nuclidi cosmogenici, monitoraggio sismotettonico globale ed estrazione di footprint di edifici.",
+    "no": "Interaktive verktøy for kontrollert terminologi, atomstruktur og kosmogene nuklider, global seismotektonisk overvåking og uttrekk av bygningsavtrykk.",
+    "zh": "涵盖受控术语参考、原子结构与宇宙成因核素、全球地震构造监测及建筑足迹提取的交互式工具。"
   },
   {
     "key": "lab_terms_badge",
@@ -2981,36 +2981,36 @@
     "zh": "实时制图监测聚合地震目录（全球 USGS + 葡萄牙 IPMA 本土、亚速尔与马德拉）、板块边界与活动断层（GEM/UCERF3），内置透明的古登堡-里克特辐射能量与 Wells & Coppersmith 发震潜力计算。"
   },
   {
-    "key": "lab_maxar_badge",
-    "pt": "Aplicação externa · EO",
-    "en": "External app · EO",
-    "es": "Aplicación externa · EO",
-    "de": "Externe App · EO",
-    "fr": "Application externe · EO",
-    "it": "App esterna · EO",
-    "no": "Ekstern app · EO",
-    "zh": "外部应用 · EO"
+    "key": "lab_footprints_badge",
+    "pt": "Aplicação externa · WebGIS 3D",
+    "en": "External app · 3D WebGIS",
+    "es": "Aplicación externa · WebGIS 3D",
+    "de": "Externe App · 3D-WebGIS",
+    "fr": "Application externe · WebSIG 3D",
+    "it": "App esterna · WebGIS 3D",
+    "no": "Ekstern app · 3D WebGIS",
+    "zh": "外部应用 · 3D WebGIS"
   },
   {
-    "key": "lab_maxar_title",
-    "pt": "Maxar Footprints Extraction",
-    "en": "Maxar Footprints Extraction",
-    "es": "Maxar Footprints Extraction",
-    "de": "Maxar Footprints Extraction",
-    "fr": "Maxar Footprints Extraction",
-    "it": "Maxar Footprints Extraction",
-    "no": "Maxar Footprints Extraction",
-    "zh": "Maxar 影像足迹提取"
+    "key": "lab_footprints_title",
+    "pt": "Extração de Footprints",
+    "en": "Building Footprints Extraction",
+    "es": "Extracción de Footprints",
+    "de": "Gebäude-Footprint-Extraktion",
+    "fr": "Extraction de Footprints",
+    "it": "Estrazione di Footprints",
+    "no": "Uttrekk av bygningsavtrykk",
+    "zh": "建筑足迹提取"
   },
   {
-    "key": "lab_maxar_desc",
-    "pt": "Extração e visualização de pegadas espaciais de imagens de satélite Maxar para triagem de cobertura, metadados de aquisição e exportação geoespacial.",
-    "en": "Extraction and visualization of Maxar satellite imagery footprints for coverage screening, acquisition metadata inspection, and geospatial export.",
-    "es": "Extracción y visualización de huellas espaciales de imágenes satelitales Maxar para cribado de cobertura, metadatos de adquisición y exportación geoespacial.",
-    "de": "Extraktion und Visualisierung von Maxar-Satellitenbild-Footprints zur Abdeckungsprüfung, Metadatenanalyse und zum Geodatenexport.",
-    "fr": "Extraction et visualisation des emprises d’images satellites Maxar pour le contrôle de couverture, les métadonnées d’acquisition et l’export géospatial.",
-    "it": "Estrazione e visualizzazione dei footprint delle immagini satellitari Maxar per verifica della copertura, metadati di acquisizione ed esportazione geospaziale.",
-    "no": "Uttrekk og visualisering av Maxar-satellittbilders dekningsavtrykk for dekningskontroll, opptaksmetadata og geospatial eksport.",
-    "zh": "提取并可视化 Maxar 卫星影像空间足迹，用于覆盖范围筛选、成像元数据检索与地理空间数据导出。"
+    "key": "lab_footprints_desc",
+    "pt": "Estúdio WebGIS 3D para extração, fusão não destrutiva e visualização de footprints de edifícios (GlobalMLBuildingFootprints e OpenStreetMap), com comparação por cortina, análise de densidade urbana (Io, Iu/FAR, grelha UTM) e exportação multiformato (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
+    "en": "3D WebGIS studio for extracting, non-destructively conflating, and visualizing building footprints (GlobalMLBuildingFootprints and OpenStreetMap), featuring swipe comparison, urban density analysis (Io, Iu/FAR, UTM grid), and multi-format export (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
+    "es": "Estudio WebGIS 3D para extracción, fusión no destructiva y visualización de huellas de edificios (GlobalMLBuildingFootprints y OpenStreetMap), con comparación tipo cortina, análisis de densidad urbana (Io, Iu/FAR, cuadrícula UTM) y exportación multiformato (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
+    "de": "3D-WebGIS-Studio zur Extraktion, zerstörungsfreien Zusammenführung und Visualisierung von Gebäude-Footprints (GlobalMLBuildingFootprints und OpenStreetMap) mit Swipe-Vergleich, Stadtdichteanalyse (Io, Iu/FAR, UTM-Raster) und Multiformat-Export (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
+    "fr": "Studio WebSIG 3D pour l’extraction, la fusion non destructive et la visualisation des emprises bâties (GlobalMLBuildingFootprints et OpenStreetMap), avec comparaison par rideau, analyse de densité urbaine (Io, Iu/FAR, grille UTM) et export multiformat (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
+    "it": "Studio WebGIS 3D per l’estrazione, la fusione non distruttiva e la visualizzazione dei footprint degli edifici (GlobalMLBuildingFootprints e OpenStreetMap), con confronto a tendina, analisi della densità urbana (Io, Iu/FAR, griglia UTM) e esportazione multiformato (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
+    "no": "3D WebGIS-studio for uttrekk, ikke-destruktiv sammenslåing og visualisering av bygningsavtrykk (GlobalMLBuildingFootprints og OpenStreetMap), med sveipesammenligning, analyse av urban tetthet (Io, Iu/FAR, UTM-rutenett) og eksport i flere formater (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
+    "zh": "三维 WebGIS 工作室，用于提取、无损融合与可视化建筑足迹（GlobalMLBuildingFootprints 与 OpenStreetMap），支持卷帘对比、城市密度分析（Io、Iu/FAR、UTM 网格）及多格式导出（GeoPackage、GeoParquet、Shapefile、GeoJSON）。"
   }
 ]
