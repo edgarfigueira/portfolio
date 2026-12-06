@@ -2979,5 +2979,38 @@
     "it": "Monitoraggio cartografico in tempo reale dei cataloghi sismici aggregati (USGS globale + IPMA Continente, Azzorre e Madera), margini di placca e faglie attive (GEM/UCERF3), con calcolo trasparente dell’energia radiata (Gutenberg–Richter) e del potenziale sismogenetico (Wells & Coppersmith).",
     "no": "Sanntids kartografisk overvåking av aggregerte jordskjelvkataloger (global USGS + portugisisk IPMA Fastland, Asorene og Madeira), plategrenser og aktive forkastninger (GEM/UCERF3), med transparent beregning av utstrålt energi (Gutenberg–Richter) og seismogent potensial (Wells & Coppersmith).",
     "zh": "实时制图监测聚合地震目录（全球 USGS + 葡萄牙 IPMA 本土、亚速尔与马德拉）、板块边界与活动断层（GEM/UCERF3），内置透明的古登堡-里克特辐射能量与 Wells & Coppersmith 发震潜力计算。"
+  },
+  {
+    "key": "lab_maxar_badge",
+    "pt": "Aplicação externa · EO",
+    "en": "External app · EO",
+    "es": "Aplicación externa · EO",
+    "de": "Externe App · EO",
+    "fr": "Application externe · EO",
+    "it": "App esterna · EO",
+    "no": "Ekstern app · EO",
+    "zh": "外部应用 · EO"
+  },
+  {
+    "key": "lab_maxar_title",
+    "pt": "Maxar Footprints Extraction",
+    "en": "Maxar Footprints Extraction",
+    "es": "Maxar Footprints Extraction",
+    "de": "Maxar Footprints Extraction",
+    "fr": "Maxar Footprints Extraction",
+    "it": "Maxar Footprints Extraction",
+    "no": "Maxar Footprints Extraction",
+    "zh": "Maxar 影像足迹提取"
+  },
+  {
+    "key": "lab_maxar_desc",
+    "pt": "Extração e visualização de pegadas espaciais de imagens de satélite Maxar para triagem de cobertura, metadados de aquisição e exportação geoespacial.",
+    "en": "Extraction and visualization of Maxar satellite imagery footprints for coverage screening, acquisition metadata inspection, and geospatial export.",
+    "es": "Extracción y visualización de huellas espaciales de imágenes satelitales Maxar para cribado de cobertura, metadatos de adquisición y exportación geoespacial.",
+    "de": "Extraktion und Visualisierung von Maxar-Satellitenbild-Footprints zur Abdeckungsprüfung, Metadatenanalyse und zum Geodatenexport.",
+    "fr": "Extraction et visualisation des emprises d’images satellites Maxar pour le contrôle de couverture, les métadonnées d’acquisition et l’export géospatial.",
+    "it": "Estrazione e visualizzazione dei footprint delle immagini satellitari Maxar per verifica della copertura, metadati di acquisizione ed esportazione geospaziale.",
+    "no": "Uttrekk og visualisering av Maxar-satellittbilders dekningsavtrykk for dekningskontroll, opptaksmetadata og geospatial eksport.",
+    "zh": "提取并可视化 Maxar 卫星影像空间足迹，用于覆盖范围筛选、成像元数据检索与地理空间数据导出。"
   }
 ]
