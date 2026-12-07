@@ -46,7 +46,7 @@ export const USGS_FEEDS = {
 export const DATA_SOURCES = {
   combined: {
     key: "combined",
-    badge: "USGS + IPMA"
+    badge: "USGS + IPMA + EMSC + GeoNet"
   },
   usgs: {
     key: "usgs",
@@ -55,6 +55,14 @@ export const DATA_SOURCES = {
   ipma: {
     key: "ipma",
     badge: "IPMA"
+  },
+  emsc: {
+    key: "emsc",
+    badge: "EMSC"
+  },
+  geonet: {
+    key: "geonet",
+    badge: "GeoNet"
   }
 };
 
@@ -72,6 +80,16 @@ export const IPMA_FEEDS = [
 ];
 
 export const IPMA_PORTAL_URL = "https://www.ipma.pt/pt/geofisica/sismicidade/";
+
+export const EMSC_CONFIG = {
+  url: "https://www.seismicportal.eu/fdsnws/event/1/query",
+  portalBase: "https://www.seismicportal.eu/event/?unid="
+};
+
+export const GEONET_CONFIG = {
+  url: "https://api.geonet.org.nz/quake?MMI=2",
+  portalBase: "https://www.geonet.org.nz/earthquake/"
+};
 
 export const PORTUGAL_SEISMIC_BOUNDS = [
   [31.5, -32.5],

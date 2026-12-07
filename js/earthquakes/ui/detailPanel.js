@@ -123,15 +123,11 @@ export function initDetailPanel({
     }
 
     if (sourcePill) {
-      const srcLabel =
-        p.source === "IPMA+USGS"
-          ? "IPMA + USGS"
-          : p.source === "IPMA"
-            ? "IPMA"
-            : "USGS";
+      const srcList = Array.isArray(p.sources) && p.sources.length ? p.sources : [p.source || "USGS"];
+      const srcLabel = srcList.join(" + ");
       sourcePill.hidden = false;
       sourcePill.className =
-        p.source === "IPMA+USGS"
+        srcList.length > 1
           ? "status-pill status-pill--warn"
           : "status-pill status-pill--info";
       sourcePill.textContent = srcLabel;
@@ -152,7 +148,11 @@ export function initDetailPanel({
       : t("detail_energy_fallback");
 
     metaList.innerHTML = "";
-    addRow(metaList, t("detail_source_label"), p.source === "IPMA+USGS" ? "IPMA + USGS" : p.source || "USGS");
+    addRow(
+      metaList,
+      t("detail_source_label"),
+      Array.isArray(p.sources) && p.sources.length ? p.sources.join(" + ") : p.source || "USGS"
+    );
     addRow(metaList, t("detail_coords"), formatCoords(lat, lng));
     addRow(metaList, t("detail_utc_time"), formatUtcDateTime(p.time));
     addRow(metaList, t("detail_impact_radius"), `~${formatInt(impactKm)} km`);
@@ -162,7 +162,7 @@ export function initDetailPanel({
     if (p.degree) {
       addRow(metaList, t("detail_ipma_degree"), p.degree);
     }
-    if (p.source === "IPMA+USGS" && p.altSource) {
+    if (p.altSource) {
       const altMagStr =
         typeof p.altMag === "number" && Number.isFinite(p.altMag)
           ? `M ${p.altMag.toFixed(1)}`
@@ -207,14 +207,18 @@ export function initDetailPanel({
 
     if (spatialFilterBtn) spatialFilterBtn.hidden = true;
     recenterBtn.textContent = t("detail_recenter_eq");
-    const isIpmaPrimary =
-      p.source === "IPMA" || (p.source === "IPMA+USGS" && p.primaryAgency === "IPMA");
+
+    const agencyLinkLabel = (agency) => {
+      if (agency === "IPMA") return t("detail_ipma_link");
+      if (agency === "EMSC") return t("detail_emsc_link");
+      if (agency === "GeoNet") return t("detail_geonet_link");
+      return t("detail_usgs_link");
+    };
+    const primaryAgency = p.primaryAgency || p.source || "USGS";
 
     if (typeof p.url === "string" && /^https?:\/\//i.test(p.url)) {
       sourceLink.href = p.url;
-      sourceLink.textContent = isIpmaPrimary
-        ? t("detail_ipma_link")
-        : t("detail_usgs_link");
+      sourceLink.textContent = agencyLinkLabel(primaryAgency);
       sourceLink.hidden = false;
       actionsWrap.classList.remove("detail-actions--single");
     } else {
@@ -229,8 +233,7 @@ export function initDetailPanel({
         altLink.hidden = false;
       } else if (typeof p.altUrl === "string" && /^https?:\/\//i.test(p.altUrl)) {
         altLink.href = p.altUrl;
-        altLink.textContent =
-          p.altSource === "USGS" ? t("detail_usgs_link") : t("detail_ipma_link");
+        altLink.textContent = agencyLinkLabel(p.altSource);
         altLink.hidden = false;
       } else {
         altLink.hidden = true;

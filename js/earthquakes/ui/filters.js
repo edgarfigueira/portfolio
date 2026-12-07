@@ -10,7 +10,7 @@ import { recomputeFilteredFeatures, state, subscribe } from "../state.js";
 import { getActivePalette, getMagnitudeClassId } from "../utils/cartography.js";
 import { formatInt, formatShortUtc } from "../utils/format.js";
 
-const SOURCE_ORDER = ["combined", "usgs", "ipma"];
+const SOURCE_ORDER = ["combined", "usgs", "ipma", "emsc", "geonet"];
 
 export function initFiltersUI({
   onSelectSource,
@@ -63,24 +63,36 @@ export function initFiltersUI({
       return;
     }
 
-    const { usgsCount = 0, ipmaCount = 0, mergedDuplicates = 0 } =
-      state.feedStats || {};
+    const {
+      usgsCount = 0,
+      ipmaCount = 0,
+      emscCount = 0,
+      geonetCount = 0,
+      mergedDuplicates = 0
+    } = state.feedStats || {};
 
     if (state.dataSource === "combined") {
-      sourceBreakdownEl.textContent =
-        mergedDuplicates > 0
-          ? t("source_stats_combined_dedup", {
-              usgs: formatInt(usgsCount),
-              ipma: formatInt(ipmaCount),
-              dedup: formatInt(mergedDuplicates)
-            })
-          : t("source_stats_combined", {
-              usgs: formatInt(usgsCount),
-              ipma: formatInt(ipmaCount)
-            });
+      const parts = [
+        `USGS: ${formatInt(usgsCount)}`,
+        `IPMA: ${formatInt(ipmaCount)}`,
+        `EMSC: ${formatInt(emscCount)}`,
+        `GeoNet: ${formatInt(geonetCount)}`
+      ];
+      if (mergedDuplicates > 0) {
+        parts.push(t("source_stats_merged_short", { dedup: formatInt(mergedDuplicates) }));
+      }
+      sourceBreakdownEl.textContent = parts.join(" · ");
     } else if (state.dataSource === "ipma") {
       sourceBreakdownEl.textContent = t("source_stats_ipma", {
         ipma: formatInt(ipmaCount)
+      });
+    } else if (state.dataSource === "emsc") {
+      sourceBreakdownEl.textContent = t("source_stats_emsc", {
+        emsc: formatInt(emscCount)
+      });
+    } else if (state.dataSource === "geonet") {
+      sourceBreakdownEl.textContent = t("source_stats_geonet", {
+        geonet: formatInt(geonetCount)
       });
     } else {
       sourceBreakdownEl.textContent = t("source_stats_usgs", {
