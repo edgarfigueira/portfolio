@@ -2518,8 +2518,8 @@ body.detail-open #eq-stage .timeline-dock {
   width: var(--pulse-size, 14px);
   height: var(--pulse-size, 14px);
   border-radius: 50%;
-  border: 2px solid var(--pulse-color, #ea580c);
-  background: color-mix(in srgb, var(--pulse-color, #ea580c) 18%, transparent);
+  border: 1.5px solid var(--pulse-color, #ea580c);
+  background: color-mix(in srgb, var(--pulse-color, #ea580c) 10%, transparent);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -2530,25 +2530,25 @@ body.detail-open #eq-stage .timeline-dock {
 
 #eq-stage .eq-pulse-ring.is-light-basemap {
   border-color: color-mix(in srgb, var(--pulse-color, #ea580c) 76%, #0f172a);
-  background: color-mix(in srgb, var(--pulse-color, #ea580c) 24%, transparent);
-  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.28);
+  background: color-mix(in srgb, var(--pulse-color, #ea580c) 14%, transparent);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.22);
 }
 
 #eq-stage .eq-pulse-ring.is-recent-1h {
-  border-width: 2.5px;
+  border-width: 2px;
   animation-duration: 1.85s;
 }
 
 @keyframes eq-buffer-pulse {
   0% {
     transform: translate(-50%, -50%) scale(1);
-    opacity: calc(var(--pulse-opacity, 0.88) * 0.72);
+    opacity: calc(var(--pulse-opacity, 0.88) * 0.56);
   }
   70% {
-    opacity: calc(var(--pulse-opacity, 0.88) * 0.24);
+    opacity: calc(var(--pulse-opacity, 0.88) * 0.18);
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.85);
+    transform: translate(-50%, -50%) scale(2.15);
     opacity: 0;
   }
 }

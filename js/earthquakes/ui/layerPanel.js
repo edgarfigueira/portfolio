@@ -480,7 +480,15 @@ export function initLayerPanelUI(overlayManager) {
     renderOverlays();
   });
   subscribe("overlays:changed", renderOverlays);
-  subscribe("style:changed", renderOverlays);
+  subscribe("style:changed", () => {
+    if (overlayList?.querySelector(".color-picker-input:focus")) {
+      overlayList
+        .querySelectorAll(".color-swatch-btn.is-selected, .btn-auto-color.is-active")
+        .forEach((el) => el.classList.remove("is-selected", "is-active"));
+      return;
+    }
+    renderOverlays();
+  });
   subscribe("selection:changed", renderOverlays);
   subscribe("lang:changed", () => {
     renderBasemaps();

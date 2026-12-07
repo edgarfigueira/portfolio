@@ -107,7 +107,7 @@ export function createOverlayManager(map, renderers, eqLayer) {
 
     if (isSelected) {
       return {
-        color: palette.highlight,
+        color: "#1dd5e2",
         weight: 3.8,
         opacity: 1,
         dashArray: null
