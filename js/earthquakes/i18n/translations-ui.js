@@ -347,6 +347,12 @@ export const UI_TRANSLATIONS = {
     alert_yellow: "Giallo",
     alert_orange: "Arancione",
     alert_red: "Rosso",
+    tut_hist_2_title: "Cerca nell’archivio USGS",
+    tut_hist_2_body: "Filtra i terremoti storici dal 1900 per decennio, intervallo di anni, magnitudo minima e area della mappa (Globale o vista attuale).",
+    tut_hist_5_title: "Timeline storica",
+    tut_hist_5_body: "Riproduci o scorri l’evoluzione cronologica dei terremoti storici caricati nell’intervallo selezionato.",
+    tut_hist_6_title: "Cambia modalità e prodotti USGS",
+    tut_hist_6_body: "Torna al Monitoraggio Attuale in qualsiasi momento. Clicca su un terremoto per PAGER, Frana/Liquefazione e ShakeMap.",
     mode_switcher_aria: "Mode d’exploration",
     mode_live_short: "Actuel",
     mode_hist_short: "Historique",
@@ -386,6 +392,12 @@ export const UI_TRANSLATIONS = {
     alert_yellow: "Jaune",
     alert_orange: "Orange",
     alert_red: "Rouge",
+    tut_hist_2_title: "Explorer les archives USGS",
+    tut_hist_2_body: "Filtrez les séismes historiques depuis 1900 par décennie, plage d’années, magnitude minimale et zone (Mondiale ou vue actuelle).",
+    tut_hist_5_title: "Chronologie historique",
+    tut_hist_5_body: "Lisez ou parcourez l’évolution chronologique des séismes historiques chargés sur la période choisie.",
+    tut_hist_6_title: "Changer de mode & produits USGS",
+    tut_hist_6_body: "Revenez à la Surveillance Actuelle à tout moment. Cliquez sur un séisme pour voir PAGER, Glissement/Liquéfaction et ShakeMap.",
     mode_switcher_aria: "Modo de exploración",
     mode_live_short: "Actual",
     mode_hist_short: "Histórico",
@@ -425,6 +437,12 @@ export const UI_TRANSLATIONS = {
     alert_yellow: "Amarillo",
     alert_orange: "Naranja",
     alert_red: "Rojo",
+    tut_hist_2_title: "Buscar en el archivo USGS",
+    tut_hist_2_body: "Filtra sismos históricos desde 1900 por década, rango de años, magnitud mínima y área del mapa (Global o vista actual).",
+    tut_hist_5_title: "Línea temporal histórica",
+    tut_hist_5_body: "Reproduce o desliza la evolución cronológica de los sismos históricos cargados en el período seleccionado.",
+    tut_hist_6_title: "Cambiar modo y productos USGS",
+    tut_hist_6_body: "Vuelve a Monitorización Actual cuando quieras. Al pulsar un sismo histórico, consulta PAGER, Deslizamiento/Licuefacción y su ShakeMap real.",
     mode_switcher_aria: "Modo de exploração",
     mode_live_short: "Atual",
     mode_hist_short: "Histórico",
@@ -463,7 +481,13 @@ export const UI_TRANSLATIONS = {
     alert_green: "Verde",
     alert_yellow: "Amarelo",
     alert_orange: "Laranja",
-    alert_red: "Vermelho"
+    alert_red: "Vermelho",
+    tut_hist_2_title: "Pesquisar no arquivo USGS",
+    tut_hist_2_body: "Filtra sismos históricos desde 1900 por década, intervalo de anos, magnitude mínima e área do mapa (Global ou apenas a vista atual).",
+    tut_hist_5_title: "Linha temporal histórica",
+    tut_hist_5_body: "Reproduz ou desliza a evolução cronológica dos sismos históricos carregados ao longo do período selecionado.",
+    tut_hist_6_title: "Alternar modo e produtos USGS",
+    tut_hist_6_body: "Volta à Monitorização Atual quando quiseres. Ao clicar num sismo histórico, consulta alertas PAGER, Deslizamento/Liquefação e desenha o ShakeMap real no mapa."
   },
 
   en: {
@@ -793,6 +817,12 @@ export const UI_TRANSLATIONS = {
     alert_yellow: "Gul",
     alert_orange: "Oransje",
     alert_red: "Rød",
+    tut_hist_2_title: "Søk i USGS-arkivet",
+    tut_hist_2_body: "Filtrer historiske jordskjelv siden 1900 etter tiår, årsintervall, minimumsstyrke og kartområde (Globalt eller gjeldende utsnitt).",
+    tut_hist_5_title: "Historisk tidslinje",
+    tut_hist_5_body: "Spill av eller bla gjennom den kronologiske utviklingen av de lastede historiske skjelvene.",
+    tut_hist_6_title: "Bytt modus og USGS-produkter",
+    tut_hist_6_body: "Bytt tilbake til Sanntidsovervåking når som helst. Klikk på et skjelv for PAGER, skred/likvifaksjon og ShakeMap på kartet.",
     mode_switcher_aria: "Exploration mode",
     mode_live_short: "Live",
     mode_hist_short: "Historical",
@@ -831,7 +861,13 @@ export const UI_TRANSLATIONS = {
     alert_green: "Green",
     alert_yellow: "Yellow",
     alert_orange: "Orange",
-    alert_red: "Red"
+    alert_red: "Red",
+    tut_hist_2_title: "Search the USGS archive",
+    tut_hist_2_body: "Filter historical earthquakes since 1900 by decade, custom year range, minimum magnitude, and map area (Global or current viewport).",
+    tut_hist_5_title: "Historical timeline",
+    tut_hist_5_body: "Play or scrub through the chronological evolution of the loaded historical earthquakes across your selected window.",
+    tut_hist_6_title: "Switch mode & USGS products",
+    tut_hist_6_body: "Switch back to Live Monitoring anytime. Click any historical earthquake to inspect PAGER, Landslide/Liquefaction alerts, and draw its ShakeMap on the map."
   },
 
   es: {
@@ -1447,7 +1483,13 @@ export const UI_TRANSLATIONS = {
     alert_green: "Grün",
     alert_yellow: "Gelb",
     alert_orange: "Orange",
-    alert_red: "Rot"
+    alert_red: "Rot",
+    tut_hist_2_title: "USGS-Archiv durchsuchen",
+    tut_hist_2_body: "Filtere historische Erdbeben seit 1900 nach Jahrzehnt, Jahresbereich, Mindestmagnitude und Kartenbereich (Global oder aktueller Ausschnitt).",
+    tut_hist_5_title: "Historische Zeitachse",
+    tut_hist_5_body: "Spiele die chronologische Entwicklung der geladenen historischen Beben im gewählten Zeitraum ab.",
+    tut_hist_6_title: "Modus & USGS-Produkte",
+    tut_hist_6_body: "Wechsle jederzeit zurück zur Echtzeit-Überwachung. Klicke auf ein historisches Beben für PAGER, Erdrutsch/Verflüssigung und ShakeMap."
   },
 
   fr: {
@@ -2647,6 +2689,12 @@ export const UI_TRANSLATIONS = {
     alert_green: "绿色",
     alert_yellow: "黄色",
     alert_orange: "橙色",
-    alert_red: "红色"
+    alert_red: "红色",
+    tut_hist_2_title: "检索 USGS 历史档案",
+    tut_hist_2_body: "按年代、年份范围、最小震级和地图范围（全球或当前视野）筛选 1900 年以来的历史地震。",
+    tut_hist_5_title: "历史时间轴",
+    tut_hist_5_body: "播放或拖动滑块，按时间顺序回放所选历史窗口内的地震演进。",
+    tut_hist_6_title: "切换模式与 USGS 科学产品",
+    tut_hist_6_body: "随时切回实时监测。点击任意历史地震可查看 PAGER、滑坡/液化预警，并在地图绘制 ShakeMap。"
   }
 };

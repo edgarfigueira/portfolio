@@ -46,10 +46,12 @@ export function createEarthquakeLayer(map, renderer) {
       state.layerColors.earthquakes
     );
     const baseOpacity = state.overlays.earthquakes.opacity;
+    const compact = state.appMode === "historical";
+    const baseRadius = getMagnitudeRadius(mag, { compact });
 
     if (isSelected) {
       return {
-        radius: Math.max(getMagnitudeRadius(mag), 7),
+        radius: Math.max(baseRadius, compact ? 5.5 : 7),
         fillColor,
         color: palette.highlight,
         weight: 3,
@@ -59,10 +61,10 @@ export function createEarthquakeLayer(map, renderer) {
     }
 
     return {
-      radius: getMagnitudeRadius(mag),
+      radius: baseRadius,
       fillColor,
       color: palette.stroke,
-      weight: mag >= 5 ? 1.5 : 1.0,
+      weight: mag >= 5 ? (compact ? 1.1 : 1.5) : 1.0,
       opacity: Math.min(1, baseOpacity + 0.12),
       fillOpacity: Math.max(0.18, baseOpacity * 0.86)
     };

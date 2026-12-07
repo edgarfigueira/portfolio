@@ -593,6 +593,7 @@ function bootstrap() {
         silent
       });
     }
+    tutorial.maybeAutoStart(next);
   }
 
   modeLiveBtn?.addEventListener("click", () => {
