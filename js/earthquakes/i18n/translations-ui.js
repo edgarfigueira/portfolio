@@ -294,6 +294,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "Novo sismo detetado: M {mag} — {place}",
     detail_focal_title: "Mecanismo focal (Tensor de Momento)",
     detail_nearest_fault: "Falha ativa mais próxima",
+    map_credits: "© Créditos",
+    share_view: "Copiar link da vista",
+    share_view_copied: "Link da vista copiado para a área de transferência",
+    xsec_finish_btn: "Concluir corte ({count} pts) ✓",
+    xsec_pick_multi: "Clica no mapa para marcar vértices (A, P2… B). Duplo clique ou Enter conclui.",
+    xsec_pick_next: "Adiciona mais vértices ou clica em «Concluir corte»",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -571,6 +577,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "New earthquake: M {mag} — {place}",
     detail_focal_title: "Focal mechanism (Moment Tensor)",
     detail_nearest_fault: "Nearest active fault",
+    map_credits: "© Credits",
+    share_view: "Copy shareable view link",
+    share_view_copied: "View link copied to clipboard",
+    xsec_finish_btn: "Finish transect ({count} pts) ✓",
+    xsec_pick_multi: "Click on the map to place vertices (A, P2… B). Double-click or Enter finishes.",
+    xsec_pick_next: "Add more vertices or click «Finish transect»",
     detail_shakemap_link: "IPMA ShakeMap ↗"
   },
 
@@ -845,6 +857,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "Nuevo sismo detectado: M {mag} — {place}",
     detail_focal_title: "Mecanismo focal (Tensor de Momento)",
     detail_nearest_fault: "Falla activa más cercana",
+    map_credits: "© Créditos",
+    share_view: "Copiar enlace de la vista",
+    share_view_copied: "Enlace de la vista copiado al portapapeles",
+    xsec_finish_btn: "Finalizar corte ({count} pts) ✓",
+    xsec_pick_multi: "Haz clic en el mapa para añadir vértices (A, P2… B). Doble clic o Enter finaliza.",
+    xsec_pick_next: "Añade más vértices o pulsa «Finalizar corte»",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -1122,6 +1140,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "Neues Erdbeben: M {mag} — {place}",
     detail_focal_title: "Herdmechanismus (Momententensor)",
     detail_nearest_fault: "Nächste aktive Verwerfung",
+    map_credits: "© Quellen",
+    share_view: "Ansichts-Link kopieren",
+    share_view_copied: "Ansichts-Link in die Zwischenablage kopiert",
+    xsec_finish_btn: "Profil abschließen ({count} Pkt.) ✓",
+    xsec_pick_multi: "Klicke auf die Karte für Stützpunkte (A, P2… B). Doppelklick oder Enter beendet.",
+    xsec_pick_next: "Weitere Punkte setzen oder «Profil abschließen» klicken",
     detail_shakemap_link: "IPMA-ShakeMap ↗"
   },
 
@@ -1399,6 +1423,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "Nouveau séisme : M {mag} — {place}",
     detail_focal_title: "Mécanisme au foyer (Tenseur des moments)",
     detail_nearest_fault: "Faille active la plus proche",
+    map_credits: "© Crédits",
+    share_view: "Copier le lien de la vue",
+    share_view_copied: "Lien de la vue copié dans le presse-papiers",
+    xsec_finish_btn: "Terminer la coupe ({count} pts) ✓",
+    xsec_pick_multi: "Cliquez sur la carte pour placer des sommets (A, P2… B). Double-clic ou Entrée pour finir.",
+    xsec_pick_next: "Ajoutez des sommets ou cliquez sur «Terminer la coupe»",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -1677,6 +1707,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "Nuovo sisma: M {mag} — {place}",
     detail_focal_title: "Meccanismo focale (Tensore momento)",
     detail_nearest_fault: "Faglia attiva più vicina",
+    map_credits: "© Crediti",
+    share_view: "Copia link della vista",
+    share_view_copied: "Link della vista copiato negli appunti",
+    xsec_finish_btn: "Completa sezione ({count} pt) ✓",
+    xsec_pick_multi: "Clicca sulla mappa per aggiungere vertici (A, P2… B). Doppio clic o Invio per finire.",
+    xsec_pick_next: "Aggiungi altri vertici o clicca su «Completa sezione»",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -1954,6 +1990,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "Nytt jordskjelv: M {mag} — {place}",
     detail_focal_title: "Fokalmekanisme (Momenttensor)",
     detail_nearest_fault: "Nærmeste aktive forkastning",
+    map_credits: "© Kilder",
+    share_view: "Kopier lenke til visning",
+    share_view_copied: "Lenke kopiert til utklippstavlen",
+    xsec_finish_btn: "Fullfør snitt ({count} pkt) ✓",
+    xsec_pick_multi: "Trykk på kartet for å legge til punkter (A, P2… B). Dobbeltklikk eller Enter avslutter.",
+    xsec_pick_next: "Legg til flere punkter eller trykk «Fullfør snitt»",
     detail_shakemap_link: "IPMA ShakeMap ↗"
   },
 
@@ -2231,6 +2273,12 @@ export const UI_TRANSLATIONS = {
     obs_new_quake: "监测到新地震：M {mag} — {place}",
     detail_focal_title: "震源机制解（矩张量）",
     detail_nearest_fault: "最近活动断层",
+    map_credits: "© 数据来源",
+    share_view: "复制视图链接",
+    share_view_copied: "当前视图链接已复制到剪贴板",
+    xsec_finish_btn: "完成剖面 ({count} 点) ✓",
+    xsec_pick_multi: "点击地图依次添加折线顶点（A、P2… B），双击或按 Enter 键完成。",
+    xsec_pick_next: "继续添加顶点，或点击「完成剖面」",
     detail_shakemap_link: "IPMA 烈度分布图 ↗"
   }
 };

@@ -264,7 +264,7 @@ function bootstrap() {
   subscribe("spatialFilter:changed", syncSpatialFilterChip);
   subscribe("lang:changed", syncSpatialFilterChip);
 
-  // Swarm Radar chip
+  // Swarm Radar chip (with Aki b-value when >= 8 events)
   const swarmChip = document.getElementById("swarm-radar-chip");
   let currentSwarm = null;
   function syncSwarmRadar() {
@@ -278,11 +278,13 @@ function bootstrap() {
       swarmChip.textContent = "";
       return;
     }
-    swarmChip.textContent = t("obs_swarm_badge", {
+    const baseText = t("obs_swarm_badge", {
       count: formatInt(currentSwarm.count),
       label: currentSwarm.label,
       mag: currentSwarm.maxMag.toFixed(1)
     });
+    swarmChip.textContent =
+      currentSwarm.bValue != null ? `${baseText} · b=${currentSwarm.bValue.toFixed(2)}` : baseText;
     swarmChip.hidden = false;
   }
   swarmChip?.addEventListener("click", () => {
@@ -291,6 +293,34 @@ function bootstrap() {
   });
   subscribe("filter:changed", syncSwarmRadar);
   subscribe("lang:changed", syncSwarmRadar);
+
+  // Shareable URL hash (deep-linking)
+  const shareBtn = document.getElementById("share-view-btn");
+  function buildShareUrl() {
+    const c = map.getCenter();
+    const z = map.getZoom().toFixed(1);
+    const sources = Array.from(state.activeSources || []).join(",");
+    const hash = `#lat=${c.lat.toFixed(3)}&lng=${c.lng.toFixed(3)}&z=${z}&feed=${state.feedKey}&sources=${sources}`;
+    return `${window.location.origin}${window.location.pathname}${hash}`;
+  }
+  shareBtn?.addEventListener("click", async () => {
+    const url = buildShareUrl();
+    window.history.replaceState(null, "", url);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(t("share_view_copied"), "success", 2400);
+    } catch {
+      showToast(t("share_view_copied"), "info", 2400);
+    }
+  });
+
+  // Localize collapsible map credits
+  function syncMapCreditsLabel() {
+    const el = document.querySelector("#eq-stage .leaflet-control-attribution .attr-toggle");
+    if (el) el.textContent = t("map_credits");
+  }
+  subscribe("lang:changed", syncMapCreditsLabel);
+  syncMapCreditsLabel();
 
   // Live Observatory Mode (60s auto-refresh + energy ticker + optional chime)
   const liveBtn = document.getElementById("observatory-live-btn");
@@ -387,7 +417,32 @@ function bootstrap() {
   });
 
   initMapChrome(map, sheetController, methodology, tutorial);
-  loadSeismicFeed({ feedKey: "day", dataSource: "combined", silent: true });
+
+  // Restore view from URL hash if present
+  let initialFeed = "day";
+  let initialSources = state.activeSources;
+  if (window.location.hash && window.location.hash.includes("=")) {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const lat = parseFloat(params.get("lat"));
+    const lng = parseFloat(params.get("lng"));
+    const z = parseFloat(params.get("z"));
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Number.isFinite(z)) {
+      map.setView([lat, lng], z);
+    }
+    const fKey = params.get("feed");
+    if (fKey === "hour" || fKey === "day" || fKey === "week") {
+      initialFeed = fKey;
+    }
+    const srcParam = params.get("sources");
+    if (srcParam) {
+      const valid = srcParam
+        .split(",")
+        .filter((s) => ["usgs", "ipma", "emsc", "geonet"].includes(s));
+      if (valid.length) initialSources = new Set(valid);
+    }
+  }
+
+  loadSeismicFeed({ feedKey: initialFeed, activeSources: initialSources, silent: true });
 }
 
 if (document.readyState === "loading") {

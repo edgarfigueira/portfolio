@@ -102,9 +102,13 @@ export function detectSeismicSwarm(
     .split(",")[0]
     .trim();
 
+  const clusterFeatures = bestCluster.indices.map((idx) => pts[idx].f);
+  const bInfo = estimateBValue(clusterFeatures);
+
   return {
     count: n,
     maxMag: Number.isFinite(maxMag) ? maxMag : 0,
+    bValue: bInfo ? bInfo.bValue : null,
     center: [sumLat / n, sumLng / n],
     bounds: [
       [minLat - 0.15, minLng - 0.15],
@@ -112,6 +116,33 @@ export function detectSeismicSwarm(
     ],
     label: shortPlace || "Swarm"
   };
+}
+
+/**
+ * Estimate Gutenberg–Richter b-value using Aki (1965) Maximum Likelihood:
+ *   b = log10(e) / (meanMag - (Mc - deltaM / 2))
+ */
+export function estimateBValue(features, { minEvents = 8 } = {}) {
+  const mags = [];
+  for (const f of features || []) {
+    const m = f?.properties?.mag;
+    if (typeof m === "number" && Number.isFinite(m) && m >= 0) mags.push(m);
+  }
+  if (mags.length < minEvents) return null;
+
+  // Use 25th percentile or min mag as completeness proxy for quick diagnostic
+  const sorted = [...mags].sort((a, b) => a - b);
+  const mc = sorted[Math.floor(sorted.length * 0.2)];
+  const above = sorted.filter((m) => m >= mc);
+  if (above.length < minEvents) return null;
+
+  const mean = above.reduce((s, m) => s + m, 0) / above.length;
+  const denom = mean - (mc - 0.05);
+  if (denom <= 0.08) return null;
+
+  const bValue = Math.LOG10E / denom;
+  if (!Number.isFinite(bValue) || bValue < 0.2 || bValue > 3.5) return null;
+  return { bValue: Number(bValue.toFixed(2)), mc, n: above.length };
 }
 
 /**
@@ -139,24 +170,98 @@ export function computeTotalRadiatedEnergy(features) {
 }
 
 /**
- * Project point (lat, lng) onto transect segment A -> B in local km coordinates.
+ * Project point (lat, lng) onto a multi-vertex transect polyline.
  */
-export function projectPointToTransect(lat, lng, a, b) {
-  const meanLat = ((a.lat + b.lat) / 2) * DEG2RAD;
-  const kmPerDegLon = KM_PER_DEG_LAT * Math.cos(meanLat);
+export function projectPointToPolyline(lat, lng, vertices) {
+  if (!Array.isArray(vertices) || vertices.length < 2) return null;
 
-  const bx = (b.lng - a.lng) * kmPerDegLon;
-  const by = (b.lat - a.lat) * KM_PER_DEG_LAT;
-  const totalKm = Math.hypot(bx, by);
-  if (totalKm < 1) return null;
+  let cumKm = 0;
+  let best = null;
 
-  const px = (lng - a.lng) * kmPerDegLon;
-  const py = (lat - a.lat) * KM_PER_DEG_LAT;
+  for (let i = 0; i < vertices.length - 1; i++) {
+    const a = vertices[i];
+    const b = vertices[i + 1];
+    const meanLat = ((a.lat + b.lat) / 2) * DEG2RAD;
+    const kmPerDegLon = KM_PER_DEG_LAT * Math.cos(meanLat);
 
-  const alongKm = (px * bx + py * by) / totalKm;
-  const perpKm = Math.abs(px * by - py * bx) / totalKm;
+    const bx = (b.lng - a.lng) * kmPerDegLon;
+    const by = (b.lat - a.lat) * KM_PER_DEG_LAT;
+    const segLen = Math.hypot(bx, by);
+    if (segLen < 0.5) continue;
 
-  return { alongKm, perpKm, totalKm };
+    const px = (lng - a.lng) * kmPerDegLon;
+    const py = (lat - a.lat) * KM_PER_DEG_LAT;
+    const rawAlong = (px * bx + py * by) / segLen;
+    const clampedAlong = Math.max(0, Math.min(segLen, rawAlong));
+
+    const cx = (clampedAlong / segLen) * bx;
+    const cy = (clampedAlong / segLen) * by;
+    const perpKm = Math.hypot(px - cx, py - cy);
+
+    if (!best || perpKm < best.perpKm) {
+      best = { alongKm: cumKm + rawAlong, perpKm, segIdx: i };
+    }
+    cumKm += segLen;
+  }
+
+  if (!best || cumKm < 1) return null;
+  return { alongKm: best.alongKm, perpKm: best.perpKm, totalKm: cumKm };
+}
+
+/**
+ * Interpolate geographic (lat, lng) at `targetKm` along a multi-vertex polyline.
+ */
+export function interpolateAlongPolyline(vertices, targetKm) {
+  if (!Array.isArray(vertices) || vertices.length < 2) return null;
+  let cumKm = 0;
+  for (let i = 0; i < vertices.length - 1; i++) {
+    const a = vertices[i];
+    const b = vertices[i + 1];
+    const segLen = haversineKm(a.lat, a.lng, b.lat, b.lng);
+    if (targetKm <= cumKm + segLen || i === vertices.length - 2) {
+      const ratio = segLen > 0 ? Math.max(0, Math.min(1, (targetKm - cumKm) / segLen)) : 0;
+      return {
+        lat: a.lat + (b.lat - a.lat) * ratio,
+        lng: a.lng + (b.lng - a.lng) * ratio
+      };
+    }
+    cumKm += segLen;
+  }
+  return null;
+}
+
+/**
+ * Build a +/- `halfWidthKm` corridor polygon around a multi-vertex polyline.
+ */
+export function buildCorridorPolygon(vertices, halfWidthKm = 100) {
+  if (!Array.isArray(vertices) || vertices.length < 2) return [];
+  const leftSide = [];
+  const rightSide = [];
+
+  for (let i = 0; i < vertices.length; i++) {
+    const curr = vertices[i];
+    const prev = vertices[Math.max(0, i - 1)];
+    const next = vertices[Math.min(vertices.length - 1, i + 1)];
+
+    const meanLat = curr.lat * DEG2RAD;
+    const kmPerDegLon = Math.max(1e-4, KM_PER_DEG_LAT * Math.cos(meanLat));
+
+    const dx = (next.lng - prev.lng) * kmPerDegLon;
+    const dy = (next.lat - prev.lat) * KM_PER_DEG_LAT;
+    const len = Math.hypot(dx, dy) || 1;
+
+    // Perpendicular unit vector in local km
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    const dLat = (ny * halfWidthKm) / KM_PER_DEG_LAT;
+    const dLng = (nx * halfWidthKm) / kmPerDegLon;
+
+    leftSide.push([curr.lat + dLat, curr.lng + dLng]);
+    rightSide.push([curr.lat - dLat, curr.lng - dLng]);
+  }
+
+  return [...leftSide, ...rightSide.reverse()];
 }
 
 /**
