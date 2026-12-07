@@ -224,6 +224,9 @@ export function initTutorial({ sheetController }) {
 
   function close({ persist = true } = {}) {
     if (!root) return;
+    if (document.activeElement && root.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     activeIndex = -1;
     root.classList.remove("is-active");
     root.setAttribute("aria-hidden", "true");

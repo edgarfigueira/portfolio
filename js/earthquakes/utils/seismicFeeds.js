@@ -10,6 +10,8 @@
 import {
   DATA_SOURCES,
   DEDUP_THRESHOLDS,
+  EMSC_CONFIG,
+  GEONET_CONFIG,
   IPMA_FEEDS,
   IPMA_PORTAL_URL,
   USGS_FEEDS
@@ -20,7 +22,9 @@ const CACHE_TTL_MS = 60 * 1000;
 
 const feedCache = {
   usgsByKey: new Map(),
-  ipma: null
+  emscByKey: new Map(),
+  ipma: null,
+  geonet: null
 };
 
 function collapseSpaces(str) {
@@ -201,119 +205,185 @@ function isIberoMacaronesianDomain(lat, lon) {
   return lat >= 28 && lat <= 45 && lon >= -36 && lon <= -4;
 }
 
-function mergeMatchedPair(ipmaFeature, usgsFeature, dtMs, distKm) {
-  const [iLon, iLat] = ipmaFeature.geometry.coordinates;
-  const preferIpma = isIberoMacaronesianDomain(iLat, iLon);
-  const primary = preferIpma ? ipmaFeature : usgsFeature;
-  const secondary = preferIpma ? usgsFeature : ipmaFeature;
+function isNewZealandDomain(lat, lon) {
+  return lat >= -50 && lat <= -32 && lon >= 163 && lon <= 180;
+}
 
-  const up = usgsFeature.properties || {};
-  const ip = ipmaFeature.properties || {};
+/**
+ * Normalize EMSC-CSEM SeismicPortal FDSN GeoJSON features.
+ */
+export function normalizeEmscFeatures(geojson) {
+  const rows = Array.isArray(geojson?.features) ? geojson.features : [];
+  const out = [];
+  for (const f of rows) {
+    const p = f?.properties || {};
+    const coords = f?.geometry?.coordinates || [];
+    const lon = Number(coords[0] ?? p.lon);
+    const lat = Number(coords[1] ?? p.lat);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const mag = Number(p.mag);
+    if (!Number.isFinite(mag)) continue;
+    const timeMs = Date.parse(p.time);
+    if (!Number.isFinite(timeMs)) continue;
+
+    const depthRaw = p.depth != null ? Number(p.depth) : Math.abs(Number(coords[2]));
+    const depthKm = Number.isFinite(depthRaw) && depthRaw >= 0 ? depthRaw : null;
+    const updatedMs = Date.parse(p.lastupdate);
+    const unid = collapseSpaces(p.unid || f.id) || `emsc-${timeMs}-${lat.toFixed(2)}-${lon.toFixed(2)}`;
+
+    out.push({
+      type: "Feature",
+      id: `emsc-${unid}`,
+      geometry: {
+        type: "Point",
+        coordinates: [lon, lat, depthKm]
+      },
+      properties: {
+        mag: Number(mag.toFixed(2)),
+        place: collapseSpaces(p.flynn_region) || "EMSC Event",
+        time: timeMs,
+        updated: Number.isFinite(updatedMs) ? updatedMs : timeMs,
+        url: `${EMSC_CONFIG.portalBase}${encodeURIComponent(unid)}`,
+        magType: collapseSpaces(p.magtype)?.toLowerCase() || null,
+        tsunami: 0,
+        status: "automatic",
+        net: collapseSpaces(p.auth) || "EMSC",
+        source: "EMSC",
+        sources: ["EMSC"]
+      }
+    });
+  }
+  return out;
+}
+
+/**
+ * Normalize GeoNet New Zealand GeoJSON features.
+ */
+export function normalizeGeoNetFeatures(geojson) {
+  const rows = Array.isArray(geojson?.features) ? geojson.features : [];
+  const out = [];
+  for (const f of rows) {
+    const p = f?.properties || {};
+    const coords = f?.geometry?.coordinates || [];
+    const lon = Number(coords[0]);
+    const lat = Number(coords[1]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const mag = Number(p.magnitude);
+    if (!Number.isFinite(mag)) continue;
+    const timeMs = Date.parse(p.time);
+    if (!Number.isFinite(timeMs)) continue;
+
+    const depthRaw = Number(p.depth);
+    const depthKm = Number.isFinite(depthRaw) && depthRaw >= 0 ? depthRaw : null;
+    const publicId = collapseSpaces(p.publicID) || `gn-${timeMs}`;
+    const mmiVal = Number(p.mmi);
+
+    out.push({
+      type: "Feature",
+      id: `geonet-${publicId}`,
+      geometry: {
+        type: "Point",
+        coordinates: [lon, lat, depthKm]
+      },
+      properties: {
+        mag: Number(mag.toFixed(2)),
+        place: collapseSpaces(p.locality) || "New Zealand (GeoNet)",
+        time: timeMs,
+        updated: Date.parse(p.modificationTime) || timeMs,
+        url: `${GEONET_CONFIG.portalBase}${encodeURIComponent(publicId)}`,
+        magType: "ml",
+        mmi: Number.isFinite(mmiVal) && mmiVal >= 0 ? mmiVal : null,
+        tsunami: 0,
+        status: p.quality === "best" ? "reviewed" : "automatic",
+        net: "NZ",
+        source: "GeoNet",
+        sources: ["GeoNet"]
+      }
+    });
+  }
+  return out;
+}
+
+function getAgencyPriority(agency, lat, lon) {
+  if (isIberoMacaronesianDomain(lat, lon)) {
+    return { IPMA: 4, EMSC: 3, USGS: 2, GeoNet: 1 }[agency] || 0;
+  }
+  if (isNewZealandDomain(lat, lon)) {
+    return { GeoNet: 4, USGS: 3, EMSC: 2, IPMA: 1 }[agency] || 0;
+  }
+  return { USGS: 4, EMSC: 3, IPMA: 2, GeoNet: 1 }[agency] || 0;
+}
+
+function mergeTwoFeatures(a, b, dtMs, distKm) {
+  const [lonA, latA] = a.geometry.coordinates;
+  const prioA = getAgencyPriority(a.properties?.primaryAgency || a.properties?.source, latA, lonA);
+  const prioB = getAgencyPriority(b.properties?.primaryAgency || b.properties?.source, latA, lonA);
+
+  const primary = prioA >= prioB ? a : b;
+  const secondary = prioA >= prioB ? b : a;
+  const pp = primary.properties || {};
+  const sp = secondary.properties || {};
+
+  const combinedSources = Array.from(
+    new Set([...(pp.sources || [pp.source]), ...(sp.sources || [sp.source])].filter(Boolean))
+  );
+  const primaryAgency = pp.primaryAgency || pp.source || combinedSources[0];
+  const secondaryAgency = sp.primaryAgency || sp.source;
+
+  const isIpmaUsgs =
+    combinedSources.includes("IPMA") &&
+    combinedSources.includes("USGS") &&
+    combinedSources.length === 2;
 
   return {
     type: "Feature",
     id: primary.id,
     geometry: primary.geometry,
     properties: {
-      ...up,
-      ...primary.properties,
-      source: "IPMA+USGS",
-      sources: preferIpma ? ["IPMA", "USGS"] : ["USGS", "IPMA"],
-      primaryAgency: preferIpma ? "IPMA" : "USGS",
-      url: preferIpma ? ip.url : up.url,
-      altUrl: preferIpma ? up.url || null : ip.url || null,
-      altSource: preferIpma ? "USGS" : "IPMA",
-      altMag: secondary.properties?.mag ?? null,
-      altMagType: secondary.properties?.magType ?? null,
-      shakemapUrl: ip.shakemapUrl || null,
-      sensed: Boolean(ip.sensed || (typeof up.felt === "number" && up.felt > 0)),
-      degree: ip.degree || null,
-      localPlace: ip.localPlace || null,
-      tsunami: up.tsunami === 1 ? 1 : 0,
-      felt: up.felt ?? null,
-      mmi: up.mmi ?? null,
-      cdi: up.cdi ?? null,
-      sig: up.sig ?? null,
+      ...sp,
+      ...pp,
+      source: isIpmaUsgs ? "IPMA+USGS" : combinedSources.join("+"),
+      sources: combinedSources,
+      primaryAgency,
+      url: pp.url || sp.url || null,
+      altUrl: pp.altUrl || (sp.url && sp.url !== pp.url ? sp.url : null),
+      altSource: pp.altSource || secondaryAgency || null,
+      altMag: pp.altMag ?? sp.mag ?? null,
+      altMagType: pp.altMagType ?? sp.magType ?? null,
+      shakemapUrl: pp.shakemapUrl || sp.shakemapUrl || null,
+      sensed: Boolean(pp.sensed || sp.sensed || (typeof pp.felt === "number" && pp.felt > 0) || (typeof sp.felt === "number" && sp.felt > 0)),
+      degree: pp.degree || sp.degree || null,
+      localPlace: pp.localPlace || sp.localPlace || null,
+      tsunami: pp.tsunami === 1 || sp.tsunami === 1 ? 1 : 0,
+      felt: pp.felt ?? sp.felt ?? null,
+      mmi: pp.mmi ?? sp.mmi ?? null,
+      cdi: pp.cdi ?? sp.cdi ?? null,
+      sig: pp.sig ?? sp.sig ?? null,
       dedupDeltaSec: Number((dtMs / 1000).toFixed(1)),
       dedupDistKm: Number(distKm.toFixed(1))
     }
   };
 }
 
-/**
- * Filter IPMA features to `[windowStartMs, windowEndMs]` and merge with USGS features
- * according to `mode` ("combined" | "usgs" | "ipma").
- *
- * Conservation identity in "combined" mode:
- *   features.length === usgsInWindow.length + ipmaInWindow.length - mergedDuplicates
- */
-export function mergeSeismicCatalogs({
-  usgsFeatures = [],
-  ipmaFeatures = [],
-  windowStartMs = -Infinity,
-  windowEndMs = Infinity,
-  mode = "combined",
-  thresholds = DEDUP_THRESHOLDS
-}) {
-  const normalizedMode = DATA_SOURCES[mode]?.key || "combined";
-  const maxDt = thresholds?.maxDeltaTimeMs ?? DEDUP_THRESHOLDS.maxDeltaTimeMs;
-  const maxDist = thresholds?.maxDistanceKm ?? DEDUP_THRESHOLDS.maxDistanceKm;
+function mergeTwoCatalogLists(baseList, incomingList, maxDt, maxDist) {
+  if (!incomingList.length) return { merged: [...baseList], matchedCount: 0 };
+  if (!baseList.length) return { merged: [...incomingList], matchedCount: 0 };
 
-  const usgsClean = normalizeUsgsFeatures(usgsFeatures).filter((f) => {
-    const t = f.properties?.time;
-    return typeof t === "number" ? t >= windowStartMs && t <= windowEndMs : true;
-  });
-
-  const ipmaInWindow = deduplicateIpmaInternal(ipmaFeatures).filter((f) => {
-    const t = f.properties?.time;
-    return typeof t === "number" && t >= windowStartMs && t <= windowEndMs;
-  });
-
-  if (normalizedMode === "usgs") {
-    const sorted = [...usgsClean].sort(
-      (a, b) => (b.properties?.time || 0) - (a.properties?.time || 0)
-    );
-    return {
-      features: sorted,
-      stats: {
-        usgsCount: sorted.length,
-        ipmaCount: 0,
-        mergedDuplicates: 0
-      }
-    };
-  }
-
-  if (normalizedMode === "ipma") {
-    const sorted = [...ipmaInWindow].sort(
-      (a, b) => (b.properties?.time || 0) - (a.properties?.time || 0)
-    );
-    return {
-      features: sorted,
-      stats: {
-        usgsCount: 0,
-        ipmaCount: sorted.length,
-        mergedDuplicates: 0
-      }
-    };
-  }
-
-  // Build candidate matches within thresholds and solve greedily by best normalized distance
   const candidatePairs = [];
-  for (let i = 0; i < ipmaInWindow.length; i++) {
-    const ip = ipmaInWindow[i];
-    const [iLon, iLat] = ip.geometry.coordinates;
-    const iTime = ip.properties.time;
+  for (let i = 0; i < incomingList.length; i++) {
+    const inc = incomingList[i];
+    const [iLon, iLat] = inc.geometry.coordinates;
+    const iTime = inc.properties.time;
 
-    for (let j = 0; j < usgsClean.length; j++) {
-      const us = usgsClean[j];
-      const uTime = us.properties.time;
-      const dt = Math.abs(iTime - uTime);
+    for (let j = 0; j < baseList.length; j++) {
+      const base = baseList[j];
+      const dt = Math.abs(iTime - base.properties.time);
       if (dt > maxDt) continue;
 
-      const [uLon, uLat] = us.geometry.coordinates;
-      if (Math.abs(iLat - uLat) > 1.0 || Math.abs(iLon - uLon) > 1.2) continue;
+      const [bLon, bLat] = base.geometry.coordinates;
+      if (Math.abs(iLat - bLat) > 1.0 || Math.abs(iLon - bLon) > 1.2) continue;
 
-      const distKm = haversineKm(iLat, iLon, uLat, uLon);
+      const distKm = haversineKm(iLat, iLon, bLat, bLon);
       if (distKm <= maxDist) {
         const score = (dt / maxDt) ** 2 + (distKm / maxDist) ** 2;
         candidatePairs.push({ i, j, dt, distKm, score });
@@ -323,41 +393,107 @@ export function mergeSeismicCatalogs({
 
   candidatePairs.sort((a, b) => a.score - b.score);
 
-  const matchedIpma = new Set();
-  const matchedUsgs = new Set();
-  const mergedFeatures = [];
+  const matchedInc = new Set();
+  const matchedBase = new Set();
+  const out = [];
 
   for (const pair of candidatePairs) {
-    if (matchedIpma.has(pair.i) || matchedUsgs.has(pair.j)) continue;
-    matchedIpma.add(pair.i);
-    matchedUsgs.add(pair.j);
-    mergedFeatures.push(
-      mergeMatchedPair(
-        ipmaInWindow[pair.i],
-        usgsClean[pair.j],
+    if (matchedInc.has(pair.i) || matchedBase.has(pair.j)) continue;
+    matchedInc.add(pair.i);
+    matchedBase.add(pair.j);
+    out.push(
+      mergeTwoFeatures(
+        baseList[pair.j],
+        incomingList[pair.i],
         pair.dt,
         pair.distKm
       )
     );
   }
 
-  for (let i = 0; i < ipmaInWindow.length; i++) {
-    if (!matchedIpma.has(i)) mergedFeatures.push(ipmaInWindow[i]);
+  for (let j = 0; j < baseList.length; j++) {
+    if (!matchedBase.has(j)) out.push(baseList[j]);
   }
-  for (let j = 0; j < usgsClean.length; j++) {
-    if (!matchedUsgs.has(j)) mergedFeatures.push(usgsClean[j]);
+  for (let i = 0; i < incomingList.length; i++) {
+    if (!matchedInc.has(i)) out.push(incomingList[i]);
   }
 
-  mergedFeatures.sort(
-    (a, b) => (b.properties?.time || 0) - (a.properties?.time || 0)
-  );
+  return { merged: out, matchedCount: matchedInc.size };
+}
+
+/**
+ * Filter catalogs to `[windowStartMs, windowEndMs]` and merge according to `mode`
+ * ("combined" | "usgs" | "ipma" | "emsc" | "geonet").
+ */
+export function mergeSeismicCatalogs({
+  usgsFeatures = [],
+  ipmaFeatures = [],
+  emscFeatures = [],
+  geonetFeatures = [],
+  windowStartMs = -Infinity,
+  windowEndMs = Infinity,
+  mode = "combined",
+  thresholds = DEDUP_THRESHOLDS
+}) {
+  const normalizedMode = DATA_SOURCES[mode]?.key || "combined";
+  const maxDt = thresholds?.maxDeltaTimeMs ?? DEDUP_THRESHOLDS.maxDeltaTimeMs;
+  const maxDist = thresholds?.maxDistanceKm ?? DEDUP_THRESHOLDS.maxDistanceKm;
+
+  const inWindow = (f) => {
+    const t = f.properties?.time;
+    return typeof t === "number" ? t >= windowStartMs && t <= windowEndMs : true;
+  };
+
+  const usgsClean = normalizeUsgsFeatures(usgsFeatures).filter(inWindow);
+  const ipmaInWindow = deduplicateIpmaInternal(ipmaFeatures).filter(inWindow);
+  const emscInWindow = emscFeatures.filter(inWindow);
+  const geonetInWindow = geonetFeatures.filter(inWindow);
+
+  const byTimeDesc = (arr) =>
+    [...arr].sort((a, b) => (b.properties?.time || 0) - (a.properties?.time || 0));
+
+  if (normalizedMode === "usgs") {
+    return {
+      features: byTimeDesc(usgsClean),
+      stats: { usgsCount: usgsClean.length, ipmaCount: 0, emscCount: 0, geonetCount: 0, mergedDuplicates: 0 }
+    };
+  }
+  if (normalizedMode === "ipma") {
+    return {
+      features: byTimeDesc(ipmaInWindow),
+      stats: { usgsCount: 0, ipmaCount: ipmaInWindow.length, emscCount: 0, geonetCount: 0, mergedDuplicates: 0 }
+    };
+  }
+  if (normalizedMode === "emsc") {
+    return {
+      features: byTimeDesc(emscInWindow),
+      stats: { usgsCount: 0, ipmaCount: 0, emscCount: emscInWindow.length, geonetCount: 0, mergedDuplicates: 0 }
+    };
+  }
+  if (normalizedMode === "geonet") {
+    return {
+      features: byTimeDesc(geonetInWindow),
+      stats: { usgsCount: 0, ipmaCount: 0, emscCount: 0, geonetCount: geonetInWindow.length, mergedDuplicates: 0 }
+    };
+  }
+
+  let totalMatched = 0;
+  let acc = usgsClean;
+
+  for (const nextList of [ipmaInWindow, emscInWindow, geonetInWindow]) {
+    const res = mergeTwoCatalogLists(acc, nextList, maxDt, maxDist);
+    acc = res.merged;
+    totalMatched += res.matchedCount;
+  }
 
   return {
-    features: mergedFeatures,
+    features: byTimeDesc(acc),
     stats: {
       usgsCount: usgsClean.length,
       ipmaCount: ipmaInWindow.length,
-      mergedDuplicates: matchedIpma.size
+      emscCount: emscInWindow.length,
+      geonetCount: geonetInWindow.length,
+      mergedDuplicates: totalMatched
     }
   };
 }
@@ -416,58 +552,114 @@ async function getIpmaFeaturesCached(forceRefresh) {
   return entry;
 }
 
+async function getEmscFeaturesCached(feed, forceRefresh) {
+  const now = Date.now();
+  const cached = feedCache.emscByKey.get(feed.key);
+  if (!forceRefresh && cached && now - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.features;
+  }
+  const startIso = new Date(now - feed.durationMs).toISOString();
+  const minMagParam = feed.key === "week" ? "&minmag=2.0" : "";
+  const url = `${EMSC_CONFIG.url}?format=json&starttime=${encodeURIComponent(startIso)}${minMagParam}&limit=1500`;
+  const data = await fetchJson(url);
+  const features = normalizeEmscFeatures(data);
+  feedCache.emscByKey.set(feed.key, { fetchedAt: now, features });
+  return features;
+}
+
+async function getGeoNetFeaturesCached(forceRefresh) {
+  const now = Date.now();
+  if (!forceRefresh && feedCache.geonet && now - feedCache.geonet.fetchedAt < CACHE_TTL_MS) {
+    return feedCache.geonet.features;
+  }
+  const resp = await fetch(GEONET_CONFIG.url, {
+    cache: "no-cache",
+    headers: { Accept: "application/vnd.geo+json;version=2" }
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} (GeoNet)`);
+  const data = await resp.json();
+  const features = normalizeGeoNetFeatures(data);
+  feedCache.geonet = { fetchedAt: now, features };
+  return features;
+}
+
 /**
- * Fetch USGS and/or IPMA feeds for `(feedKey, dataSource)` with graceful partial-outage fallback.
+ * Fetch USGS, IPMA, EMSC, and/or GeoNet feeds for `(feedKey, dataSource)`
+ * with graceful partial-outage fallback.
  */
+const ALL_AGENCIES = ["usgs", "ipma", "emsc", "geonet"];
+const AGENCY_LABELS = { usgs: "USGS", ipma: "IPMA", emsc: "EMSC", geonet: "GeoNet" };
+
 export async function fetchUnifiedSeismicFeed({
   feedKey = "day",
   dataSource = "combined",
+  activeSources = null,
   forceRefresh = false
 } = {}) {
   const feed = USGS_FEEDS[feedKey] || USGS_FEEDS.day;
-  const mode = DATA_SOURCES[dataSource]?.key || "combined";
-  const needUsgs = mode === "combined" || mode === "usgs";
-  const needIpma = mode === "combined" || mode === "ipma";
+  const resolvedSet =
+    activeSources instanceof Set && activeSources.size > 0
+      ? new Set(activeSources)
+      : dataSource === "combined" || !DATA_SOURCES[dataSource]
+        ? new Set(ALL_AGENCIES)
+        : new Set([dataSource]);
 
-  const [usgsRes, ipmaRes] = await Promise.allSettled([
+  const mode = resolvedSet.size === ALL_AGENCIES.length ? "combined" : Array.from(resolvedSet)[0];
+  const needUsgs = resolvedSet.has("usgs");
+  const needIpma = resolvedSet.has("ipma");
+  const needEmsc = resolvedSet.has("emsc");
+  const needGeoNet = resolvedSet.has("geonet");
+
+  const [usgsRes, ipmaRes, emscRes, geonetRes] = await Promise.allSettled([
     needUsgs ? getUsgsFeaturesCached(feed, forceRefresh) : Promise.resolve([]),
-    needIpma ? getIpmaFeaturesCached(forceRefresh) : Promise.resolve({ features: [] })
+    needIpma ? getIpmaFeaturesCached(forceRefresh) : Promise.resolve({ features: [] }),
+    needEmsc ? getEmscFeaturesCached(feed, forceRefresh) : Promise.resolve([]),
+    needGeoNet ? getGeoNetFeaturesCached(forceRefresh) : Promise.resolve([])
   ]);
 
   const usgsOk = !needUsgs || usgsRes.status === "fulfilled";
   const ipmaOk = !needIpma || ipmaRes.status === "fulfilled";
+  const emscOk = !needEmsc || emscRes.status === "fulfilled";
+  const geonetOk = !needGeoNet || geonetRes.status === "fulfilled";
 
-  if (!usgsOk && !ipmaOk) {
-    throw usgsRes.reason || ipmaRes.reason || new Error("All seismic feeds unreachable");
-  }
-  if (mode === "usgs" && !usgsOk) {
-    throw usgsRes.reason || new Error("USGS feed unreachable");
-  }
-  if (mode === "ipma" && !ipmaOk) {
-    throw ipmaRes.reason || new Error("IPMA feed unreachable");
+  const anySuccess =
+    (needUsgs && usgsOk) ||
+    (needIpma && ipmaOk) ||
+    (needEmsc && emscOk) ||
+    (needGeoNet && geonetOk);
+  if (!anySuccess) {
+    throw usgsRes.reason || emscRes.reason || ipmaRes.reason || geonetRes.reason || new Error("All seismic feeds unreachable");
   }
 
   let partialWarning = null;
-  if (mode === "combined") {
-    if (!ipmaOk) partialWarning = "ipma_unavailable";
-    else if (!usgsOk) partialWarning = "usgs_unavailable";
+  if (resolvedSet.size > 1) {
+    if (needIpma && !ipmaOk && needUsgs && usgsOk) partialWarning = "ipma_unavailable";
+    else if (needUsgs && !usgsOk && needIpma && ipmaOk) partialWarning = "usgs_unavailable";
   }
 
   const nowMs = Date.now();
   const windowStartMs = nowMs - feed.durationMs;
-  const windowEndMs = nowMs + 5 * 60 * 1000; // 5-min clock-skew tolerance
+  const windowEndMs = nowMs + 5 * 60 * 1000;
 
   const merged = mergeSeismicCatalogs({
-    usgsFeatures: usgsOk ? usgsRes.value : [],
-    ipmaFeatures: ipmaOk ? ipmaRes.value.features : [],
+    usgsFeatures: needUsgs && usgsOk ? usgsRes.value : [],
+    ipmaFeatures: needIpma && ipmaOk ? ipmaRes.value.features : [],
+    emscFeatures: needEmsc && emscOk ? emscRes.value : [],
+    geonetFeatures: needGeoNet && geonetOk ? geonetRes.value : [],
     windowStartMs,
     windowEndMs,
-    mode: partialWarning === "ipma_unavailable" ? "usgs" : partialWarning === "usgs_unavailable" ? "ipma" : mode
+    mode: resolvedSet.size > 1 ? "combined" : mode
   });
+
+  const activeBadge = ALL_AGENCIES.filter((k) => resolvedSet.has(k))
+    .map((k) => AGENCY_LABELS[k])
+    .join(" + ");
 
   return {
     feed,
     dataSource: mode,
+    activeSources: resolvedSet,
+    badge: activeBadge,
     nowMs,
     partialWarning,
     stats: merged.stats,
@@ -475,7 +667,7 @@ export async function fetchUnifiedSeismicFeed({
       type: "FeatureCollection",
       metadata: {
         generated: nowMs,
-        source: DATA_SOURCES[mode].badge,
+        source: activeBadge,
         period: feed.key,
         count: merged.features.length,
         stats: merged.stats

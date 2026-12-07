@@ -216,6 +216,7 @@ export function createEarthquakeLayer(map, renderer) {
     }
 
     const referenceNowMs = state.maxTime || Date.now();
+    const MAX_PULSES = 180;
     let pulseIdx = 0;
 
     for (const feature of sorted) {
@@ -242,11 +243,13 @@ export function createEarthquakeLayer(map, renderer) {
       if (feature.id) markersById.set(feature.id, marker);
 
       const eqTime = feature.properties?.time;
-      if (Number.isFinite(eqTime)) {
+      if (Number.isFinite(eqTime) && pulseIdx < MAX_PULSES) {
         const ageMs = referenceNowMs - eqTime;
-        if (ageMs >= 0 && ageMs <= DAY_MS) {
+        const mag = safeMagnitude(feature.properties?.mag);
+        const isRecent1h = ageMs >= 0 && ageMs <= HOUR_MS;
+        if (ageMs >= 0 && ageMs <= DAY_MS && (isRecent1h || mag >= 2.0)) {
           const pulseMeta = {
-            isRecent1h: ageMs <= HOUR_MS,
+            isRecent1h,
             sizePx: Math.round(Math.max(style.radius, 4) * 2),
             delaySec: -((pulseIdx % 12) * 0.22)
           };
