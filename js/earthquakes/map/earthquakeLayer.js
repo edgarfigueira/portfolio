@@ -3,6 +3,7 @@
  * custom color modes (magnitude / depth / solid), impact ring graphics & viewport-aware flyTo.
  */
 
+import { BASEMAPS } from "../config.js";
 import { setSelectedItem, state, subscribe } from "../state.js";
 import {
   computeNorthEndpoint,
@@ -163,9 +164,10 @@ export function createEarthquakeLayer(map, renderer) {
       state.layerColors.earthquakes
     );
     const baseOpacity = state.overlays.earthquakes.opacity;
+    const isLightMap = BASEMAPS[state.activeBasemap]?.theme !== "dark";
     return L.divIcon({
       className: "eq-pulse-wrapper",
-      html: `<span class="eq-pulse-ring${isRecent1h ? " is-recent-1h" : ""}" style="--pulse-size:${sizePx}px;--pulse-color:${color};--pulse-opacity:${baseOpacity};--pulse-delay:${delaySec.toFixed(2)}s"></span>`,
+      html: `<span class="eq-pulse-ring${isRecent1h ? " is-recent-1h" : ""}${isLightMap ? " is-light-basemap" : ""}" style="--pulse-size:${sizePx}px;--pulse-color:${color};--pulse-opacity:${baseOpacity};--pulse-delay:${delaySec.toFixed(2)}s"></span>`,
       iconSize: [0, 0]
     });
   }

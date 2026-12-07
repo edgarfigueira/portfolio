@@ -2528,6 +2528,12 @@ body.detail-open #eq-stage .timeline-dock {
   animation-delay: var(--pulse-delay, 0s);
 }
 
+#eq-stage .eq-pulse-ring.is-light-basemap {
+  border-color: color-mix(in srgb, var(--pulse-color, #ea580c) 76%, #0f172a);
+  background: color-mix(in srgb, var(--pulse-color, #ea580c) 24%, transparent);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.28);
+}
+
 #eq-stage .eq-pulse-ring.is-recent-1h {
   border-width: 2.5px;
   animation-duration: 1.85s;
