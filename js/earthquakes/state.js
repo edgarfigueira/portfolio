@@ -16,7 +16,8 @@ export const state = {
   lang: "pt",
   uiTheme: "light", // "light" | "dark"
 
-  dataSource: "combined", // "combined" | "usgs" | "ipma"
+  dataSource: "combined", // "combined" | custom combination
+  activeSources: new Set(["usgs", "ipma", "emsc", "geonet"]),
   feedKey: "day",
   rawGeoJson: null,
   feedStats: { usgsCount: 0, ipmaCount: 0, mergedDuplicates: 0 },
@@ -179,13 +180,16 @@ export function recomputeFilteredFeatures() {
  * Set newly fetched seismic GeoJSON dataset (USGS, IPMA, or Aggregated)
  * and configure chronological timeline bounds.
  */
-export function setFeedData(feedKey, geojson, { dataSource, stats, nowMs } = {}) {
+export function setFeedData(feedKey, geojson, { dataSource, activeSources, stats, nowMs } = {}) {
   const feed = USGS_FEEDS[feedKey] || USGS_FEEDS.day;
   const sourceCfg = DATA_SOURCES[dataSource] || DATA_SOURCES[state.dataSource] || DATA_SOURCES.combined;
   const now = typeof nowMs === "number" && Number.isFinite(nowMs) ? nowMs : Date.now();
   const features = Array.isArray(geojson?.features) ? geojson.features : [];
 
-  state.dataSource = sourceCfg.key;
+  if (activeSources instanceof Set && activeSources.size > 0) {
+    state.activeSources = new Set(activeSources);
+  }
+  state.dataSource = state.activeSources.size === 4 ? "combined" : sourceCfg.key;
   state.feedKey = feed.key;
   state.rawGeoJson = geojson;
   state.feedStats = stats || {

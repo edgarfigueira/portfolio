@@ -500,7 +500,9 @@ body.detail-open #eq-stage .timeline-dock {
     top: calc(var(--edge-gap) + var(--safe-top));
     right: calc(var(--edge-gap) + var(--safe-right));
     left: auto;
-    width: var(--panel-width);
+    width: auto;
+    min-width: var(--panel-width);
+    max-width: calc(100% - 76px - var(--safe-left) - var(--safe-right));
   }
   #eq-stage .map-tools {
     top: calc(var(--edge-gap) + var(--safe-top));

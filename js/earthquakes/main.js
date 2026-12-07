@@ -31,6 +31,7 @@ let activeRequestSeq = 0;
 async function loadSeismicFeed({
   feedKey = state.feedKey,
   dataSource = state.dataSource,
+  activeSources = state.activeSources,
   forceRefresh = false,
   silent = false
 } = {}) {
@@ -42,12 +43,14 @@ async function loadSeismicFeed({
     const result = await fetchUnifiedSeismicFeed({
       feedKey,
       dataSource,
+      activeSources,
       forceRefresh
     });
     if (reqId !== activeRequestSeq) return;
 
     setFeedData(result.feed.key, result.geojson, {
       dataSource: result.dataSource,
+      activeSources: result.activeSources,
       stats: result.stats,
       nowMs: result.nowMs
     });
@@ -57,7 +60,7 @@ async function loadSeismicFeed({
     } else if (result.partialWarning === "usgs_unavailable") {
       showToast(t("feed_partial_usgs_warn"), "warn", 4200);
     } else if (!silent) {
-      const badge = DATA_SOURCES[result.dataSource]?.badge || "USGS + IPMA";
+      const badge = result.badge || DATA_SOURCES[result.dataSource]?.badge || "USGS + IPMA";
       showToast(
         t("feed_loaded_toast", {
           count: result.geojson.features?.length ?? 0,
@@ -163,14 +166,14 @@ function bootstrap() {
   const tutorial = initTutorial({ sheetController });
 
   initFiltersUI({
-    onSelectSource: (dataSource) =>
-      loadSeismicFeed({ feedKey: state.feedKey, dataSource }),
+    onSelectSource: (nextSources) =>
+      loadSeismicFeed({ feedKey: state.feedKey, activeSources: nextSources }),
     onSelectFeed: (feedKey) =>
-      loadSeismicFeed({ feedKey, dataSource: state.dataSource }),
+      loadSeismicFeed({ feedKey, activeSources: state.activeSources }),
     onRefresh: () =>
       loadSeismicFeed({
         feedKey: state.feedKey,
-        dataSource: state.dataSource,
+        activeSources: state.activeSources,
         forceRefresh: true
       }),
     onFocusPortugal: () => {

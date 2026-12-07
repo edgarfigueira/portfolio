@@ -587,17 +587,28 @@ async function getGeoNetFeaturesCached(forceRefresh) {
  * Fetch USGS, IPMA, EMSC, and/or GeoNet feeds for `(feedKey, dataSource)`
  * with graceful partial-outage fallback.
  */
+const ALL_AGENCIES = ["usgs", "ipma", "emsc", "geonet"];
+const AGENCY_LABELS = { usgs: "USGS", ipma: "IPMA", emsc: "EMSC", geonet: "GeoNet" };
+
 export async function fetchUnifiedSeismicFeed({
   feedKey = "day",
   dataSource = "combined",
+  activeSources = null,
   forceRefresh = false
 } = {}) {
   const feed = USGS_FEEDS[feedKey] || USGS_FEEDS.day;
-  const mode = DATA_SOURCES[dataSource]?.key || "combined";
-  const needUsgs = mode === "combined" || mode === "usgs";
-  const needIpma = mode === "combined" || mode === "ipma";
-  const needEmsc = mode === "combined" || mode === "emsc";
-  const needGeoNet = mode === "combined" || mode === "geonet";
+  const resolvedSet =
+    activeSources instanceof Set && activeSources.size > 0
+      ? new Set(activeSources)
+      : dataSource === "combined" || !DATA_SOURCES[dataSource]
+        ? new Set(ALL_AGENCIES)
+        : new Set([dataSource]);
+
+  const mode = resolvedSet.size === ALL_AGENCIES.length ? "combined" : Array.from(resolvedSet)[0];
+  const needUsgs = resolvedSet.has("usgs");
+  const needIpma = resolvedSet.has("ipma");
+  const needEmsc = resolvedSet.has("emsc");
+  const needGeoNet = resolvedSet.has("geonet");
 
   const [usgsRes, ipmaRes, emscRes, geonetRes] = await Promise.allSettled([
     needUsgs ? getUsgsFeaturesCached(feed, forceRefresh) : Promise.resolve([]),
@@ -611,18 +622,19 @@ export async function fetchUnifiedSeismicFeed({
   const emscOk = !needEmsc || emscRes.status === "fulfilled";
   const geonetOk = !needGeoNet || geonetRes.status === "fulfilled";
 
-  if (!usgsOk && !ipmaOk && !emscOk && !geonetOk) {
+  const anySuccess =
+    (needUsgs && usgsOk) ||
+    (needIpma && ipmaOk) ||
+    (needEmsc && emscOk) ||
+    (needGeoNet && geonetOk);
+  if (!anySuccess) {
     throw usgsRes.reason || emscRes.reason || ipmaRes.reason || geonetRes.reason || new Error("All seismic feeds unreachable");
   }
-  if (mode === "usgs" && !usgsOk) throw usgsRes.reason || new Error("USGS feed unreachable");
-  if (mode === "ipma" && !ipmaOk) throw ipmaRes.reason || new Error("IPMA feed unreachable");
-  if (mode === "emsc" && !emscOk) throw emscRes.reason || new Error("EMSC feed unreachable");
-  if (mode === "geonet" && !geonetOk) throw geonetRes.reason || new Error("GeoNet feed unreachable");
 
   let partialWarning = null;
-  if (mode === "combined") {
-    if (!ipmaOk && usgsOk) partialWarning = "ipma_unavailable";
-    else if (!usgsOk && ipmaOk) partialWarning = "usgs_unavailable";
+  if (resolvedSet.size > 1) {
+    if (needIpma && !ipmaOk && needUsgs && usgsOk) partialWarning = "ipma_unavailable";
+    else if (needUsgs && !usgsOk && needIpma && ipmaOk) partialWarning = "usgs_unavailable";
   }
 
   const nowMs = Date.now();
@@ -630,18 +642,24 @@ export async function fetchUnifiedSeismicFeed({
   const windowEndMs = nowMs + 5 * 60 * 1000;
 
   const merged = mergeSeismicCatalogs({
-    usgsFeatures: usgsOk ? usgsRes.value : [],
-    ipmaFeatures: ipmaOk ? ipmaRes.value.features : [],
-    emscFeatures: emscOk ? emscRes.value : [],
-    geonetFeatures: geonetOk ? geonetRes.value : [],
+    usgsFeatures: needUsgs && usgsOk ? usgsRes.value : [],
+    ipmaFeatures: needIpma && ipmaOk ? ipmaRes.value.features : [],
+    emscFeatures: needEmsc && emscOk ? emscRes.value : [],
+    geonetFeatures: needGeoNet && geonetOk ? geonetRes.value : [],
     windowStartMs,
     windowEndMs,
-    mode
+    mode: resolvedSet.size > 1 ? "combined" : mode
   });
+
+  const activeBadge = ALL_AGENCIES.filter((k) => resolvedSet.has(k))
+    .map((k) => AGENCY_LABELS[k])
+    .join(" + ");
 
   return {
     feed,
     dataSource: mode,
+    activeSources: resolvedSet,
+    badge: activeBadge,
     nowMs,
     partialWarning,
     stats: merged.stats,
@@ -649,7 +667,7 @@ export async function fetchUnifiedSeismicFeed({
       type: "FeatureCollection",
       metadata: {
         generated: nowMs,
-        source: DATA_SOURCES[mode].badge,
+        source: activeBadge,
         period: feed.key,
         count: merged.features.length,
         stats: merged.stats

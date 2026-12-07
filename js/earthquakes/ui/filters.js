@@ -10,7 +10,9 @@ import { recomputeFilteredFeatures, state, subscribe } from "../state.js";
 import { getActivePalette, getMagnitudeClassId } from "../utils/cartography.js";
 import { formatInt, formatShortUtc } from "../utils/format.js";
 
-const SOURCE_ORDER = ["combined", "usgs", "ipma", "emsc", "geonet"];
+const AGENCY_KEYS = ["usgs", "ipma", "emsc", "geonet"];
+const AGENCY_LABELS = { usgs: "USGS", ipma: "IPMA", emsc: "EMSC", geonet: "GeoNet" };
+const SOURCE_ORDER = ["combined", ...AGENCY_KEYS];
 
 export function initFiltersUI({
   onSelectSource,
@@ -30,16 +32,32 @@ export function initFiltersUI({
   const subtitleEl = document.getElementById("brand-subtitle");
   const countPillEl = document.getElementById("count-pill-text");
 
+  function getActiveSourcesSet() {
+    return state.activeSources instanceof Set && state.activeSources.size > 0
+      ? state.activeSources
+      : new Set(AGENCY_KEYS);
+  }
+
+  function getActiveBadge() {
+    const active = getActiveSourcesSet();
+    return AGENCY_KEYS.filter((k) => active.has(k))
+      .map((k) => AGENCY_LABELS[k])
+      .join(" + ");
+  }
+
   function renderSourceButtons() {
     if (!sourceGroup) return;
     sourceGroup.innerHTML = "";
+    const active = getActiveSourcesSet();
+    const isCombined = active.size === AGENCY_KEYS.length;
 
     for (const key of SOURCE_ORDER) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "period-btn";
       btn.dataset.source = key;
-      btn.setAttribute("aria-pressed", String(state.dataSource === key));
+      const isPressed = key === "combined" ? isCombined : !isCombined && active.has(key);
+      btn.setAttribute("aria-pressed", String(isPressed));
 
       const title = document.createElement("span");
       title.textContent = t(`source_${key}`);
@@ -50,7 +68,25 @@ export function initFiltersUI({
 
       btn.append(title, sub);
       btn.addEventListener("click", () => {
-        if (state.dataSource !== key) onSelectSource?.(key);
+        if (key === "combined") {
+          if (!isCombined) onSelectSource?.(new Set(AGENCY_KEYS));
+          return;
+        }
+        const next = new Set(active);
+        if (isCombined) {
+          // From Agregado, selecting a single source isolates it
+          onSelectSource?.(new Set([key]));
+          return;
+        }
+        if (next.has(key)) {
+          if (next.size > 1) {
+            next.delete(key);
+            onSelectSource?.(next);
+          }
+        } else {
+          next.add(key);
+          onSelectSource?.(next);
+        }
       });
       sourceGroup.appendChild(btn);
     }
@@ -63,6 +99,7 @@ export function initFiltersUI({
       return;
     }
 
+    const active = getActiveSourcesSet();
     const {
       usgsCount = 0,
       ipmaCount = 0,
@@ -71,26 +108,24 @@ export function initFiltersUI({
       mergedDuplicates = 0
     } = state.feedStats || {};
 
-    if (state.dataSource === "combined") {
-      const parts = [
-        `USGS: ${formatInt(usgsCount)}`,
-        `IPMA: ${formatInt(ipmaCount)}`,
-        `EMSC: ${formatInt(emscCount)}`,
-        `GeoNet: ${formatInt(geonetCount)}`
-      ];
+    if (active.size > 1) {
+      const countsMap = { usgs: usgsCount, ipma: ipmaCount, emsc: emscCount, geonet: geonetCount };
+      const parts = AGENCY_KEYS.filter((k) => active.has(k)).map(
+        (k) => `${AGENCY_LABELS[k]}: ${formatInt(countsMap[k])}`
+      );
       if (mergedDuplicates > 0) {
         parts.push(t("source_stats_merged_short", { dedup: formatInt(mergedDuplicates) }));
       }
       sourceBreakdownEl.textContent = parts.join(" · ");
-    } else if (state.dataSource === "ipma") {
+    } else if (active.has("ipma")) {
       sourceBreakdownEl.textContent = t("source_stats_ipma", {
         ipma: formatInt(ipmaCount)
       });
-    } else if (state.dataSource === "emsc") {
+    } else if (active.has("emsc")) {
       sourceBreakdownEl.textContent = t("source_stats_emsc", {
         emsc: formatInt(emscCount)
       });
-    } else if (state.dataSource === "geonet") {
+    } else if (active.has("geonet")) {
       sourceBreakdownEl.textContent = t("source_stats_geonet", {
         geonet: formatInt(geonetCount)
       });
@@ -104,7 +139,7 @@ export function initFiltersUI({
   function renderPeriodButtons() {
     if (!periodGroup) return;
     periodGroup.innerHTML = "";
-    const badge = DATA_SOURCES[state.dataSource]?.badge || "USGS + IPMA";
+    const badge = getActiveBadge();
 
     for (const feed of Object.values(USGS_FEEDS)) {
       const btn = document.createElement("button");
@@ -209,7 +244,7 @@ export function initFiltersUI({
 
   function updateStatus() {
     const feed = USGS_FEEDS[state.feedKey] || USGS_FEEDS.day;
-    const badge = DATA_SOURCES[state.dataSource]?.badge || "USGS + IPMA";
+    const badge = getActiveBadge();
     if (subtitleEl) {
       subtitleEl.textContent = `${t(`period_${feed.key}_sub`)} · ${badge}`;
     }
