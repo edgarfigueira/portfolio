@@ -156,18 +156,24 @@ export function createEarthquakeLayer(map, renderer) {
     if (shouldFly) flyToFeature(feature);
   }
 
-  function syncPulseVisuals() {
+  function buildPulseIcon(feature, { sizePx, delaySec, isRecent1h }) {
+    const color = getEarthquakeFillColor(
+      feature,
+      state.activeBasemap,
+      state.layerColors.earthquakes
+    );
     const baseOpacity = state.overlays.earthquakes.opacity;
+    return L.divIcon({
+      className: "eq-pulse-wrapper",
+      html: `<span class="eq-pulse-ring${isRecent1h ? " is-recent-1h" : ""}" style="--pulse-size:${sizePx}px;--pulse-color:${color};--pulse-opacity:${baseOpacity};--pulse-delay:${delaySec.toFixed(2)}s"></span>`,
+      iconSize: [0, 0]
+    });
+  }
+
+  function syncPulseVisuals() {
     pulseGroup.eachLayer((marker) => {
-      const el = marker.getElement()?.querySelector(".eq-pulse-ring");
-      if (!el || !marker.feature) return;
-      const color = getEarthquakeFillColor(
-        marker.feature,
-        state.activeBasemap,
-        state.layerColors.earthquakes
-      );
-      el.style.setProperty("--pulse-color", color);
-      el.style.setProperty("--pulse-opacity", String(baseOpacity));
+      if (!marker.feature || !marker._pulseMeta) return;
+      marker.setIcon(buildPulseIcon(marker.feature, marker._pulseMeta));
     });
   }
 
@@ -208,7 +214,6 @@ export function createEarthquakeLayer(map, renderer) {
     }
 
     const referenceNowMs = state.maxTime || Date.now();
-    const baseOpacity = state.overlays.earthquakes.opacity;
     let pulseIdx = 0;
 
     for (const feature of sorted) {
@@ -238,22 +243,21 @@ export function createEarthquakeLayer(map, renderer) {
       if (Number.isFinite(eqTime)) {
         const ageMs = referenceNowMs - eqTime;
         if (ageMs >= 0 && ageMs <= DAY_MS) {
-          const isRecent1h = ageMs <= HOUR_MS;
-          const sizePx = Math.round(Math.max(style.radius, 4) * 2);
-          const delaySec = -((pulseIdx % 12) * 0.22);
+          const pulseMeta = {
+            isRecent1h: ageMs <= HOUR_MS,
+            sizePx: Math.round(Math.max(style.radius, 4) * 2),
+            delaySec: -((pulseIdx % 12) * 0.22)
+          };
           pulseIdx += 1;
 
           const pulseMarker = L.marker([lat, lng], {
             pane: "pulsePane",
             interactive: false,
             keyboard: false,
-            icon: L.divIcon({
-              className: "eq-pulse-wrapper",
-              html: `<span class="eq-pulse-ring${isRecent1h ? " is-recent-1h" : ""}" style="--pulse-size:${sizePx}px;--pulse-color:${style.fillColor};--pulse-opacity:${baseOpacity};--pulse-delay:${delaySec.toFixed(2)}s"></span>`,
-              iconSize: [0, 0]
-            })
+            icon: buildPulseIcon(feature, pulseMeta)
           });
           pulseMarker.feature = feature;
+          pulseMarker._pulseMeta = pulseMeta;
           pulseMarker.addTo(pulseGroup);
         }
       }
@@ -270,6 +274,7 @@ export function createEarthquakeLayer(map, renderer) {
       if (!map.hasLayer(pulseGroup)) pulseGroup.addTo(map);
       if (!map.hasLayer(layerGroup)) layerGroup.addTo(map);
       if (!map.hasLayer(impactGroup)) impactGroup.addTo(map);
+      syncPulseVisuals();
     } else {
       if (map.hasLayer(pulseGroup)) map.removeLayer(pulseGroup);
       if (map.hasLayer(layerGroup)) map.removeLayer(layerGroup);
@@ -296,6 +301,10 @@ export function createEarthquakeLayer(map, renderer) {
     syncPulseVisuals();
   });
   subscribe("style:changed", () => {
+    syncSelectionVisuals();
+    syncPulseVisuals();
+  });
+  subscribe("theme:changed", () => {
     syncSelectionVisuals();
     syncPulseVisuals();
   });
