@@ -7,6 +7,7 @@ import { BASEMAPS, LAYER_SWATCHES } from "../config.js";
 import { t } from "../i18n/index.js";
 import {
   setEarthquakeColorStyle,
+  setFaultFilters,
   setLayerColor,
   state,
   subscribe
@@ -213,11 +214,17 @@ export function initLayerPanelUI(overlayManager) {
 
       const metaEl = document.createElement("span");
       metaEl.className = "layer-meta";
-      metaEl.textContent = cfg.loading
-        ? t("layer_loading")
-        : key === "faults" && cfg.loaded
-          ? t("layer_faults_loaded_meta")
-          : t(`layer_${key}_meta`);
+      if (cfg.loading) {
+        metaEl.textContent = t("layer_loading");
+      } else if (key === "faults" && cfg.loaded) {
+        const meta = overlayManager.getFaultFilterMeta?.();
+        metaEl.textContent =
+          meta && meta.visibleCount < meta.totalCount
+            ? `${meta.visibleCount} / ${meta.totalCount} · ${t("layer_faults_loaded_meta")}`
+            : t("layer_faults_loaded_meta");
+      } else {
+        metaEl.textContent = t(`layer_${key}_meta`);
+      }
 
       titleStack.append(nameEl, metaEl);
       labelGroup.appendChild(titleStack);
@@ -267,6 +274,34 @@ export function initLayerPanelUI(overlayManager) {
               onResetAuto: () => setLayerColor("plates", null)
             })
           );
+
+          if (cfg.loaded && overlayManager.getPlateOptions) {
+            const plateRow = document.createElement("div");
+            plateRow.className = "layer-select-row";
+            const plateSel = document.createElement("select");
+            plateSel.className = "layer-select";
+            plateSel.setAttribute("aria-label", t("plate_select_placeholder"));
+
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.textContent = t("plate_select_placeholder");
+            plateSel.appendChild(defaultOpt);
+
+            const activePlateId =
+              state.selectedItem?.type === "plate" ? state.selectedItem.id : "";
+            for (const opt of overlayManager.getPlateOptions()) {
+              const o = document.createElement("option");
+              o.value = opt.id;
+              o.textContent = opt.label;
+              if (opt.id === activePlateId) o.selected = true;
+              plateSel.appendChild(o);
+            }
+            plateSel.addEventListener("change", (e) => {
+              if (e.target.value) overlayManager.selectPlateByName(e.target.value);
+            });
+            plateRow.appendChild(plateSel);
+            item.appendChild(plateRow);
+          }
         } else if (key === "faults") {
           item.appendChild(
             buildLineColorControl({
@@ -281,6 +316,54 @@ export function initLayerPanelUI(overlayManager) {
               onResetAuto: () => setLayerColor("faults", null)
             })
           );
+
+          if (cfg.loaded && overlayManager.getFaultFilterMeta) {
+            const { catalogs } = overlayManager.getFaultFilterMeta();
+            const filterRow = document.createElement("div");
+            filterRow.className = "layer-select-row layer-select-row--split";
+
+            const catSel = document.createElement("select");
+            catSel.className = "layer-select";
+            catSel.setAttribute("aria-label", t("fault_filter_catalog"));
+            const catAll = document.createElement("option");
+            catAll.value = "all";
+            catAll.textContent = `${t("fault_filter_catalog")}: ${t("fault_filter_all")}`;
+            catSel.appendChild(catAll);
+            for (const c of catalogs) {
+              const o = document.createElement("option");
+              o.value = c;
+              o.textContent = c;
+              if (state.faultFilters?.catalog === c) o.selected = true;
+              catSel.appendChild(o);
+            }
+            catSel.addEventListener("change", (e) =>
+              setFaultFilters({ catalog: e.target.value })
+            );
+
+            const regSel = document.createElement("select");
+            regSel.className = "layer-select";
+            regSel.setAttribute("aria-label", t("fault_filter_regime"));
+            const regimes = [
+              { id: "all", label: `${t("fault_filter_regime")}: ${t("fault_filter_all")}` },
+              { id: "reverse", label: t("fault_regime_reverse") },
+              { id: "normal", label: t("fault_regime_normal") },
+              { id: "strike-slip", label: t("fault_regime_strike") },
+              { id: "oblique", label: t("fault_regime_oblique") }
+            ];
+            for (const r of regimes) {
+              const o = document.createElement("option");
+              o.value = r.id;
+              o.textContent = r.label;
+              if (state.faultFilters?.regime === r.id) o.selected = true;
+              regSel.appendChild(o);
+            }
+            regSel.addEventListener("change", (e) =>
+              setFaultFilters({ regime: e.target.value })
+            );
+
+            filterRow.append(catSel, regSel);
+            item.appendChild(filterRow);
+          }
         }
       }
 
@@ -398,6 +481,7 @@ export function initLayerPanelUI(overlayManager) {
   });
   subscribe("overlays:changed", renderOverlays);
   subscribe("style:changed", renderOverlays);
+  subscribe("selection:changed", renderOverlays);
   subscribe("lang:changed", () => {
     renderBasemaps();
     renderOverlays();

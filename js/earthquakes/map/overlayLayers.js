@@ -19,6 +19,7 @@ import {
   getEffectiveFaultColor,
   getEffectivePlateColor,
   getFaultCatalogInfo,
+  getFaultRegimeGroup,
   getPlateContext,
   getSlipTypeInfo,
   pointInGeoJsonPolygon,
@@ -39,6 +40,9 @@ export function createOverlayManager(map, renderers, eqLayer) {
   const plateGroupsByName = new Map(); // plateName -> { features[], layers[] }
   const faultLayersById = new Map(); // faultId -> L.Polyline
   const customLayerRefs = new Map();
+  const faultBufferGroup = L.layerGroup().addTo(map);
+  const faultCatalogs = new Set();
+  let visibleFaultCount = 0;
 
   let hoveredPlateName = null;
   let hoveredFaultId = null;
@@ -493,6 +497,7 @@ export function createOverlayManager(map, renderers, eqLayer) {
 
       faultsLayer = L.layerGroup();
       faultLayersById.clear();
+      faultCatalogs.clear();
 
       for (let i = 0; i < (geojson.features || []).length; i++) {
         const feature = geojson.features[i];
@@ -501,6 +506,8 @@ export function createOverlayManager(map, renderers, eqLayer) {
 
         const faultId = String(feature.properties?.OBJECTID ?? i);
         const latlngs = coords.map(([lng, lat]) => [lat, lng]);
+        const catalogName = String(feature.properties?.catalog_na || "").trim();
+        if (catalogName) faultCatalogs.add(catalogName);
 
         const polyline = L.polyline(latlngs, {
           renderer: renderers.faults,
@@ -508,6 +515,8 @@ export function createOverlayManager(map, renderers, eqLayer) {
           ...getFaultStyle(faultId)
         });
         polyline._faultFeature = feature;
+        polyline._faultCatalog = catalogName;
+        polyline._faultRegime = getFaultRegimeGroup(feature.properties?.slip_type);
 
         polyline.bindTooltip(buildFaultTooltipHtml(feature), {
           className: "geo-tooltip",
@@ -533,10 +542,10 @@ export function createOverlayManager(map, renderers, eqLayer) {
           selectFault(faultId, feature);
         });
 
-        polyline.addTo(faultsLayer);
         faultLayersById.set(faultId, polyline);
       }
 
+      applyFaultFilters();
       state.overlays.faults.loaded = true;
       if (state.overlays.faults.visible) {
         faultsLayer.addTo(map);
@@ -549,6 +558,58 @@ export function createOverlayManager(map, renderers, eqLayer) {
     } finally {
       state.overlays.faults.loading = false;
       emit("overlays:changed");
+    }
+  }
+
+  function applyFaultFilters() {
+    if (!faultsLayer) return;
+    faultsLayer.clearLayers();
+    const { catalog = "all", regime = "all" } = state.faultFilters || {};
+    let count = 0;
+    for (const [id, lyr] of faultLayersById.entries()) {
+      const catOk = catalog === "all" || lyr._faultCatalog === catalog;
+      const regOk = regime === "all" || lyr._faultRegime === regime;
+      if (catOk && regOk) {
+        lyr.addTo(faultsLayer);
+        count++;
+        if (id === getSelectedFaultId()) lyr.bringToFront();
+      }
+    }
+    visibleFaultCount = count;
+  }
+
+  function syncFaultBuffer(item) {
+    faultBufferGroup.clearLayers();
+    if (!item || item.type !== "fault" || !state.overlays.faults.visible) return;
+    const coords = item.feature?.geometry?.coordinates;
+    if (!Array.isArray(coords) || coords.length < 2) return;
+
+    const palette = getActivePalette(state.activeBasemap);
+    const step = Math.max(1, Math.floor(coords.length / 12));
+    for (let i = 0; i < coords.length; i += step) {
+      const [lng, lat] = coords[i];
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      L.circle([lat, lng], {
+        pane: "impactPane",
+        radius: 100000,
+        stroke: false,
+        fill: true,
+        fillColor: palette.highlight,
+        fillOpacity: 0.06,
+        interactive: false
+      }).addTo(faultBufferGroup);
+    }
+    const [lastLng, lastLat] = coords[coords.length - 1];
+    if (Number.isFinite(lastLat) && Number.isFinite(lastLng)) {
+      L.circle([lastLat, lastLng], {
+        pane: "impactPane",
+        radius: 100000,
+        stroke: false,
+        fill: true,
+        fillColor: palette.highlight,
+        fillOpacity: 0.06,
+        interactive: false
+      }).addTo(faultBufferGroup);
     }
   }
 
@@ -751,9 +812,40 @@ export function createOverlayManager(map, renderers, eqLayer) {
     }
   }
 
+  function selectPlateByName(plateName) {
+    if (!plateName || !plateGroupsByName.has(plateName)) return;
+    selectPlate(plateName);
+    fitSelectedVectorFeature({ type: "plate", id: plateName });
+  }
+
+  function getPlateOptions() {
+    return Array.from(plateGroupsByName.keys())
+      .map((name) => ({ id: name, label: translatePlateName(name) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  function getPlateFeatures(plateName) {
+    return plateGroupsByName.get(plateName)?.features || [];
+  }
+
+  function getFaultFilterMeta() {
+    return {
+      catalogs: Array.from(faultCatalogs).sort(),
+      visibleCount: visibleFaultCount,
+      totalCount: faultLayersById.size
+    };
+  }
+
   subscribe("filter:changed", syncHeatmap);
   subscribe("style:changed", restyleVectorOverlays);
-  subscribe("selection:changed", restyleVectorOverlays);
+  subscribe("selection:changed", (item) => {
+    restyleVectorOverlays();
+    syncFaultBuffer(item);
+  });
+  subscribe("faultFilters:changed", () => {
+    applyFaultFilters();
+    emit("overlays:changed");
+  });
   subscribe("lang:changed", relocalizeTooltips);
   subscribe("theme:changed", (nextTheme) => {
     if (state.activeBasemap === "light" || state.activeBasemap === "dark") {
@@ -766,6 +858,10 @@ export function createOverlayManager(map, renderers, eqLayer) {
     setOverlayVisibility,
     setOverlayOpacity,
     fitSelectedVectorFeature,
+    selectPlateByName,
+    getPlateOptions,
+    getPlateFeatures,
+    getFaultFilterMeta,
     addCustomLayer,
     setCustomLayerVisibility,
     setCustomLayerOpacity,

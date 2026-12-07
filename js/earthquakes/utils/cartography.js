@@ -424,6 +424,37 @@ export function pointInGeoJsonPolygon(lng, lat, geometry) {
   return false;
 }
 
+export function getFaultRegimeGroup(rawSlipType) {
+  const s = String(rawSlipType || "").toLowerCase();
+  if (!s) return "other";
+  if (s.includes("-")) return "oblique";
+  if (s.includes("reverse") || s.includes("subduction") || s.includes("thrust")) {
+    return "reverse";
+  }
+  if (s.includes("normal")) return "normal";
+  if (
+    s.includes("dextral") ||
+    s.includes("sinistral") ||
+    s.includes("strike") ||
+    s.includes("transform")
+  ) {
+    return "strike-slip";
+  }
+  return "other";
+}
+
+export function isPointNearLine(qLng, qLat, lineCoords, radiusKm = 100) {
+  if (!Array.isArray(lineCoords) || !lineCoords.length) return false;
+  const step = Math.max(1, Math.floor(lineCoords.length / 40));
+  for (let i = 0; i < lineCoords.length; i += step) {
+    const [vLng, vLat] = lineCoords[i];
+    if (haversineKm(qLat, qLng, vLat, vLng) <= radiusKm) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function countQuakesNearLine(features, lineCoords, radiusKm = 100) {
   if (!Array.isArray(features) || !Array.isArray(lineCoords) || !lineCoords.length) {
     return { count: 0, maxMag: null };
@@ -445,7 +476,6 @@ export function countQuakesNearLine(features, lineCoords, radiusKm = 100) {
   minLng -= padDeg;
   maxLng += padDeg;
 
-  const step = Math.max(1, Math.floor(lineCoords.length / 40));
   let count = 0;
   let maxMag = null;
 
@@ -455,15 +485,7 @@ export function countQuakesNearLine(features, lineCoords, radiusKm = 100) {
     const [qLng, qLat] = c;
     if (qLat < minLat || qLat > maxLat || qLng < minLng || qLng > maxLng) continue;
 
-    let near = false;
-    for (let i = 0; i < lineCoords.length; i += step) {
-      const [vLng, vLat] = lineCoords[i];
-      if (haversineKm(qLat, qLng, vLat, vLng) <= radiusKm) {
-        near = true;
-        break;
-      }
-    }
-    if (near) {
+    if (isPointNearLine(qLng, qLat, lineCoords, radiusKm)) {
       count++;
       const m = ft.properties?.mag;
       if (typeof m === "number" && (maxMag === null || m > maxMag)) {

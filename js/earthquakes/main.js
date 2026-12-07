@@ -7,7 +7,7 @@
 
 import { DATA_SOURCES, PORTUGAL_SEISMIC_BOUNDS } from "./config.js";
 import { initI18nController, t } from "./i18n/index.js";
-import { emit, setFeedData, setSelectedItem, state, subscribe } from "./state.js";
+import { emit, setFeedData, setSelectedItem, setSpatialFilter, state, subscribe } from "./state.js";
 import { createMap, resetGlobalView } from "./map/mapInit.js";
 import { createEarthquakeLayer } from "./map/earthquakeLayer.js";
 import { createOverlayManager } from "./map/overlayLayers.js";
@@ -23,7 +23,7 @@ import { initMethodologyModal } from "./ui/methodology.js";
 import { initTutorial } from "./ui/tutorial.js";
 import { initFileIO } from "./ui/fileIO.js";
 import { showToast } from "./ui/toast.js";
-import { formatCoords } from "./utils/cartography.js";
+import { formatCoords, translatePlateName } from "./utils/cartography.js";
 import { fetchUnifiedSeismicFeed } from "./utils/seismicFeeds.js";
 
 let activeRequestSeq = 0;
@@ -201,8 +201,55 @@ function bootstrap() {
         overlayManager.fitSelectedVectorFeature(item);
       }
     },
+    onToggleSpatialFilter: (item) => {
+      if (!item) return;
+      const isSame =
+        state.spatialFilter?.type === item.type && state.spatialFilter.id === item.id;
+      if (isSame) {
+        setSpatialFilter(null);
+        return;
+      }
+      if (item.type === "plate") {
+        const features = overlayManager.getPlateFeatures(item.id);
+        setSpatialFilter({
+          type: "plate",
+          id: item.id,
+          label: translatePlateName(item.id),
+          features
+        });
+      } else if (item.type === "fault") {
+        const coords = item.feature?.geometry?.coordinates || [];
+        setSpatialFilter({
+          type: "fault",
+          id: item.id,
+          label: item.stats?.name || item.id,
+          coords,
+          radiusKm: 100
+        });
+      }
+    },
     onOpenMethodology: (section) => methodology.open(section)
   });
+
+  const spatialChip = document.getElementById("spatial-filter-chip");
+  function syncSpatialFilterChip() {
+    if (!spatialChip) return;
+    const sf = state.spatialFilter;
+    if (!sf) {
+      spatialChip.hidden = true;
+      spatialChip.textContent = "";
+      return;
+    }
+    const label =
+      sf.type === "plate"
+        ? t("spatial_filter_plate", { name: translatePlateName(sf.id) })
+        : t("spatial_filter_fault", { name: sf.label });
+    spatialChip.textContent = `${label} ×`;
+    spatialChip.hidden = false;
+  }
+  spatialChip?.addEventListener("click", () => setSpatialFilter(null));
+  subscribe("spatialFilter:changed", syncSpatialFilterChip);
+  subscribe("lang:changed", syncSpatialFilterChip);
 
   subscribe("selection:changed", (item) => {
     if (item && window.innerWidth < 1024 && sheetController.getSnap() !== "closed") {

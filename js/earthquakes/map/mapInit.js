@@ -40,8 +40,8 @@ export function createMap(containerId = "map") {
 
   // Strict cartographic z-order panes so overlays never cover seismic points
   const panes = [
-    ["platesPane", 410],
-    ["faultsPane", 420],
+    ["faultsPane", 415],
+    ["platesPane", 425],
     ["customPane", 435],
     ["pulsePane", 445],
     ["quakesPane", 450],
@@ -54,12 +54,13 @@ export function createMap(containerId = "map") {
   map.getPane("pulsePane").style.pointerEvents = "none";
   map.getPane("impactPane").style.pointerEvents = "none";
 
-  // High-FPS Canvas renderers with touch-friendly hit tolerance
+  // SVG renderers for quakes & plates (with CSS pointer-events pass-through)
+  // so clicks/hovers on empty space reach faults Canvas below
   const renderers = {
-    plates: L.canvas({ pane: "platesPane", padding: 0.5, tolerance: 10 }),
-    faults: L.canvas({ pane: "faultsPane", padding: 0.5, tolerance: 10 }),
+    plates: L.svg({ pane: "platesPane", padding: 0.5 }),
+    faults: L.canvas({ pane: "faultsPane", padding: 0.5, tolerance: 12 }),
     custom: L.canvas({ pane: "customPane", padding: 0.5, tolerance: 10 }),
-    quakes: L.canvas({ pane: "quakesPane", padding: 0.5, tolerance: 12 })
+    quakes: L.svg({ pane: "quakesPane", padding: 0.5 })
   };
 
   // Metric cartographic scale bar mounted inside custom HUD container

@@ -4,7 +4,11 @@
  */
 
 import { DATA_SOURCES, MAG_CLASSES, USGS_FEEDS } from "./config.js";
-import { getMagnitudeClassId } from "./utils/cartography.js";
+import {
+  getMagnitudeClassId,
+  isPointNearLine,
+  pointInGeoJsonPolygon
+} from "./utils/cartography.js";
 
 const listeners = new Map();
 
@@ -56,7 +60,14 @@ export const state = {
   },
 
   // Custom uploaded GeoJSON/KML overlays
-  customLayers: []
+  customLayers: [],
+
+  // Interactive spatial & geological vector filters
+  spatialFilter: null, // null | { type: "plate" | "fault", id, label, features?, coords?, radiusKm? }
+  faultFilters: {
+    catalog: "all",
+    regime: "all"
+  }
 };
 
 export function subscribe(event, callback) {
@@ -92,6 +103,20 @@ export function setEarthquakeColorStyle({ mode, customColor }) {
   });
 }
 
+export function setSpatialFilter(filter) {
+  state.spatialFilter = filter || null;
+  emit("spatialFilter:changed", state.spatialFilter);
+  recomputeFilteredFeatures();
+}
+
+export function setFaultFilters(patch) {
+  state.faultFilters = {
+    ...state.faultFilters,
+    ...(patch || {})
+  };
+  emit("faultFilters:changed", state.faultFilters);
+}
+
 /**
  * Compute active time bounds [start, end] for current timeline step.
  */
@@ -109,21 +134,39 @@ export function getActiveTimeWindow() {
 }
 
 /**
- * Recompute filteredFeatures based on active magnitude classes & chronological window.
+ * Recompute filteredFeatures based on active magnitude classes, chronological window & spatial filter.
  */
 export function recomputeFilteredFeatures() {
   const { start, end } = getActiveTimeWindow();
   const isFullRange =
     state.timelineMode === "cumulative" && state.currentStep >= state.totalSteps;
+  const sf = state.spatialFilter;
 
   state.filteredFeatures = state.features.filter((feature) => {
     const magClass = getMagnitudeClassId(feature.properties?.mag);
     if (!state.activeMagClasses.has(magClass)) return false;
 
-    if (isFullRange) return true;
-    const t = feature.properties?.time;
-    if (typeof t !== "number") return true;
-    return t >= start && t <= end;
+    if (!isFullRange) {
+      const t = feature.properties?.time;
+      if (typeof t === "number" && (t < start || t > end)) return false;
+    }
+
+    if (sf) {
+      const coords = feature?.geometry?.coordinates;
+      if (!Array.isArray(coords) || coords.length < 2) return false;
+      const [lng, lat] = coords;
+      if (sf.type === "plate" && Array.isArray(sf.features)) {
+        if (!sf.features.some((pf) => pointInGeoJsonPolygon(lng, lat, pf.geometry))) {
+          return false;
+        }
+      } else if (sf.type === "fault" && Array.isArray(sf.coords)) {
+        if (!isPointNearLine(lng, lat, sf.coords, sf.radiusKm || 100)) {
+          return false;
+        }
+      }
+    }
+
+    return true;
   });
 
   emit("filter:changed", {

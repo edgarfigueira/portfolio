@@ -29,7 +29,12 @@ import {
   formatUtcDateTime
 } from "../utils/format.js";
 
-export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
+export function initDetailPanel({
+  onClose,
+  onRecenter,
+  onOpenMethodology,
+  onToggleSpatialFilter
+}) {
   const card = document.getElementById("detail-card");
   const closeBtn = document.getElementById("detail-close-btn");
   const magBadge = document.getElementById("detail-mag-badge");
@@ -52,6 +57,7 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
   const methodBtn = document.getElementById("detail-methodology-btn");
   const actionsWrap = document.getElementById("detail-actions");
   const recenterBtn = document.getElementById("detail-recenter-btn");
+  const spatialFilterBtn = document.getElementById("detail-spatial-filter-btn");
   const sourceLink = document.getElementById("detail-source-link");
   const altLink = document.getElementById("detail-alt-link");
 
@@ -199,6 +205,7 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     rawDetailsEl.hidden = rawListEl.children.length === 0;
     rawDetailsEl.open = false;
 
+    if (spatialFilterBtn) spatialFilterBtn.hidden = true;
     recenterBtn.textContent = t("detail_recenter_eq");
     const isIpmaPrimary =
       p.source === "IPMA" || (p.source === "IPMA+USGS" && p.primaryAgency === "IPMA");
@@ -332,7 +339,18 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     if (altLink) altLink.hidden = true;
     recenterBtn.textContent = t("detail_fault_fit");
     sourceLink.hidden = true;
-    actionsWrap.classList.add("detail-actions--single");
+    if (spatialFilterBtn) {
+      const isFiltered =
+        state.spatialFilter?.type === "fault" && state.spatialFilter.id === item.id;
+      spatialFilterBtn.hidden = false;
+      spatialFilterBtn.classList.toggle("is-active", isFiltered);
+      spatialFilterBtn.textContent = isFiltered
+        ? t("detail_fault_filter_clear")
+        : t("detail_fault_filter_quakes");
+      actionsWrap.classList.remove("detail-actions--single");
+    } else {
+      actionsWrap.classList.add("detail-actions--single");
+    }
   }
 
   function renderPlate(item) {
@@ -411,7 +429,18 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
     if (altLink) altLink.hidden = true;
     recenterBtn.textContent = t("detail_plate_fit");
     sourceLink.hidden = true;
-    actionsWrap.classList.add("detail-actions--single");
+    if (spatialFilterBtn) {
+      const isFiltered =
+        state.spatialFilter?.type === "plate" && state.spatialFilter.id === item.id;
+      spatialFilterBtn.hidden = false;
+      spatialFilterBtn.classList.toggle("is-active", isFiltered);
+      spatialFilterBtn.textContent = isFiltered
+        ? t("detail_plate_filter_clear")
+        : t("detail_plate_filter_quakes");
+      actionsWrap.classList.remove("detail-actions--single");
+    } else {
+      actionsWrap.classList.add("detail-actions--single");
+    }
   }
 
   function render(item) {
@@ -436,11 +465,17 @@ export function initDetailPanel({ onClose, onRecenter, onOpenMethodology }) {
   recenterBtn?.addEventListener("click", () => {
     if (currentItem) onRecenter(currentItem);
   });
+  spatialFilterBtn?.addEventListener("click", () => {
+    if (currentItem) onToggleSpatialFilter?.(currentItem);
+  });
   methodBtn?.addEventListener("click", () => {
     onOpenMethodology?.(currentItem?.type || "all");
   });
 
   subscribe("selection:changed", render);
+  subscribe("spatialFilter:changed", () => {
+    if (currentItem) render(currentItem);
+  });
   subscribe("basemap:changed", () => {
     if (currentItem) render(currentItem);
   });
