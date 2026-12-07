@@ -10,6 +10,8 @@
 import {
   DATA_SOURCES,
   DEDUP_THRESHOLDS,
+  EMSC_CONFIG,
+  GEONET_CONFIG,
   IPMA_FEEDS,
   IPMA_PORTAL_URL,
   USGS_FEEDS
@@ -20,7 +22,9 @@ const CACHE_TTL_MS = 60 * 1000;
 
 const feedCache = {
   usgsByKey: new Map(),
-  ipma: null
+  emscByKey: new Map(),
+  ipma: null,
+  geonet: null
 };
 
 function collapseSpaces(str) {
