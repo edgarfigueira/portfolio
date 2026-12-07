@@ -43,6 +43,7 @@ export function createMap(containerId = "map") {
     ["platesPane", 410],
     ["faultsPane", 420],
     ["customPane", 435],
+    ["pulsePane", 445],
     ["quakesPane", 450],
     ["impactPane", 460]
   ];
@@ -50,6 +51,7 @@ export function createMap(containerId = "map") {
     const pane = map.createPane(name);
     pane.style.zIndex = String(zIndex);
   }
+  map.getPane("pulsePane").style.pointerEvents = "none";
   map.getPane("impactPane").style.pointerEvents = "none";
 
   // High-FPS Canvas renderers with touch-friendly hit tolerance

@@ -14,12 +14,17 @@ import {
 } from "../utils/cartography.js";
 import { formatInt } from "../utils/format.js";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+
 export function createEarthquakeLayer(map, renderer) {
   const layerGroup = L.layerGroup();
+  const pulseGroup = L.layerGroup();
   const impactGroup = L.layerGroup();
   const markersById = new Map();
 
   if (state.overlays.earthquakes.visible) {
+    pulseGroup.addTo(map);
     layerGroup.addTo(map);
   }
   impactGroup.addTo(map);
@@ -151,6 +156,21 @@ export function createEarthquakeLayer(map, renderer) {
     if (shouldFly) flyToFeature(feature);
   }
 
+  function syncPulseVisuals() {
+    const baseOpacity = state.overlays.earthquakes.opacity;
+    pulseGroup.eachLayer((marker) => {
+      const el = marker.getElement()?.querySelector(".eq-pulse-ring");
+      if (!el || !marker.feature) return;
+      const color = getEarthquakeFillColor(
+        marker.feature,
+        state.activeBasemap,
+        state.layerColors.earthquakes
+      );
+      el.style.setProperty("--pulse-color", color);
+      el.style.setProperty("--pulse-opacity", String(baseOpacity));
+    });
+  }
+
   function syncSelectionVisuals() {
     const selectedId = getSelectedQuakeId();
     layerGroup.eachLayer((marker) => {
@@ -169,6 +189,7 @@ export function createEarthquakeLayer(map, renderer) {
 
   function renderMarkers() {
     layerGroup.clearLayers();
+    pulseGroup.clearLayers();
     markersById.clear();
 
     // Proportional-symbol z-order: draw largest FIRST (bottom), smallest LAST (top)
@@ -186,6 +207,10 @@ export function createEarthquakeLayer(map, renderer) {
       sorted.push(state.selectedItem.feature);
     }
 
+    const referenceNowMs = state.maxTime || Date.now();
+    const baseOpacity = state.overlays.earthquakes.opacity;
+    let pulseIdx = 0;
+
     for (const feature of sorted) {
       const coords = feature?.geometry?.coordinates;
       if (!Array.isArray(coords) || coords.length < 2) continue;
@@ -193,10 +218,11 @@ export function createEarthquakeLayer(map, renderer) {
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
 
       const isSelected = Boolean(selectedId && feature.id === selectedId);
+      const style = buildMarkerStyle(feature, isSelected);
       const marker = L.circleMarker([lat, lng], {
         renderer,
         pane: "quakesPane",
-        ...buildMarkerStyle(feature, isSelected)
+        ...style
       });
       marker.feature = feature;
 
@@ -207,6 +233,30 @@ export function createEarthquakeLayer(map, renderer) {
 
       marker.addTo(layerGroup);
       if (feature.id) markersById.set(feature.id, marker);
+
+      const eqTime = feature.properties?.time;
+      if (Number.isFinite(eqTime)) {
+        const ageMs = referenceNowMs - eqTime;
+        if (ageMs >= 0 && ageMs <= DAY_MS) {
+          const isRecent1h = ageMs <= HOUR_MS;
+          const sizePx = Math.round(Math.max(style.radius, 4) * 2);
+          const delaySec = -((pulseIdx % 12) * 0.22);
+          pulseIdx += 1;
+
+          const pulseMarker = L.marker([lat, lng], {
+            pane: "pulsePane",
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({
+              className: "eq-pulse-wrapper",
+              html: `<span class="eq-pulse-ring${isRecent1h ? " is-recent-1h" : ""}" style="--pulse-size:${sizePx}px;--pulse-color:${style.fillColor};--pulse-opacity:${baseOpacity};--pulse-delay:${delaySec.toFixed(2)}s"></span>`,
+              iconSize: [0, 0]
+            })
+          });
+          pulseMarker.feature = feature;
+          pulseMarker.addTo(pulseGroup);
+        }
+      }
     }
 
     if (selectedId && markersById.has(selectedId)) {
@@ -217,9 +267,11 @@ export function createEarthquakeLayer(map, renderer) {
   function setVisible(visible) {
     state.overlays.earthquakes.visible = visible;
     if (visible) {
+      if (!map.hasLayer(pulseGroup)) pulseGroup.addTo(map);
       if (!map.hasLayer(layerGroup)) layerGroup.addTo(map);
       if (!map.hasLayer(impactGroup)) impactGroup.addTo(map);
     } else {
+      if (map.hasLayer(pulseGroup)) map.removeLayer(pulseGroup);
       if (map.hasLayer(layerGroup)) map.removeLayer(layerGroup);
       if (map.hasLayer(impactGroup)) map.removeLayer(impactGroup);
     }
@@ -228,6 +280,7 @@ export function createEarthquakeLayer(map, renderer) {
   function setOpacity(val) {
     state.overlays.earthquakes.opacity = val;
     syncSelectionVisuals();
+    syncPulseVisuals();
   }
 
   // Tapping empty map dismisses any active selection (earthquake, fault, or plate)
@@ -238,8 +291,14 @@ export function createEarthquakeLayer(map, renderer) {
   });
 
   subscribe("filter:changed", renderMarkers);
-  subscribe("basemap:changed", syncSelectionVisuals);
-  subscribe("style:changed", syncSelectionVisuals);
+  subscribe("basemap:changed", () => {
+    syncSelectionVisuals();
+    syncPulseVisuals();
+  });
+  subscribe("style:changed", () => {
+    syncSelectionVisuals();
+    syncPulseVisuals();
+  });
   subscribe("selection:changed", syncSelectionVisuals);
 
   return {

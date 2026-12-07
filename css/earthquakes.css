@@ -2504,3 +2504,52 @@ body.detail-open #eq-stage .timeline-dock {
   cursor: not-allowed;
 }
 
+/* ---------- 24h Seismic Expanding Buffer Ripples ---------- */
+#eq-stage .eq-pulse-wrapper {
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+}
+
+#eq-stage .eq-pulse-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pulse-size, 14px);
+  height: var(--pulse-size, 14px);
+  border-radius: 50%;
+  border: 2px solid var(--pulse-color, #ea580c);
+  background: color-mix(in srgb, var(--pulse-color, #ea580c) 18%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate(-50%, -50%) scale(1);
+  animation: eq-buffer-pulse 2.6s cubic-bezier(0.18, 0.7, 0.3, 1) infinite;
+  animation-delay: var(--pulse-delay, 0s);
+}
+
+#eq-stage .eq-pulse-ring.is-recent-1h {
+  border-width: 2.5px;
+  animation-duration: 1.85s;
+}
+
+@keyframes eq-buffer-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: calc(var(--pulse-opacity, 0.88) * 0.72);
+  }
+  70% {
+    opacity: calc(var(--pulse-opacity, 0.88) * 0.24);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.85);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #eq-stage .eq-pulse-ring {
+    animation: none;
+    display: none;
+  }
+}
