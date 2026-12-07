@@ -89,6 +89,11 @@
     </div>
 
     <div class="masthead-actions">
+      <div class="mode-switcher" role="group" data-eq-i18n-aria="mode_switcher_aria" aria-label="Modo de exploração">
+        <button id="mode-live-btn" type="button" class="mode-switch-btn" data-mode="live" aria-pressed="true" data-eq-i18n="mode_live_short">Atual</button>
+        <button id="mode-hist-btn" type="button" class="mode-switch-btn" data-mode="historical" aria-pressed="false" data-eq-i18n="mode_hist_short">Histórico</button>
+      </div>
+
       <div class="count-pill" data-eq-i18n-title="count_pill_title" title="Sismos visíveis / total no período" aria-live="polite">
         <span class="count-pill-dot" aria-hidden="true"></span>
         <span id="count-pill-text">—</span>
@@ -244,22 +249,75 @@
 
     <div class="sheet-body">
       <section class="tab-panel is-active" data-panel="filters" role="tabpanel">
-        <div class="panel-section">
-          <div class="section-header">
-            <h3 class="section-title" data-eq-i18n="source_heading">Fonte sísmica</h3>
-            <div class="section-actions">
-              <button id="focus-portugal-btn" type="button" class="link-btn" data-eq-i18n="source_focus_pt">Enquadrar PT</button>
+        <div id="live-filters-wrap">
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-eq-i18n="source_heading">Fonte sísmica</h3>
+              <div class="section-actions">
+                <button id="focus-portugal-btn" type="button" class="link-btn" data-eq-i18n="source_focus_pt">Enquadrar PT</button>
+              </div>
             </div>
+            <div id="source-group" class="period-group"></div>
+            <p id="source-breakdown" class="source-breakdown" aria-live="polite"></p>
           </div>
-          <div id="source-group" class="period-group"></div>
-          <p id="source-breakdown" class="source-breakdown" aria-live="polite"></p>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-eq-i18n="period_heading">Período de análise</h3>
+            </div>
+            <div id="period-group" class="period-group"></div>
+          </div>
         </div>
 
-        <div class="panel-section">
-          <div class="section-header">
-            <h3 class="section-title" data-eq-i18n="period_heading">Período de análise</h3>
+        <div id="historical-filters-wrap" hidden>
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-eq-i18n="hist_period_heading">Janela histórica (USGS)</h3>
+            </div>
+            <div id="hist-preset-group" class="period-group">
+              <button type="button" class="period-btn" data-hist-preset="1y" aria-pressed="false" data-eq-i18n="hist_preset_1y">Último ano</button>
+              <button type="button" class="period-btn" data-hist-preset="10y" aria-pressed="true" data-eq-i18n="hist_preset_10y">10 anos</button>
+              <button type="button" class="period-btn" data-hist-preset="2000" aria-pressed="false" data-eq-i18n="hist_preset_2000">2000+</button>
+              <button type="button" class="period-btn" data-hist-preset="1900" aria-pressed="false" data-eq-i18n="hist_preset_1900">1900+</button>
+              <button type="button" class="period-btn" data-hist-preset="custom" aria-pressed="false" data-eq-i18n="hist_preset_custom">Anos…</button>
+            </div>
+            <div id="hist-custom-years" class="hist-custom-years" hidden>
+              <label class="hist-year-field">
+                <span data-eq-i18n="hist_year_from">De</span>
+                <input id="hist-start-year" type="number" min="1900" max="2030" value="2000" />
+              </label>
+              <label class="hist-year-field">
+                <span data-eq-i18n="hist_year_to">Até</span>
+                <input id="hist-end-year" type="number" min="1900" max="2030" value="2026" />
+              </label>
+            </div>
           </div>
-          <div id="period-group" class="period-group"></div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-eq-i18n="hist_minmag_heading">Magnitude mínima</h3>
+            </div>
+            <div id="hist-minmag-group" class="period-group">
+              <button type="button" class="period-btn" data-hist-mag="5.5" aria-pressed="false">M &ge; 5.5</button>
+              <button type="button" class="period-btn" data-hist-mag="6.5" aria-pressed="true">M &ge; 6.5</button>
+              <button type="button" class="period-btn" data-hist-mag="7.0" aria-pressed="false">M &ge; 7.0</button>
+              <button type="button" class="period-btn" data-hist-mag="8.0" aria-pressed="false">M &ge; 8.0</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-eq-i18n="hist_scope_heading">Área de pesquisa</h3>
+            </div>
+            <div id="hist-scope-group" class="period-group">
+              <button type="button" class="period-btn" data-hist-scope="global" aria-pressed="true" data-eq-i18n="hist_scope_global">Global</button>
+              <button type="button" class="period-btn" data-hist-scope="viewport" aria-pressed="false" data-eq-i18n="hist_scope_viewport">Área do mapa</button>
+            </div>
+            <div class="hist-search-row">
+              <button id="hist-search-btn" type="button" class="btn-primary-eq" data-eq-i18n="hist_search_btn">Pesquisar arquivo USGS</button>
+              <p id="hist-status-text" class="source-breakdown" aria-live="polite"></p>
+            </div>
+          </div>
         </div>
 
         <div class="panel-section">
@@ -412,6 +470,17 @@
         </div>
         <p id="detail-tsunami-note" class="detail-tsunami-note"></p>
       </div>
+      <div id="detail-usgs-products-box" class="detail-usgs-products-box" hidden>
+        <div class="detail-usgs-products-head">
+          <span class="detail-usgs-products-title" data-eq-i18n="usgs_products_title">Produtos Científicos USGS</span>
+          <span id="detail-pager-badge" class="status-pill" hidden></span>
+        </div>
+        <div id="detail-gf-badges" class="detail-gf-badges"></div>
+        <div class="detail-usgs-products-actions">
+          <button id="detail-shakemap-toggle-btn" type="button" class="btn-secondary" hidden data-eq-i18n="usgs_shakemap_show">Ver ShakeMap no mapa</button>
+          <a id="detail-oaf-link" class="detail-link" href="#" target="_blank" rel="noopener noreferrer" hidden data-eq-i18n="usgs_oaf_link">Previsão de réplicas &nearr;</a>
+        </div>
+      </div>
       <ul id="detail-meta-list" class="detail-meta-list"></ul>
       <details id="detail-raw-attrs" class="raw-attrs" hidden>
         <summary data-eq-i18n="detail_raw_summary">Atributos técnicos e originais do GeoJSON</summary>
@@ -448,6 +517,28 @@
 
   <!-- Non-blocking ARIA Live Toast Region -->
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Entry Mode Selector (Live Monitoring vs Historical Exploration) -->
+  <div id="mode-entry-overlay" class="mode-entry-overlay" role="dialog" aria-modal="true" aria-labelledby="mode-entry-title">
+    <div class="mode-entry-dialog">
+      <div class="mode-entry-header">
+        <h2 id="mode-entry-title" data-eq-i18n="mode_entry_title">Escolher modo de observação</h2>
+        <p data-eq-i18n="mode_entry_sub">Alterna entre monitorização sísmica em tempo real e exploração do arquivo histórico da USGS. Podes mudar de modo a qualquer momento.</p>
+      </div>
+      <div class="mode-entry-grid">
+        <button id="entry-choose-live" type="button" class="mode-entry-card">
+          <span class="mode-entry-badge mode-entry-badge--live" data-eq-i18n="mode_live_badge">TEMPO REAL</span>
+          <strong class="mode-entry-name" data-eq-i18n="mode_live_title">Monitorização Atual</strong>
+          <span class="mode-entry-desc" data-eq-i18n="mode_live_desc">Últimas 1h, 24h e 7 dias via USGS, IPMA, EMSC e GeoNet, com alertas em direto, pulsos sísmicos e linha temporal.</span>
+        </button>
+        <button id="entry-choose-hist" type="button" class="mode-entry-card">
+          <span class="mode-entry-badge mode-entry-badge--hist" data-eq-i18n="mode_hist_badge">ARQUIVO USGS</span>
+          <strong class="mode-entry-name" data-eq-i18n="mode_hist_title">Exploração Histórica</strong>
+          <span class="mode-entry-desc" data-eq-i18n="mode_hist_desc">Catálogo histórico (1900–presente) por década, magnitude ou área do mapa, com ShakeMap real, PAGER e risco geotécnico.</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Scientific Methodology, Equations & Glossary Modal -->

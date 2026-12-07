@@ -36,6 +36,7 @@ import {
   GREEN_SHOALING_FACTOR,
   assessTsunamiPotential
 } from "../utils/tsunami.js";
+import { fetchUsgsEventProducts } from "../utils/usgsArchive.js";
 
 export function initDetailPanel({
   onClose,
@@ -44,6 +45,7 @@ export function initDetailPanel({
   onToggleSpatialFilter,
   onStartTsunamiSim,
   onStopTsunamiSim,
+  onToggleShakeMap,
   getFaultFeatures
 }) {
   const card = document.getElementById("detail-card");
@@ -70,6 +72,11 @@ export function initDetailPanel({
   const tsunamiBtn = document.getElementById("detail-tsunami-btn");
   const tsunamiClock = document.getElementById("detail-tsunami-clock");
   const tsunamiNote = document.getElementById("detail-tsunami-note");
+  const usgsBox = document.getElementById("detail-usgs-products-box");
+  const pagerBadge = document.getElementById("detail-pager-badge");
+  const gfBadges = document.getElementById("detail-gf-badges");
+  const shakeMapBtn = document.getElementById("detail-shakemap-toggle-btn");
+  const oafLink = document.getElementById("detail-oaf-link");
   const metaList = document.getElementById("detail-meta-list");
   const rawDetailsEl = document.getElementById("detail-raw-attrs");
   const rawListEl = document.getElementById("detail-raw-list");
@@ -81,6 +88,7 @@ export function initDetailPanel({
   const altLink = document.getElementById("detail-alt-link");
 
   let currentItem = null;
+  let activeShakeMapId = null;
 
   function addRow(listEl, label, value) {
     const li = document.createElement("li");
@@ -230,6 +238,79 @@ export function initDetailPanel({
         tsunamiNote.textContent = t("tsunami_sim_note", {
           speed: Math.round(DEEP_SPEED_KMH),
           shoal: GREEN_SHOALING_FACTOR.toFixed(1)
+        });
+      }
+    }
+
+    if (usgsBox) {
+      usgsBox.hidden = true;
+      if (pagerBadge) pagerBadge.hidden = true;
+      if (gfBadges) gfBadges.innerHTML = "";
+      if (shakeMapBtn) {
+        shakeMapBtn.hidden = true;
+        shakeMapBtn.dataset.active = "false";
+        shakeMapBtn.classList.remove("is-active");
+        shakeMapBtn.textContent = t("usgs_shakemap_show");
+      }
+      if (oafLink) oafLink.hidden = true;
+      if (activeShakeMapId && activeShakeMapId !== feature.id) {
+        activeShakeMapId = null;
+        onToggleShakeMap?.(null, false);
+      }
+
+      const isUsgs =
+        p.primaryAgency === "USGS" ||
+        p.source === "USGS" ||
+        state.appMode === "historical";
+      if (isUsgs && feature.id) {
+        const reqFeatureId = feature.id;
+        fetchUsgsEventProducts(reqFeatureId).then((prod) => {
+          if (!prod || currentItem?.feature?.id !== reqFeatureId) return;
+          let hasAny = false;
+
+          if (prod.pager?.alertlevel && pagerBadge) {
+            const lvl = String(prod.pager.alertlevel).toLowerCase();
+            pagerBadge.className = `status-pill pager-pill pager-pill--${lvl}`;
+            pagerBadge.textContent = `PAGER: ${t(`alert_${lvl}`) || lvl.toUpperCase()}`;
+            pagerBadge.hidden = false;
+            hasAny = true;
+          }
+
+          if (prod.groundFailure && gfBadges) {
+            const makeGfPill = (labelKey, lvl) => {
+              if (!lvl) return;
+              const norm = String(lvl).toLowerCase();
+              const span = document.createElement("span");
+              span.className = `status-pill pager-pill pager-pill--${norm}`;
+              span.textContent = `${t(labelKey)}: ${t(`alert_${norm}`) || norm.toUpperCase()}`;
+              gfBadges.appendChild(span);
+              hasAny = true;
+            };
+            makeGfPill("usgs_landslide", prod.groundFailure.landslideAlert);
+            makeGfPill("usgs_liquefaction", prod.groundFailure.liquefactionAlert);
+          }
+
+          if (prod.shakemap && shakeMapBtn) {
+            shakeMapBtn.hidden = false;
+            shakeMapBtn._shakemapProd = prod.shakemap;
+            shakeMapBtn._eventId = reqFeatureId;
+            const isActive = activeShakeMapId === reqFeatureId;
+            shakeMapBtn.dataset.active = String(isActive);
+            shakeMapBtn.classList.toggle("is-active", isActive);
+            shakeMapBtn.textContent = isActive
+              ? t("usgs_shakemap_hide")
+              : t("usgs_shakemap_show");
+            hasAny = true;
+          }
+
+          if (prod.oaf?.url && oafLink) {
+            oafLink.href = prod.oaf.url;
+            oafLink.textContent = t("usgs_oaf_link");
+            oafLink.hidden = false;
+            hasAny = true;
+          }
+
+          if (hasAny) usgsBox.hidden = false;
         });
       }
     }
@@ -528,6 +609,11 @@ export function initDetailPanel({
     if (!item) {
       if (beachballBox) beachballBox.hidden = true;
       if (tsunamiBox) tsunamiBox.hidden = true;
+      if (usgsBox) usgsBox.hidden = true;
+      if (activeShakeMapId) {
+        activeShakeMapId = null;
+        onToggleShakeMap?.(null, false);
+      }
       card.classList.remove("is-open");
       card.setAttribute("aria-hidden", "true");
       document.body.classList.remove("detail-open");
@@ -537,10 +623,12 @@ export function initDetailPanel({
     if (item.type === "fault") {
       if (beachballBox) beachballBox.hidden = true;
       if (tsunamiBox) tsunamiBox.hidden = true;
+      if (usgsBox) usgsBox.hidden = true;
       renderFault(item);
     } else if (item.type === "plate") {
       if (beachballBox) beachballBox.hidden = true;
       if (tsunamiBox) tsunamiBox.hidden = true;
+      if (usgsBox) usgsBox.hidden = true;
       renderPlate(item);
     } else {
       renderEarthquake(item);
@@ -557,6 +645,19 @@ export function initDetailPanel({
   });
   spatialFilterBtn?.addEventListener("click", () => {
     if (currentItem) onToggleSpatialFilter?.(currentItem);
+  });
+  shakeMapBtn?.addEventListener("click", () => {
+    const prod = shakeMapBtn._shakemapProd;
+    const evId = shakeMapBtn._eventId;
+    if (!prod || !evId) return;
+    const nextActive = activeShakeMapId !== evId;
+    activeShakeMapId = nextActive ? evId : null;
+    shakeMapBtn.dataset.active = String(nextActive);
+    shakeMapBtn.classList.toggle("is-active", nextActive);
+    shakeMapBtn.textContent = nextActive
+      ? t("usgs_shakemap_hide")
+      : t("usgs_shakemap_show");
+    onToggleShakeMap?.(prod, nextActive);
   });
   tsunamiBtn?.addEventListener("click", () => {
     if (!currentItem || currentItem.type !== "earthquake") return;

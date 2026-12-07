@@ -3,8 +3,9 @@
  */
 
 import { subscribe, t } from "../i18n/index.js";
+import { state } from "../state.js";
 
-const STORAGE_KEY = "earthquakes-tutorial-done-v1";
+const STORAGE_KEY_PREFIX = "earthquakes-tutorial-done-v2";
 
 export function initTutorial({ sheetController }) {
   const root = document.getElementById("tutorial-root");
@@ -20,88 +21,95 @@ export function initTutorial({ sheetController }) {
 
   let activeIndex = -1;
 
-  const steps = [
-    {
-      titleKey: "tut_1_title",
-      bodyKey: "tut_1_body",
-      selector: "#lang-select",
-      prepare: () => {
-        if (window.innerWidth < 1024) sheetController.close();
+  function getSteps() {
+    const isHist = state.appMode === "historical";
+    return [
+      {
+        titleKey: "tut_1_title",
+        bodyKey: "tut_1_body",
+        selector: "#lang-select",
+        prepare: () => {
+          if (window.innerWidth < 1024) sheetController.close();
+        }
+      },
+      {
+        titleKey: isHist ? "tut_hist_2_title" : "tut_2_title",
+        bodyKey: isHist ? "tut_hist_2_body" : "tut_2_body",
+        selector: isHist ? "#hist-preset-group" : "#period-group",
+        prepare: () => {
+          sheetController.setActiveTab("filters");
+          sheetController.open(window.innerWidth < 768 ? "half" : "full");
+        }
+      },
+      {
+        titleKey: "tut_3_title",
+        bodyKey: "tut_3_body",
+        selector: "#basemap-grid",
+        prepare: () => {
+          sheetController.setActiveTab("layers");
+          sheetController.open(window.innerWidth < 768 ? "half" : "full");
+        }
+      },
+      {
+        titleKey: "tut_4_title",
+        bodyKey: "tut_4_body",
+        selector: "#open-methodology-btn",
+        prepare: () => {
+          sheetController.setActiveTab("legend");
+          sheetController.open(window.innerWidth < 768 ? "half" : "full");
+        }
+      },
+      {
+        titleKey: isHist ? "tut_hist_5_title" : "tut_5_title",
+        bodyKey: isHist ? "tut_hist_5_body" : "tut_5_body",
+        selector: ".timeline-dock",
+        prepare: () => {
+          sheetController.setActiveTab("layers");
+          sheetController.open(window.innerWidth < 768 ? "half" : "full");
+        }
+      },
+      {
+        titleKey: isHist ? "tut_hist_6_title" : "tut_6_title",
+        bodyKey: isHist ? "tut_hist_6_body" : "tut_6_body",
+        selector: isHist ? ".mode-switcher" : ".map-tools",
+        prepare: () => {
+          if (window.innerWidth < 768) sheetController.close();
+        }
+      },
+      {
+        titleKey: "tut_7_title",
+        bodyKey: "tut_7_body",
+        selector: null,
+        prepare: () => {
+          if (window.innerWidth < 768) sheetController.close();
+        }
+      },
+      {
+        titleKey: "tut_8_title",
+        bodyKey: "tut_8_body",
+        selector: "#cross-section-btn",
+        prepare: () => {
+          if (window.innerWidth < 768) sheetController.close();
+        }
       }
-    },
-    {
-      titleKey: "tut_2_title",
-      bodyKey: "tut_2_body",
-      selector: "#period-group",
-      prepare: () => {
-        sheetController.setActiveTab("filters");
-        sheetController.open(window.innerWidth < 768 ? "half" : "full");
-      }
-    },
-    {
-      titleKey: "tut_3_title",
-      bodyKey: "tut_3_body",
-      selector: "#basemap-grid",
-      prepare: () => {
-        sheetController.setActiveTab("layers");
-        sheetController.open(window.innerWidth < 768 ? "half" : "full");
-      }
-    },
-    {
-      titleKey: "tut_4_title",
-      bodyKey: "tut_4_body",
-      selector: "#open-methodology-btn",
-      prepare: () => {
-        sheetController.setActiveTab("legend");
-        sheetController.open(window.innerWidth < 768 ? "half" : "full");
-      }
-    },
-    {
-      titleKey: "tut_5_title",
-      bodyKey: "tut_5_body",
-      selector: ".timeline-dock",
-      prepare: () => {
-        sheetController.setActiveTab("layers");
-        sheetController.open(window.innerWidth < 768 ? "half" : "full");
-      }
-    },
-    {
-      titleKey: "tut_6_title",
-      bodyKey: "tut_6_body",
-      selector: ".map-tools",
-      prepare: () => {
-        if (window.innerWidth < 768) sheetController.close();
-      }
-    },
-    {
-      titleKey: "tut_7_title",
-      bodyKey: "tut_7_body",
-      selector: null,
-      prepare: () => {
-        if (window.innerWidth < 768) sheetController.close();
-      }
-    },
-    {
-      titleKey: "tut_8_title",
-      bodyKey: "tut_8_body",
-      selector: "#cross-section-btn",
-      prepare: () => {
-        if (window.innerWidth < 768) sheetController.close();
-      }
-    }
-  ];
+    ];
+  }
+
+  function storageKey(mode = state.appMode) {
+    return `${STORAGE_KEY_PREFIX}-${mode === "historical" ? "historical" : "live"}`;
+  }
 
   function markCompleted() {
     try {
-      window.localStorage.setItem(STORAGE_KEY, "1");
+      window.localStorage.setItem(storageKey(), "1");
     } catch {
       /* ignore */
     }
   }
 
-  function hasCompletedBefore() {
+  function hasCompletedBefore(mode = state.appMode) {
     try {
-      return window.localStorage.getItem(STORAGE_KEY) === "1";
+      return window.localStorage.getItem(storageKey(mode)) === "1";
     } catch {
       return false;
     }
@@ -189,6 +197,7 @@ export function initTutorial({ sheetController }) {
   }
 
   function renderStep(idx) {
+    const steps = getSteps();
     activeIndex = idx;
     const step = steps[idx];
     if (!step) return;
@@ -231,6 +240,15 @@ export function initTutorial({ sheetController }) {
     renderStep(0);
   }
 
+  function maybeAutoStart(mode = state.appMode) {
+    if (activeIndex >= 0 || hasCompletedBefore(mode)) return;
+    window.setTimeout(() => {
+      if (activeIndex < 0 && !hasCompletedBefore(mode)) {
+        start();
+      }
+    }, 450);
+  }
+
   function close({ persist = true } = {}) {
     if (!root) return;
     if (document.activeElement && root.contains(document.activeElement)) {
@@ -252,6 +270,7 @@ export function initTutorial({ sheetController }) {
   });
 
   nextBtn?.addEventListener("click", () => {
+    const steps = getSteps();
     if (activeIndex < steps.length - 1) {
       renderStep(activeIndex + 1);
     } else {
@@ -263,6 +282,7 @@ export function initTutorial({ sheetController }) {
 
   window.addEventListener("resize", () => {
     if (activeIndex >= 0) {
+      const steps = getSteps();
       positionSpotlightAndCard(steps[activeIndex]?.selector);
     }
   });
@@ -271,10 +291,5 @@ export function initTutorial({ sheetController }) {
     if (activeIndex >= 0) renderStep(activeIndex);
   });
 
-  // Always start guided tutorial on page load
-  window.setTimeout(() => {
-    if (activeIndex < 0) start();
-  }, 900);
-
-  return { start, close, isOpen };
+  return { start, maybeAutoStart, close, isOpen };
 }

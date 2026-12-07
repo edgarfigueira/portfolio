@@ -78,8 +78,12 @@ export function getMagnitudeClassId(mag) {
   return MAG_CLASSES[MAG_CLASSES.length - 1].id;
 }
 
-export function getMagnitudeRadius(mag) {
+export function getMagnitudeRadius(mag, { compact = false } = {}) {
   const m = Math.max(0, safeMagnitude(mag));
+  if (compact) {
+    const raw = 1.15 * Math.pow(1.28, m);
+    return Math.max(3, Math.min(13, Number(raw.toFixed(1))));
+  }
   const raw = 2.6 * Math.pow(1.46, m);
   return Math.max(3.6, Math.min(34, Number(raw.toFixed(1))));
 }
