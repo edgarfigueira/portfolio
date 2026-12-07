@@ -25,9 +25,26 @@ export function initTimelineUI() {
 
   function renderReadout() {
     if (!readoutEl || !modeBtn) return;
+    const { start, end } = getActiveTimeWindow();
+
+    if (state.appMode === "historical") {
+      const fmtDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+      if (state.timelineMode === "window") {
+        modeBtn.textContent = t("timeline_window_hist");
+        readoutEl.textContent = `${fmtDate(start)} → ${fmtDate(end)}`;
+      } else {
+        modeBtn.textContent = t("timeline_cumulative");
+        if (state.currentStep >= state.totalSteps) {
+          readoutEl.textContent = t("timeline_full", { period: t("mode_hist_short") });
+        } else {
+          readoutEl.textContent = t("timeline_until", { time: fmtDate(end) });
+        }
+      }
+      return;
+    }
+
     const feed = USGS_FEEDS[state.feedKey] || USGS_FEEDS.day;
     const periodSub = t(`period_${feed.key}_sub`);
-    const { start, end } = getActiveTimeWindow();
 
     if (state.timelineMode === "window") {
       modeBtn.textContent = t(`timeline_window_${feed.key}`);

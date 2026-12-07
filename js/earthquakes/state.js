@@ -16,6 +16,16 @@ export const state = {
   lang: "pt",
   uiTheme: "light", // "light" | "dark"
 
+  appMode: "live", // "live" | "historical"
+  historicalQuery: {
+    preset: "10y",
+    startYear: 2016,
+    endYear: new Date().getUTCFullYear(),
+    minMag: 6.5,
+    scope: "global",
+    totalMatched: 0
+  },
+
   dataSource: "combined", // "combined" | custom combination
   activeSources: new Set(["usgs", "ipma", "emsc", "geonet"]),
   feedKey: "day",
@@ -220,3 +230,58 @@ export function setFeedData(feedKey, geojson, { dataSource, activeSources, stats
   });
   recomputeFilteredFeatures();
 }
+
+export function setAppMode(mode) {
+  const next = mode === "historical" ? "historical" : "live";
+  if (state.appMode === next) return;
+  state.appMode = next;
+  emit("mode:changed", next);
+}
+
+export function setHistoricalData(geojson, { minTime, maxTime, query, totalMatched, nowMs } = {}) {
+  const features = Array.isArray(geojson?.features) ? geojson.features : [];
+  const now = typeof nowMs === "number" && Number.isFinite(nowMs) ? nowMs : Date.now();
+  const minT = typeof minTime === "number" && Number.isFinite(minTime) ? minTime : now - 365 * 24 * 3600 * 1000;
+  const maxT = typeof maxTime === "number" && Number.isFinite(maxTime) && maxTime > minT ? maxTime : now;
+  const steps = 24;
+
+  state.appMode = "historical";
+  if (query) {
+    state.historicalQuery = {
+      ...state.historicalQuery,
+      ...query,
+      totalMatched: Number(totalMatched ?? features.length)
+    };
+  }
+  state.rawGeoJson = geojson;
+  state.features = features;
+  state.lastUpdated = now;
+  state.minTime = minT;
+  state.maxTime = maxT;
+  state.totalSteps = steps;
+  state.stepMs = Math.max(1, (maxT - minT) / steps);
+  state.currentStep = steps;
+  state.feedStats = {
+    usgsCount: features.length,
+    ipmaCount: 0,
+    emscCount: 0,
+    geonetCount: 0,
+    mergedDuplicates: 0
+  };
+
+  if (
+    state.selectedItem?.type === "earthquake" &&
+    !features.some((f) => f.id === state.selectedItem.id)
+  ) {
+    setSelectedItem(null);
+  }
+
+  emit("feed:loaded", {
+    feed: { key: "historical" },
+    dataSource: "usgs_archive",
+    stats: state.feedStats,
+    count: features.length
+  });
+  recomputeFilteredFeatures();
+}
+

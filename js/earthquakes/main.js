@@ -7,7 +7,16 @@
 
 import { DATA_SOURCES, PORTUGAL_SEISMIC_BOUNDS } from "./config.js";
 import { initI18nController, t } from "./i18n/index.js";
-import { emit, setFeedData, setSelectedItem, setSpatialFilter, state, subscribe } from "./state.js";
+import {
+  emit,
+  setAppMode,
+  setFeedData,
+  setHistoricalData,
+  setSelectedItem,
+  setSpatialFilter,
+  state,
+  subscribe
+} from "./state.js";
 import { createMap, resetGlobalView } from "./map/mapInit.js";
 import { createEarthquakeLayer } from "./map/earthquakeLayer.js";
 import { createOverlayManager } from "./map/overlayLayers.js";
@@ -32,6 +41,11 @@ import {
   playSeismicChime
 } from "./utils/observatory.js";
 import { fetchUnifiedSeismicFeed } from "./utils/seismicFeeds.js";
+import {
+  fetchHistoricalUsgsCatalog,
+  fetchJsonAsset,
+  getMmiColor
+} from "./utils/usgsArchive.js";
 
 let activeRequestSeq = 0;
 
@@ -80,6 +94,60 @@ async function loadSeismicFeed({
   } catch (err) {
     if (reqId !== activeRequestSeq) return;
     console.error("Seismic feed fetch error:", err);
+    showToast(t("feed_error_toast"), "error", 4500);
+  } finally {
+    if (reqId === activeRequestSeq) {
+      state.isLoadingFeed = false;
+      emit("feed:loading", false);
+    }
+  }
+}
+
+async function loadHistoricalArchive(map, { queryPatch = null, silent = false } = {}) {
+  const reqId = ++activeRequestSeq;
+  const query = {
+    ...state.historicalQuery,
+    ...(queryPatch || {})
+  };
+  state.isLoadingFeed = true;
+  emit("feed:loading", true);
+
+  const histStatusEl = document.getElementById("hist-status-text");
+  if (histStatusEl) histStatusEl.textContent = t("hist_loading");
+
+  try {
+    const result = await fetchHistoricalUsgsCatalog({
+      ...query,
+      bounds: query.scope === "viewport" ? map.getBounds() : null
+    });
+    if (reqId !== activeRequestSeq) return;
+
+    setHistoricalData(result.geojson, {
+      minTime: result.minTime,
+      maxTime: result.maxTime,
+      query,
+      totalMatched: result.totalMatched,
+      nowMs: result.nowMs
+    });
+
+    const count = result.geojson.features?.length ?? 0;
+    if (histStatusEl) {
+      histStatusEl.textContent = t("hist_loaded_status", {
+        count: formatInt(count),
+        mag: Number(query.minMag).toFixed(1)
+      });
+    }
+    if (!silent) {
+      showToast(
+        t("hist_loaded_toast", { count: formatInt(count) }),
+        "success",
+        2400
+      );
+    }
+  } catch (err) {
+    if (reqId !== activeRequestSeq) return;
+    console.error("Historical USGS fetch error:", err);
+    if (histStatusEl) histStatusEl.textContent = t("feed_error_toast");
     showToast(t("feed_error_toast"), "error", 4500);
   } finally {
     if (reqId === activeRequestSeq) {
@@ -202,6 +270,63 @@ function bootstrap() {
   });
   initFileIO(overlayManager, sheetController);
 
+  const shakeMapLayerGroup = window.L ? window.L.layerGroup().addTo(map) : null;
+
+  async function renderShakeMapOverlay(prod, active) {
+    if (!shakeMapLayerGroup || !window.L) return;
+    shakeMapLayerGroup.clearLayers();
+    if (!active || !prod) return;
+
+    try {
+      const tasks = [];
+      if (prod.mmiContoursUrl) {
+        tasks.push(
+          fetchJsonAsset(prod.mmiContoursUrl).then((geojson) => {
+            if (!geojson) return;
+            window.L.geoJSON(geojson, {
+              style: (feat) => {
+                const mmi = feat?.properties?.value ?? feat?.properties?.mmi ?? 4;
+                return {
+                  color: getMmiColor(mmi),
+                  weight: Number(mmi) >= 6 ? 2.4 : 1.4,
+                  opacity: 0.85,
+                  fillOpacity: 0.08
+                };
+              },
+              onEachFeature: (feat, lyr) => {
+                const val = feat?.properties?.value ?? feat?.properties?.mmi;
+                if (val != null) {
+                  lyr.bindTooltip(`MMI ${Number(val).toFixed(1)}`, { sticky: true });
+                }
+              }
+            }).addTo(shakeMapLayerGroup);
+          })
+        );
+      }
+      if (prod.ruptureUrl) {
+        tasks.push(
+          fetchJsonAsset(prod.ruptureUrl).then((geojson) => {
+            if (!geojson) return;
+            window.L.geoJSON(geojson, {
+              style: {
+                color: "#ef4444",
+                weight: 3,
+                dashArray: "6 4",
+                opacity: 0.95,
+                fillColor: "#ef4444",
+                fillOpacity: 0.14
+              }
+            }).addTo(shakeMapLayerGroup);
+          })
+        );
+      }
+      await Promise.all(tasks);
+      showToast(t("usgs_shakemap_loaded"), "success", 2000);
+    } catch {
+      showToast(t("feed_error_toast"), "error", 3200);
+    }
+  }
+
   initDetailPanel({
     onClose: () => setSelectedItem(null),
     onRecenter: (item) => {
@@ -241,6 +366,7 @@ function bootstrap() {
     onOpenMethodology: (section) => methodology.open(section),
     onStartTsunamiSim: (feature, onTick) => eqLayer.startTsunamiSimulation(feature, onTick),
     onStopTsunamiSim: () => eqLayer.stopTsunamiSimulation(),
+    onToggleShakeMap: (prod, active) => renderShakeMapOverlay(prod, active),
     getFaultFeatures: () => overlayManager.getFaultFeatures()
   });
 
@@ -302,7 +428,7 @@ function bootstrap() {
     const c = map.getCenter();
     const z = map.getZoom().toFixed(1);
     const sources = Array.from(state.activeSources || []).join(",");
-    const hash = `#lat=${c.lat.toFixed(3)}&lng=${c.lng.toFixed(3)}&z=${z}&feed=${state.feedKey}&sources=${sources}`;
+    const hash = `#lat=${c.lat.toFixed(3)}&lng=${c.lng.toFixed(3)}&z=${z}&feed=${state.feedKey}&sources=${sources}&mode=${state.appMode}`;
     return `${window.location.origin}${window.location.pathname}${hash}`;
   }
   shareBtn?.addEventListener("click", async () => {
@@ -420,9 +546,120 @@ function bootstrap() {
 
   initMapChrome(map, sheetController, methodology, tutorial);
 
-  // Restore view from URL hash if present
+  // Live vs Historical Mode Switcher & Entry Overlay
+  const modeLiveBtn = document.getElementById("mode-live-btn");
+  const modeHistBtn = document.getElementById("mode-hist-btn");
+  const liveFiltersWrap = document.getElementById("live-filters-wrap");
+  const histFiltersWrap = document.getElementById("historical-filters-wrap");
+  const entryOverlay = document.getElementById("mode-entry-overlay");
+  const entryLiveBtn = document.getElementById("entry-choose-live");
+  const entryHistBtn = document.getElementById("entry-choose-hist");
+
+  const histPresetGroup = document.getElementById("hist-preset-group");
+  const histCustomYears = document.getElementById("hist-custom-years");
+  const histStartYear = document.getElementById("hist-start-year");
+  const histEndYear = document.getElementById("hist-end-year");
+  const histMinMagGroup = document.getElementById("hist-minmag-group");
+  const histScopeGroup = document.getElementById("hist-scope-group");
+  const histSearchBtn = document.getElementById("hist-search-btn");
+
   let initialFeed = "day";
   let initialSources = state.activeSources;
+  let initialMode = null;
+
+  function syncModeUI(mode) {
+    const isHist = mode === "historical";
+    modeLiveBtn?.setAttribute("aria-pressed", String(!isHist));
+    modeHistBtn?.setAttribute("aria-pressed", String(isHist));
+    if (liveFiltersWrap) liveFiltersWrap.hidden = isHist;
+    if (histFiltersWrap) histFiltersWrap.hidden = !isHist;
+    if (liveBtn) liveBtn.hidden = isHist;
+    if (isHist && liveMode) setLiveMode(false);
+    document.body.classList.toggle("eq-mode-historical", isHist);
+    shakeMapLayerGroup?.clearLayers();
+  }
+
+  function activateMode(mode, { silent = false } = {}) {
+    const next = mode === "historical" ? "historical" : "live";
+    setAppMode(next);
+    syncModeUI(next);
+    if (entryOverlay) entryOverlay.hidden = true;
+    if (next === "historical") {
+      loadHistoricalArchive(map, { silent });
+    } else {
+      loadSeismicFeed({
+        feedKey: state.feedKey || initialFeed,
+        activeSources: state.activeSources || initialSources,
+        silent
+      });
+    }
+  }
+
+  modeLiveBtn?.addEventListener("click", () => {
+    if (state.appMode !== "live") activateMode("live");
+  });
+  modeHistBtn?.addEventListener("click", () => {
+    if (state.appMode !== "historical") activateMode("historical");
+  });
+  entryLiveBtn?.addEventListener("click", () => activateMode("live", { silent: true }));
+  entryHistBtn?.addEventListener("click", () => {
+    activateMode("historical", { silent: false });
+    if (window.innerWidth >= 768) {
+      sheetController.setActiveTab("filters");
+      sheetController.open("full");
+    }
+  });
+
+  // Historical Filter Controls
+  histPresetGroup?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-hist-preset]");
+    if (!btn) return;
+    const preset = btn.dataset.histPreset;
+    state.historicalQuery.preset = preset;
+    for (const b of histPresetGroup.querySelectorAll("[data-hist-preset]")) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    }
+    if (histCustomYears) histCustomYears.hidden = preset !== "custom";
+    if (preset !== "custom") {
+      loadHistoricalArchive(map, { queryPatch: { preset } });
+    }
+  });
+
+  histMinMagGroup?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-hist-mag]");
+    if (!btn) return;
+    const minMag = parseFloat(btn.dataset.histMag);
+    if (!Number.isFinite(minMag)) return;
+    state.historicalQuery.minMag = minMag;
+    for (const b of histMinMagGroup.querySelectorAll("[data-hist-mag]")) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    }
+    loadHistoricalArchive(map, { queryPatch: { minMag } });
+  });
+
+  histScopeGroup?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-hist-scope]");
+    if (!btn) return;
+    const scope = btn.dataset.histScope === "viewport" ? "viewport" : "global";
+    state.historicalQuery.scope = scope;
+    for (const b of histScopeGroup.querySelectorAll("[data-hist-scope]")) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    }
+    loadHistoricalArchive(map, { queryPatch: { scope } });
+  });
+
+  histSearchBtn?.addEventListener("click", () => {
+    const sYear = parseInt(histStartYear?.value || "2000", 10);
+    const eYear = parseInt(histEndYear?.value || String(new Date().getUTCFullYear()), 10);
+    loadHistoricalArchive(map, {
+      queryPatch: {
+        startYear: Number.isFinite(sYear) ? sYear : 2000,
+        endYear: Number.isFinite(eYear) ? eYear : new Date().getUTCFullYear()
+      }
+    });
+  });
+
+  // Restore view from URL hash if present
   if (window.location.hash && window.location.hash.includes("=")) {
     const params = new URLSearchParams(window.location.hash.slice(1));
     const lat = parseFloat(params.get("lat"));
@@ -442,9 +679,18 @@ function bootstrap() {
         .filter((s) => ["usgs", "ipma", "emsc", "geonet"].includes(s));
       if (valid.length) initialSources = new Set(valid);
     }
+    const mParam = params.get("mode");
+    if (mParam === "historical" || mParam === "live") {
+      initialMode = mParam;
+    }
   }
 
-  loadSeismicFeed({ feedKey: initialFeed, activeSources: initialSources, silent: true });
+  if (initialMode) {
+    activateMode(initialMode, { silent: true });
+  } else {
+    syncModeUI("live");
+    loadSeismicFeed({ feedKey: initialFeed, activeSources: initialSources, silent: true });
+  }
 }
 
 if (document.readyState === "loading") {
