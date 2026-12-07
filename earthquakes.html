@@ -220,19 +220,6 @@
     </button>
   </nav>
 
-  <!-- Floating Chronological Timeline Dock -->
-  <section class="timeline-dock">
-    <div class="timeline-top">
-      <span id="timeline-readout" class="timeline-readout">Últimas 24h (completo)</span>
-      <button id="timeline-mode-btn" type="button" class="timeline-mode-btn">Acumulado</button>
-    </div>
-    <div class="timeline-controls">
-      <button id="play-btn" type="button" class="play-btn" data-eq-i18n-aria="timeline_play" aria-label="Reproduzir linha temporal">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z" /></svg>
-      </button>
-      <input id="time-slider" type="range" class="touch-range" min="1" max="24" step="1" value="24" data-eq-i18n-aria="timeline_play" aria-label="Linha temporal" />
-    </div>
-  </section>
 
   <!-- Mobile Backdrop Scrim -->
   <div id="sheet-scrim" class="sheet-scrim" aria-hidden="true"></div>
@@ -312,6 +299,24 @@
             <h3 class="section-title" data-eq-i18n="overlays_heading">Camadas temáticas</h3>
           </div>
           <div id="overlay-list" class="layer-list"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-eq-i18n="tut_5_title">Linha temporal cronológica</h3>
+          </div>
+          <section class="timeline-dock">
+            <div class="timeline-top">
+              <span id="timeline-readout" class="timeline-readout">Últimas 24h (completo)</span>
+              <button id="timeline-mode-btn" type="button" class="timeline-mode-btn">Acumulado</button>
+            </div>
+            <div class="timeline-controls">
+              <button id="play-btn" type="button" class="play-btn" data-eq-i18n-aria="timeline_play" aria-label="Reproduzir linha temporal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z" /></svg>
+              </button>
+              <input id="time-slider" type="range" class="touch-range" min="1" max="24" step="1" value="24" data-eq-i18n-aria="timeline_play" aria-label="Linha temporal" />
+            </div>
+          </section>
         </div>
 
         <div id="custom-layers-section" class="panel-section" hidden>

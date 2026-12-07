@@ -61,7 +61,8 @@ export function initTutorial({ sheetController }) {
       bodyKey: "tut_5_body",
       selector: ".timeline-dock",
       prepare: () => {
-        if (window.innerWidth < 768) sheetController.close();
+        sheetController.setActiveTab("layers");
+        sheetController.open(window.innerWidth < 768 ? "half" : "full");
       }
     },
     {
