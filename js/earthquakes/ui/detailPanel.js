@@ -10,6 +10,7 @@ import {
   estimateFaultMaxMagnitude,
   estimateSeismicEnergy,
   formatCoords,
+  getActivePalette,
   getDepthInfo,
   getEarthquakeFillColor,
   getEffectiveFaultColor,
@@ -28,12 +29,22 @@ import {
   formatRelativeTime,
   formatUtcDateTime
 } from "../utils/format.js";
+import { fetchMomentTensor, renderBeachballCanvas } from "../utils/beachball.js";
+import { findNearestFault } from "../utils/observatory.js";
+import {
+  DEEP_SPEED_KMH,
+  GREEN_SHOALING_FACTOR,
+  assessTsunamiPotential
+} from "../utils/tsunami.js";
 
 export function initDetailPanel({
   onClose,
   onRecenter,
   onOpenMethodology,
-  onToggleSpatialFilter
+  onToggleSpatialFilter,
+  onStartTsunamiSim,
+  onStopTsunamiSim,
+  getFaultFeatures
 }) {
   const card = document.getElementById("detail-card");
   const closeBtn = document.getElementById("detail-close-btn");
@@ -51,6 +62,14 @@ export function initDetailPanel({
   const metric2Label = document.getElementById("detail-metric2-label");
   const metric2Val = document.getElementById("detail-metric2-val");
   const metric2Sub = document.getElementById("detail-metric2-sub");
+  const beachballBox = document.getElementById("detail-beachball-box");
+  const beachballCanvas = document.getElementById("detail-beachball-canvas");
+  const beachballPlanes = document.getElementById("detail-beachball-planes");
+  const tsunamiBox = document.getElementById("detail-tsunami-box");
+  const tsunamiBadge = document.getElementById("detail-tsunami-badge");
+  const tsunamiBtn = document.getElementById("detail-tsunami-btn");
+  const tsunamiClock = document.getElementById("detail-tsunami-clock");
+  const tsunamiNote = document.getElementById("detail-tsunami-note");
   const metaList = document.getElementById("detail-meta-list");
   const rawDetailsEl = document.getElementById("detail-raw-attrs");
   const rawListEl = document.getElementById("detail-raw-list");
@@ -156,6 +175,64 @@ export function initDetailPanel({
     addRow(metaList, t("detail_coords"), formatCoords(lat, lng));
     addRow(metaList, t("detail_utc_time"), formatUtcDateTime(p.time));
     addRow(metaList, t("detail_impact_radius"), `~${formatInt(impactKm)} km`);
+
+    const faults = getFaultFeatures?.() || [];
+    if (faults.length) {
+      const nearest = findNearestFault(lat, lng, faults);
+      if (nearest) {
+        addRow(
+          metaList,
+          t("detail_nearest_fault"),
+          `~${formatInt(nearest.distanceKm)} km · ${nearest.name} (${nearest.slipType})`
+        );
+      }
+    }
+
+    if (beachballBox) {
+      beachballBox.hidden = true;
+      if (mag >= 4.5 && typeof p.detail === "string" && p.detail.startsWith("https://earthquake.usgs.gov/")) {
+        const expectedId = item.id;
+        fetchMomentTensor(p.detail).then((tensor) => {
+          if (!tensor || currentItem?.id !== expectedId) return;
+          const palette = getActivePalette(state.activeBasemap);
+          renderBeachballCanvas(beachballCanvas, tensor, fillHex, palette.stroke);
+          if (beachballPlanes) {
+            const p1 = `NP1: ${Math.round(tensor.strike1)}°/${Math.round(tensor.dip1)}°/${Math.round(tensor.rake1)}°`;
+            const p2 =
+              tensor.strike2 != null
+                ? ` · NP2: ${Math.round(tensor.strike2)}°/${Math.round(tensor.dip2)}°/${Math.round(tensor.rake2)}°`
+                : "";
+            beachballPlanes.textContent = p1 + p2;
+          }
+          beachballBox.hidden = false;
+        });
+      }
+    }
+    if (tsunamiBox) {
+      tsunamiBox.hidden = false;
+      const pot = assessTsunamiPotential(p.mag, depthKm, p.tsunami);
+      if (tsunamiBadge) {
+        tsunamiBadge.className =
+          pot === "high"
+            ? "status-pill status-pill--danger"
+            : pot === "moderate"
+              ? "status-pill status-pill--warn"
+              : "status-pill status-pill--info";
+        tsunamiBadge.textContent = t(`tsunami_pot_${pot}`);
+      }
+      if (tsunamiBtn) {
+        tsunamiBtn.dataset.simulating = "false";
+        tsunamiBtn.classList.remove("is-active");
+        tsunamiBtn.textContent = t("tsunami_sim_start");
+      }
+      if (tsunamiClock) tsunamiClock.textContent = "";
+      if (tsunamiNote) {
+        tsunamiNote.textContent = t("tsunami_sim_note", {
+          speed: Math.round(DEEP_SPEED_KMH),
+          shoal: GREEN_SHOALING_FACTOR.toFixed(1)
+        });
+      }
+    }
     if (p.localPlace) {
       addRow(metaList, t("detail_ipma_local"), p.localPlace);
     }
@@ -449,15 +526,25 @@ export function initDetailPanel({
   function render(item) {
     currentItem = item;
     if (!item) {
+      if (beachballBox) beachballBox.hidden = true;
+      if (tsunamiBox) tsunamiBox.hidden = true;
       card.classList.remove("is-open");
       card.setAttribute("aria-hidden", "true");
       document.body.classList.remove("detail-open");
       return;
     }
 
-    if (item.type === "fault") renderFault(item);
-    else if (item.type === "plate") renderPlate(item);
-    else renderEarthquake(item);
+    if (item.type === "fault") {
+      if (beachballBox) beachballBox.hidden = true;
+      if (tsunamiBox) tsunamiBox.hidden = true;
+      renderFault(item);
+    } else if (item.type === "plate") {
+      if (beachballBox) beachballBox.hidden = true;
+      if (tsunamiBox) tsunamiBox.hidden = true;
+      renderPlate(item);
+    } else {
+      renderEarthquake(item);
+    }
 
     card.classList.add("is-open");
     card.setAttribute("aria-hidden", "false");
@@ -470,6 +557,27 @@ export function initDetailPanel({
   });
   spatialFilterBtn?.addEventListener("click", () => {
     if (currentItem) onToggleSpatialFilter?.(currentItem);
+  });
+  tsunamiBtn?.addEventListener("click", () => {
+    if (!currentItem || currentItem.type !== "earthquake") return;
+    const isRunning = tsunamiBtn.dataset.simulating === "true";
+    if (isRunning) {
+      tsunamiBtn.dataset.simulating = "false";
+      tsunamiBtn.classList.remove("is-active");
+      tsunamiBtn.textContent = t("tsunami_sim_start");
+      if (tsunamiClock) tsunamiClock.textContent = "";
+      onStopTsunamiSim?.();
+    } else {
+      tsunamiBtn.dataset.simulating = "true";
+      tsunamiBtn.classList.add("is-active");
+      tsunamiBtn.textContent = t("tsunami_sim_stop");
+      onStartTsunamiSim?.(currentItem.feature, (mins, km) => {
+        if (!tsunamiClock) return;
+        const hh = String(Math.floor(mins / 60)).padStart(2, "0");
+        const mm = String(mins % 60).padStart(2, "0");
+        tsunamiClock.textContent = `T+${hh}:${mm} · ~${formatInt(km)} km`;
+      });
+    }
   });
   methodBtn?.addEventListener("click", () => {
     onOpenMethodology?.(currentItem?.type || "all");

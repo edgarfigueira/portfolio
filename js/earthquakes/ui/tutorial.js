@@ -61,7 +61,8 @@ export function initTutorial({ sheetController }) {
       bodyKey: "tut_5_body",
       selector: ".timeline-dock",
       prepare: () => {
-        if (window.innerWidth < 768) sheetController.close();
+        sheetController.setActiveTab("layers");
+        sheetController.open(window.innerWidth < 768 ? "half" : "full");
       }
     },
     {
@@ -76,6 +77,14 @@ export function initTutorial({ sheetController }) {
       titleKey: "tut_7_title",
       bodyKey: "tut_7_body",
       selector: null,
+      prepare: () => {
+        if (window.innerWidth < 768) sheetController.close();
+      }
+    },
+    {
+      titleKey: "tut_8_title",
+      bodyKey: "tut_8_body",
+      selector: "#cross-section-btn",
       prepare: () => {
         if (window.innerWidth < 768) sheetController.close();
       }

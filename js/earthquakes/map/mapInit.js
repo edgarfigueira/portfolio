@@ -33,10 +33,31 @@ export function createMap(containerId = "map") {
     tapTolerance: 18
   });
 
-  // Attribution docked cleanly at bottom-left so inverted right sidebar never covers it
-  L.control
-    .attribution({ position: "bottomleft", prefix: "Leaflet" })
+  // Attribution docked cleanly at bottom-left, collapsible on click
+  const attrCtrl = L.control
+    .attribution({
+      position: "bottomleft",
+      prefix:
+        '<span class="attr-toggle" title="Ver ou ocultar créditos">© Créditos</span>' +
+        '<span class="attr-extra"> · <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>' +
+        ' · <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a>' +
+        ' · <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a>' +
+        ' · <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC (CC BY 4.0)</a>' +
+        ' · <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a>' +
+        ' · <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Faults</a></span>'
+    })
     .addTo(map);
+
+  const attrEl = attrCtrl.getContainer();
+  if (attrEl) {
+    attrEl.setAttribute("role", "button");
+    attrEl.setAttribute("aria-expanded", "false");
+    attrEl.addEventListener("click", (ev) => {
+      if (ev.target.closest("a")) return;
+      const expanded = attrEl.classList.toggle("is-expanded");
+      attrEl.setAttribute("aria-expanded", String(expanded));
+    });
+  }
 
   // Strict cartographic z-order panes so overlays never cover seismic points
   const panes = [

@@ -371,12 +371,17 @@ export const WC_REGIMES_I18N = {
 export const METHODOLOGY_CONTENT = {
   pt: `
   <section class="method-section" data-section="sources">
-    <h3>1. Fontes de dados e referência espacial</h3>
-    <p>O mapa usa projeção <strong>Web Mercator (EPSG:3857)</strong> sobre o datum <strong>WGS 84 (EPSG:4326)</strong>. Todas as distâncias e áreas apresentadas são calculadas <strong>geodesicamente na esfera terrestre</strong> (<code>R = 6 371 km</code>) para eliminar distorções de projeção.</p>
+    <h3>1. Fontes de dados, créditos e referência espacial</h3>
+    <p>O mapa usa projeção <strong>Web Mercator (EPSG:3857)</strong> sobre o datum <strong>WGS 84 (EPSG:4326)</strong>. Todas as distâncias e áreas são calculadas <strong>geodesicamente na esfera terrestre</strong> (<code>R = 6 371 km</code>) para eliminar distorções de projeção.</p>
     <ul class="method-list">
-      <li><strong>Sismos (Agregado USGS + IPMA):</strong> Catálogo global em tempo real da <em>USGS Earthquake Hazards Program</em> (<code>all_hour</code>, <code>all_day</code>, <code>all_week</code>) combinado com a rede sísmica nacional do <em>IPMA — Instituto Português do Mar e da Atmosfera</em> (<code>7.json</code> Continente/Madeira e <code>3.json</code> Açores). Registos IPMA sem magnitude calculada (sentinela <code>-99.0</code>) são excluídos; eventos coincidentes entre agências (<code>Δt ≤ 60 s</code> e distância Haversine <code>Δd ≤ 50 km</code>) são fundidos automaticamente, privilegiando a solução hipocentral local do IPMA no domínio ibero-macaronésico.</li>
-      <li><strong>Falhas Geológicas:</strong> 2 000 elementos dos catálogos <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em> e <em>AUS_FSD</em>.</li>
-      <li><strong>Placas Tectónicas:</strong> 17 polígonos representando as 15 principais placas litosféricas globais.</li>
+      <li><strong>Sismos (Agregado USGS + IPMA + EMSC + GeoNet):</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS Earthquake Hazards Program</a> (global: <code>1h</code>, <code>24h</code>, <code>7d</code>),
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a> (Portugal — <code>7.json</code> Continente/Madeira e <code>3.json</code> Açores; registos sentinela <code>-99.0</code> excluídos),
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a> (Euro-Mediterrânico + global, FDSN GeoJSON, <em>CC BY 4.0</em>) e
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a> (Nova Zelândia e arco de Kermadec, <code>MMI ≥ 2</code>).
+        Eventos coincidentes (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) são fundidos automaticamente com prioridade regional: <strong>IPMA</strong> na Ibéria/Macaronésia, <strong>GeoNet</strong> na Nova Zelândia e <strong>USGS/EMSC</strong> no resto do globo.</li>
+      <li><strong>Falhas Geológicas:</strong> 2 000 elementos do catálogo <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a> (<em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>).</li>
+      <li><strong>Placas Tectónicas:</strong> 17 polígonos representando as 15 principais placas litosféricas globais (modelo <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>).</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -392,16 +397,32 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. Placas tectónicas — Área esférica e análise espacial</h3>
     <div class="formula-card"><div class="formula-title">Área geodésica real (Excesso Esférico — Chamberlain &amp; Duquette, 2007)</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">Corrige a distorção de <code>Shape__Area</code> (°²), somando ≈ 510,1 M km² na esfera terrestre.</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. Ferramentas de observatório e análise espacial</h3>
+    <ul class="method-list">
+      <li><strong>Buffers pulsantes (24h):</strong> Os anéis em expansão destacam a sismicidade recente (<code>≤ 1h</code> mais rápido; <code>≤ 24h</code> com <code>M ≥ 2.0</code>), mantendo o ponto central sólido e legível.</li>
+      <li><strong>Corte em Profundidade 2D (Wadati–Benioff):</strong> Projeta ortogonalmente os hipocentros num corredor de <code>±100 km</code> ao longo do transeto <code>A → B</code>, revelando planos de subducção e profundidade focal.</li>
+      <li><strong>Detetor de Enxames (Swarm Radar):</strong> Identifica aglomerados espaciais com <code>≥ 5</code> eventos num raio de <code>35 km</code> para sinalizar crises ou sequências de réplicas.</li>
+      <li><strong>Mecanismos Focais (Beachballs):</strong> Projeção estereográfica de áreas iguais (hemisfério inferior, rede de Schmidt) dos planos nodais (<em>strike, dip, rake</em>) do Tensor de Momento USGS, distinguindo quadrantes de compressão e dilatação.</li>
+      <li><strong>Falha Mais Próxima e Filtragem Espacial:</strong> Calcula a distância geodésica à falha ativa mais próxima e permite isolar sismos contidos numa placa ou no corredor de <code>100 km</code> de uma falha.</li>
+      <li><strong>Simulador de Tsunami (<code>c = √(g·H)</code> &amp; Lei de Green):</strong> Isócronas de chegada (<code>15m, 30m, 1h, 2h, 3h</code>) a partir da velocidade de onda longa em oceano profundo (<code>~713 km/h</code> para <code>H = 4 000 m</code>) e fator de amplificação costeira <code>(H₁/H₂)^(1/4)</code>. Modelo isotrópico didático; alertas oficiais: IPMA / NEAMTWS / PTWC.</li>
+    </ul>
   </section>`,
 
   en: `
   <section class="method-section" data-section="sources">
-    <h3>1. Data sources & spatial reference</h3>
-    <p>The map uses <strong>Web Mercator (EPSG:3857)</strong> over datum <strong>WGS 84 (EPSG:4326)</strong>. Because planar Web Mercator distorts scale at high latitudes, all lengths and areas in detail cards are calculated <strong>geodesically on the sphere</strong> (<code>R = 6,371 km</code>).</p>
+    <h3>1. Data sources, credits &amp; spatial reference</h3>
+    <p>The map uses <strong>Web Mercator (EPSG:3857)</strong> over datum <strong>WGS 84 (EPSG:4326)</strong>. All lengths and areas in detail cards are calculated <strong>geodesically on the sphere</strong> (<code>R = 6,371 km</code>) to eliminate projection distortion.</p>
     <ul class="method-list">
-      <li><strong>Earthquakes (Combined USGS + IPMA):</strong> Global near-real-time GeoJSON feeds from the <em>USGS Earthquake Hazards Program</em> (<code>all_hour</code>, <code>all_day</code>, <code>all_week</code>) aggregated with Portugal's national seismic network from <em>IPMA</em> (<code>7.json</code> Mainland/Madeira and <code>3.json</code> Azores). Uncalculated IPMA sentinel records (<code>-99.0</code>) are filtered out, and cross-agency duplicates within <code>Δt ≤ 60 s</code> and Haversine <code>Δd ≤ 50 km</code> are automatically merged, prioritizing IPMA hypocenters across the Ibero-Macaronesian region.</li>
-      <li><strong>Active Faults:</strong> 2,000 fault lines compiled from <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, and <em>AUS_FSD</em>.</li>
-      <li><strong>Tectonic Plates:</strong> 17 polygons covering the 15 major lithospheric plates.</li>
+      <li><strong>Earthquakes (Combined USGS + IPMA + EMSC + GeoNet):</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS Earthquake Hazards Program</a> (global: <code>1h</code>, <code>24h</code>, <code>7d</code>),
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a> (Portugal — <code>7.json</code> Mainland/Madeira &amp; <code>3.json</code> Azores; sentinel <code>-99.0</code> excluded),
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a> (Euro-Med + global FDSN GeoJSON, <em>CC BY 4.0</em>), and
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a> (New Zealand &amp; Kermadec arc, <code>MMI ≥ 2</code>).
+        Cross-agency duplicates (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) are merged automatically with regional priority: <strong>IPMA</strong> in Iberia/Macaronesia, <strong>GeoNet</strong> in New Zealand, and <strong>USGS/EMSC</strong> elsewhere.</li>
+      <li><strong>Active Faults:</strong> 2,000 fault traces from <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a> (<em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>).</li>
+      <li><strong>Tectonic Plates:</strong> 17 polygons covering the 15 major lithospheric plates (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>).</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -417,16 +438,32 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. Tectonic plates — Spherical area & spatial analysis</h3>
     <div class="formula-card"><div class="formula-title">True spherical area (Spherical Excess — Chamberlain &amp; Duquette, 2007)</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">Eliminates high-latitude distortion in raw <code>Shape__Area</code> (°²), summing to Earth's ~510.1 M km² surface.</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. Observatory &amp; spatial analysis tools</h3>
+    <ul class="method-list">
+      <li><strong>24h Pulsing Buffers:</strong> Expanding fade-out rings highlight recent activity (<code>≤ 1h</code> faster cycle; <code>≤ 24h</code> with <code>M ≥ 2.0</code>) while keeping epicenter symbols solid.</li>
+      <li><strong>2D Depth Cross-Section (Wadati–Benioff):</strong> Orthogonally projects hypocenters within a <code>±100 km</code> corridor along transect <code>A → B</code> to visualize dipping subduction slabs and focal depth distribution.</li>
+      <li><strong>Swarm Radar:</strong> Automatically flags spatial clusters of <code>≥ 5</code> events within <code>35 km</code> to spotlight active seismic swarms or aftershock sequences.</li>
+      <li><strong>Focal Mechanisms (Beachballs):</strong> Lower-hemisphere equal-area (Schmidt net) stereographic projection from USGS Moment Tensor nodal planes (<em>strike, dip, rake</em>), separating compressional and dilatational quadrants.</li>
+      <li><strong>Nearest Active Fault &amp; Spatial Filtering:</strong> Computes geodesic distance to the closest active fault and supports filtering earthquakes inside a plate or within a <code>100 km</code> fault buffer.</li>
+      <li><strong>Tsunami Simulator (<code>c = √(g·H)</code> &amp; Green's Law):</strong> Arrival-time isochrones (<code>15m, 30m, 1h, 2h, 3h</code>) using deep-ocean shallow-water speed (<code>~713 km/h</code> at <code>H = 4,000 m</code>) and coastal shoaling factor <code>(H₁/H₂)^(1/4)</code>. Didactic isotropic model; official alerts: IPMA / NEAMTWS / PTWC.</li>
+    </ul>
   </section>`,
 
   es: `
   <section class="method-section" data-section="sources">
-    <h3>1. Fuentes de datos y referencia espacial</h3>
+    <h3>1. Fuentes de datos, créditos y referencia espacial</h3>
     <p>Proyección <strong>Web Mercator (EPSG:3857)</strong> sobre datum <strong>WGS 84</strong>. Todas las distancias y áreas se calculan <strong>geodésicamente sobre la esfera</strong> (<code>R = 6 371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Sismos (Agregado USGS + IPMA):</strong> Feeds globales GeoJSON de <em>USGS Earthquake Hazards Program</em> combinados con los datos abiertos del <em>IPMA</em> (<code>7.json</code> Continente/Madeira y <code>3.json</code> Azores), excluyendo valores centinela (<code>-99.0</code>) y fusionando duplicados (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) con prioridad regional IPMA.</li>
-      <li><strong>Fallas:</strong> 2 000 trazas de <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em> y <em>AUS_FSD</em>.</li>
-      <li><strong>Placas:</strong> 17 polígonos de las 15 principales placas tectónicas.</li>
+      <li><strong>Sismos (Agregado USGS + IPMA + EMSC + GeoNet):</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS</a> (global),
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a> (Portugal; centinela <code>-99.0</code> excluido),
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a> (Euro-Med + global, <em>CC BY 4.0</em>) y
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a> (Nueva Zelanda, <code>MMI ≥ 2</code>).
+        Duplicados (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) se fusionan con prioridad regional: <strong>IPMA</strong> (Iberia), <strong>GeoNet</strong> (NZ) y <strong>USGS/EMSC</strong> en el resto.</li>
+      <li><strong>Fallas:</strong> 2 000 trazas de <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a> (<em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>).</li>
+      <li><strong>Placas:</strong> 17 polígonos de las 15 principales placas (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>).</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -441,16 +478,32 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. Placas — Área esférica real</h3>
     <div class="formula-card"><div class="formula-title">Exceso esférico (Chamberlain &amp; Duquette, 2007)</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">Corrige la distorsión de <code>Shape__Area</code> (°²) con suma global ≈ 510,1 M km².</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. Herramientas de observatorio y análisis espacial</h3>
+    <ul class="method-list">
+      <li><strong>Buffers pulsantes (24h):</strong> Anillos en expansión para destacar sismos recientes (<code>≤ 1h</code> y <code>≤ 24h</code> con <code>M ≥ 2.0</code>) sin ocultar el símbolo central.</li>
+      <li><strong>Corte en Profundidad 2D (Wadati–Benioff):</strong> Proyección ortogonal de hipocentros en un corredor de <code>±100 km</code> a lo largo del perfil <code>A → B</code> para observar zonas de subducción.</li>
+      <li><strong>Detector de Enjambres:</strong> Agrupación espacial automática (<code>≥ 5</code> eventos en <code>35 km</code>) para localizar crisis o secuencias de réplicas.</li>
+      <li><strong>Mecanismos Focales (Beachballs):</strong> Proyección estereográfica de igual área (hemisferio inferior) a partir de planos nodales (<em>strike, dip, rake</em>) del Tensor de Momento USGS.</li>
+      <li><strong>Falla Más Cercana y Filtros Espaciales:</strong> Distancia geodésica a la falla activa más cercana y filtrado de sismos por placa o corredor de <code>100 km</code>.</li>
+      <li><strong>Simulador de Tsunami (<code>c = √(g·H)</code> y Ley de Green):</strong> Isócronas de llegada (<code>15m, 30m, 1h, 2h, 3h</code>) con velocidad en océano profundo (<code>~713 km/h</code> para <code>H = 4 000 m</code>) y amplificación costera <code>(H₁/H₂)^(1/4)</code>. Modelo didáctico.</li>
+    </ul>
   </section>`,
 
   de: `
   <section class="method-section" data-section="sources">
-    <h3>1. Datenquellen &amp; Raumbezug</h3>
-    <p>Projektion <strong>Web Mercator (EPSG:3857)</strong> auf <strong>WGS 84</strong>. Alle Längen und Flächen werden <strong>geodätisch auf der Kugel</strong> (<code>R = 6 371 km</code>) berechnet.</p>
+    <h3>1. Datenquellen, Nachweise &amp; Raumbezug</h3>
+    <p>Projektion <strong>Web Mercator (EPSG:3857)</strong> auf <strong>WGS 84</strong>. Alle Längen und Flächen werden <strong>geodätisch auf der Kugel</strong> (<code>R = 6.371 km</code>) berechnet.</p>
     <ul class="method-list">
-      <li><strong>Erdbeben (Kombiniert USGS + IPMA):</strong> Globale GeoJSON-Feeds des <em>USGS Earthquake Hazards Program</em> kombiniert mit den offenen Daten des portugiesischen <em>IPMA</em> (<code>7.json</code> Festland/Madeira, <code>3.json</code> Azoren), inklusive Ausschluss unberechneter Sentinel-Werte (<code>-99.0</code>) und automatischer Deduplizierung (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
-      <li><strong>Verwerfungen:</strong> 2.000 aktive Linien aus <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>.</li>
-      <li><strong>Platten:</strong> 17 Polygone der 15 Hauptplatten.</li>
+      <li><strong>Erdbeben (USGS + IPMA + EMSC + GeoNet):</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS</a> (global),
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a> (Portugal),
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a> (Euro-Med + global, <em>CC BY 4.0</em>) und
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a> (Neuseeland, <code>MMI ≥ 2</code>).
+        Duplikate (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) werden mit regionaler Priorität (IPMA / GeoNet / USGS) zusammengeführt.</li>
+      <li><strong>Verwerfungen:</strong> 2.000 Spuren aus <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a>.</li>
+      <li><strong>Platten:</strong> 17 Polygone der 15 Hauptplatten (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>).</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -464,16 +517,32 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. Tektonische Platten — Sphärische Fläche</h3>
     <div class="formula-card"><div class="formula-title">Sphärischer Exzess (Chamberlain &amp; Duquette, 2007)</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">Ersetzt verzerrtes <code>Shape__Area</code> (°²); Summe ≈ 510,1 Mio. km².</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. Observatoriums- &amp; Raumanalyse-Werkzeuge</h3>
+    <ul class="method-list">
+      <li><strong>24h-Pulsringe:</strong> Expandierende Ringe heben aktuelle Beben hervor (<code>≤ 1h</code> und <code>≤ 24h</code> ab <code>M ≥ 2.0</code>), ohne das Epizentrum zu verdecken.</li>
+      <li><strong>2D-Tiefenprofil (Wadati–Benioff):</strong> Orthogonale Projektion der Hypozentren im <code>±100 km</code>-Korridor entlang <code>A → B</code> zur Darstellung von Subduktionszonen.</li>
+      <li><strong>Schwarm-Radar:</strong> Erkennt Cluster mit <code>≥ 5</code> Beben im Radius von <code>35 km</code>.</li>
+      <li><strong>Herdmechanismen (Beachballs):</strong> Flächentreue Projektion (untere Hemisphäre) der Knotenebenen (<em>Strike, Dip, Rake</em>) aus USGS-Momententensoren.</li>
+      <li><strong>Nächste Verwerfung &amp; Raumfilter:</strong> Geodätischer Abstand zur nächsten aktiven Störung sowie Bebenfilter pro Platte oder <code>100 km</code>-Puffer.</li>
+      <li><strong>Tsunami-Simulator (<code>c = √(g·H)</code> &amp; Green-Gesetz):</strong> Ankunfts-Isochronen (<code>15m, 30m, 1h, 2h, 3h</code>) mit Tiefseegeschwindigkeit (<code>~713 km/h</code> bei <code>4.000 m</code>) und Küstenverstärkung <code>(H₁/H₂)^(1/4)</code>.</li>
+    </ul>
   </section>`,
 
   fr: `
   <section class="method-section" data-section="sources">
-    <h3>1. Sources et référence spatiale</h3>
+    <h3>1. Sources de données, crédits et référence spatiale</h3>
     <p>Projection <strong>Web Mercator (EPSG:3857)</strong> sur <strong>WGS 84</strong>. Toutes les longueurs et surfaces sont calculées <strong>géodésiquement sur la sphère</strong> (<code>R = 6 371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Séismes (Agrégé USGS + IPMA) :</strong> Flux mondiaux GeoJSON de l'<em>USGS Earthquake Hazards Program</em> agrégés aux données ouvertes de l'<em>IPMA</em> (<code>7.json</code> Continent/Madère et <code>3.json</code> Açores), avec filtrage des valeurs sentinelles (<code>-99.0</code>) et fusion spatio-temporelle des doublons (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
-      <li><strong>Failles :</strong> 2 000 tracés (<em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>).</li>
-      <li><strong>Plaques :</strong> 17 polygones des 15 plaques lithosphériques majeures.</li>
+      <li><strong>Séismes (USGS + IPMA + EMSC + GeoNet) :</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS</a> (mondial),
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a> (Portugal),
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a> (Euro-Méd + mondial, <em>CC BY 4.0</em>) et
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a> (N.-Zélande, <code>MMI ≥ 2</code>).
+        Les doublons (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) sont fusionnés avec priorité régionale (IPMA / GeoNet / USGS).</li>
+      <li><strong>Failles :</strong> 2 000 tracés issus de <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a>.</li>
+      <li><strong>Plaques :</strong> 17 polygones des 15 plaques majeures (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>).</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -487,16 +556,32 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. Plaques — Surface sphérique réelle</h3>
     <div class="formula-card"><div class="formula-title">Excès sphérique (Chamberlain &amp; Duquette, 2007)</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">Corrige la distorsion de <code>Shape__Area</code> (°²), total ≈ 510,1 M km².</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. Outils d'observatoire et d'analyse spatiale</h3>
+    <ul class="method-list">
+      <li><strong>Halos pulsants (24h) :</strong> Anneaux en expansion signalant l'activité récente (<code>≤ 1h</code> et <code>≤ 24h</code> avec <code>M ≥ 2.0</code>) tout en gardant le symbole central lisible.</li>
+      <li><strong>Coupe en profondeur 2D (Wadati–Benioff) :</strong> Projection orthogonale des hypocentres dans un corridor de <code>±100 km</code> le long de <code>A → B</code>.</li>
+      <li><strong>Détecteur d'essaims :</strong> Repérage automatique des agrégats de <code>≥ 5</code> séismes dans un rayon de <code>35 km</code>.</li>
+      <li><strong>Mécanismes au foyer (Beachballs) :</strong> Projection stéréographique équivalente (hémisphère inférieur) des plans nodaux (<em>strike, dip, rake</em>) du tenseur des moments USGS.</li>
+      <li><strong>Faille la plus proche &amp; filtrage spatial :</strong> Distance géodésique à la faille active la plus proche et filtrage par plaque ou corridor de <code>100 km</code>.</li>
+      <li><strong>Simulateur de Tsunami (<code>c = √(g·H)</code> &amp; Loi de Green) :</strong> Isochrones d'arrivée (<code>15m, 30m, 1h, 2h, 3h</code>) basées sur la vitesse en haute mer (<code>~713 km/h</code> à <code>4 000 m</code>) et l'amplification côtière <code>(H₁/H₂)^(1/4)</code>.</li>
+    </ul>
   </section>`,
 
   it: `
   <section class="method-section" data-section="sources">
-    <h3>1. Fonti dei dati e riferimento spaziale</h3>
-    <p>Proiezione <strong>Web Mercator (EPSG:3857)</strong> su datum <strong>WGS 84</strong>. Distanze e aree sono calcolate <strong>geodesicamente sulla sfera</strong> (<code>R = 6 371 km</code>).</p>
+    <h3>1. Fonti dati, crediti e riferimento spaziale</h3>
+    <p>Proiezione <strong>Web Mercator (EPSG:3857)</strong> su <strong>WGS 84</strong>. Tutte le distanze e aree sono calcolate <strong>geodeticamente sulla sfera</strong> (<code>R = 6.371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Sismi (Aggregato USGS + IPMA):</strong> Feed globali GeoJSON dello <em>USGS Earthquake Hazards Program</em> uniti ai dati aperti dell'<em>IPMA</em> portoghese (<code>7.json</code> Continente/Madera e <code>3.json</code> Azzorre), con esclusione dei valori sentinella (<code>-99.0</code>) e deduplicazione spazio-temporale (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
-      <li><strong>Faglie:</strong> 2.000 linee da <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>.</li>
-      <li><strong>Placche:</strong> 17 poligoni delle 15 placche principali.</li>
+      <li><strong>Terremoti (USGS + IPMA + EMSC + GeoNet):</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS</a> (globale),
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a> (Portogallo),
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a> (Euro-Med + globale, <em>CC BY 4.0</em>) e
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a> (Nuova Zelanda, <code>MMI ≥ 2</code>).
+        I duplicati (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) sono uniti con priorità regionale (IPMA / GeoNet / USGS).</li>
+      <li><strong>Faglie:</strong> 2.000 tracce da <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a>.</li>
+      <li><strong>Placche:</strong> 17 poligoni delle 15 placche principali (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>).</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -510,16 +595,32 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. Placche — Area sferica reale</h3>
     <div class="formula-card"><div class="formula-title">Eccesso sferico (Chamberlain &amp; Duquette, 2007)</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">Corregge la distorsione di <code>Shape__Area</code> (°²); somma globale ≈ 510,1 M km².</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. Strumenti di osservatorio e analisi spaziale</h3>
+    <ul class="method-list">
+      <li><strong>Buffer pulsanti (24h):</strong> Anelli in espansione per evidenziare gli eventi recenti (<code>≤ 1h</code> e <code>≤ 24h</code> con <code>M ≥ 2.0</code>) mantenendo solido il simbolo centrale.</li>
+      <li><strong>Sezione in profondità 2D (Wadati–Benioff):</strong> Proiezione ortogonale degli ipocentri in un corridoio di <code>±100 km</code> lungo il transetto <code>A → B</code>.</li>
+      <li><strong>Radar Sciami:</strong> Rileva automaticamente cluster con <code>≥ 5</code> sismi entro <code>35 km</code>.</li>
+      <li><strong>Meccanismi Focali (Beachballs):</strong> Proiezione stereografica equiareale (emisfero inferiore) dai piani nodali (<em>strike, dip, rake</em>) del Tensore Momento USGS.</li>
+      <li><strong>Faglia più vicina e filtri spaziali:</strong> Distanza geodetica dalla faglia attiva più vicina e filtro per placca o corridoio di <code>100 km</code>.</li>
+      <li><strong>Simulatore Tsunami (<code>c = √(g·H)</code> &amp; Legge di Green):</strong> Isocrone di arrivo (<code>15m, 30m, 1h, 2h, 3h</code>) con velocità oceanica (<code>~713 km/h</code> a <code>4.000 m</code>) e amplificazione costiera <code>(H₁/H₂)^(1/4)</code>.</li>
+    </ul>
   </section>`,
 
   no: `
   <section class="method-section" data-section="sources">
-    <h3>1. Datakilder og romlig referanse</h3>
-    <p>Kartet bruker <strong>Web Mercator (EPSG:3857)</strong> på datum <strong>WGS 84</strong>. Lengder og areal beregnes <strong>geodetisk på jordkulen</strong> (<code>R = 6 371 km</code>).</p>
+    <h3>1. Datakilder, kreditering og romlig referanse</h3>
+    <p>Projeksjon <strong>Web Mercator (EPSG:3857)</strong> på <strong>WGS 84</strong>. Alle avstander og arealer beregnes <strong>geodetisk på kulen</strong> (<code>R = 6 371 km</code>).</p>
     <ul class="method-list">
-      <li><strong>Jordskjelv (Kombinert USGS + IPMA):</strong> Globale GeoJSON-strømmer fra <em>USGS Earthquake Hazards Program</em> kombinert med åpne data fra portugisiske <em>IPMA</em> (<code>7.json</code> Fastland/Madeira og <code>3.json</code> Asorene), med filtrering av sentinelverdier (<code>-99.0</code>) og rom-tid-deduplisering (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>).</li>
-      <li><strong>Forkastninger:</strong> 2 000 linjer fra <em>UCERF3</em>, <em>Andes</em>, <em>EMME</em>, <em>Macgregor Africa</em>, <em>AUS_FSD</em>.</li>
-      <li><strong>Plater:</strong> 17 polygoner for 15 hovedplater.</li>
+      <li><strong>Jordskjelv (USGS + IPMA + EMSC + GeoNet):</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS</a> (global),
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a> (Portugal),
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a> (Euro-Med + global, <em>CC BY 4.0</em>) og
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a> (New Zealand, <code>MMI ≥ 2</code>).
+        Duplikater (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) slås sammen med regional prioritet (IPMA / GeoNet / USGS).</li>
+      <li><strong>Forkastninger:</strong> 2 000 linjer fra <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a>.</li>
+      <li><strong>Plater:</strong> 17 polygoner for de 15 hovedplatene (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>).</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -533,16 +634,32 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. Plater — Sfærisk areal</h3>
     <div class="formula-card"><div class="formula-title">Sfærisk eksess (Chamberlain &amp; Duquette, 2007)</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">Korrigerer <code>Shape__Area</code> (°²); totalt ≈ 510,1 mill. km².</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. Observatorie- og romlige analyseverktøy</h3>
+    <ul class="method-list">
+      <li><strong>24t pulserende buffere:</strong> Ekspanderende ringer fremhever nylige skjelv (<code>≤ 1t</code> og <code>≤ 24t</code> med <code>M ≥ 2.0</code>) mens senterpunktet forblir solid.</li>
+      <li><strong>2D dybdesnitt (Wadati–Benioff):</strong> Ortogonal projeksjon av hyposentre innenfor <code>±100 km</code> langs profilet <code>A → B</code>.</li>
+      <li><strong>Svermradar:</strong> Oppdager automatisk klynger med <code>≥ 5</code> skjelv innenfor <code>35 km</code>.</li>
+      <li><strong>Fokalmekanismer (Beachballs):</strong> Arealbevarende projeksjon (nedre halvkule) av nodalplan (<em>strike, dip, rake</em>) fra USGS momenttensorer.</li>
+      <li><strong>Nærmeste forkastning og romfilter:</strong> Geodetisk avstand til nærmeste aktive forkastning samt filtrering per plate eller <code>100 km</code>-korridor.</li>
+      <li><strong>Tsunami-simulator (<code>c = √(g·H)</code> &amp; Greens lov):</strong> Ankomst-isokroner (<code>15m, 30m, 1h, 2h, 3h</code>) med dyphavshastighet (<code>~713 km/t</code> ved <code>4 000 m</code>) og kystforsterkning <code>(H₁/H₂)^(1/4)</code>.</li>
+    </ul>
   </section>`,
 
   zh: `
   <section class="method-section" data-section="sources">
-    <h3>1. 数据源与空间基准</h3>
-    <p>底图采用基于 <strong>WGS 84 (EPSG:4326)</strong> 的 <strong>Web Mercator (EPSG:3857)</strong> 投影。为避免高纬度投影面积变形，详情卡中的所有距离与面积均在<strong>地球球面上通过大地测量法</strong>（<code>R = 6,371 km</code>）精确计算。</p>
+    <h3>1. 数据源、致谢与空间参考</h3>
+    <p>地图采用基于 <strong>WGS 84</strong> 的 <strong>Web Mercator (EPSG:3857)</strong> 投影，所有长度与面积均在地球球面上按<strong>测地线</strong>（<code>R = 6,371 km</code>）精确计算。</p>
     <ul class="method-list">
-      <li><strong>地震数据（USGS + IPMA 聚合）：</strong>整合美国地质调查局（USGS）全球实时 GeoJSON 接口（<code>all_hour</code>、<code>all_day</code>、<code>all_week</code>）与葡萄牙海洋和大气研究所（IPMA）开放地震目录（<code>7.json</code> 本土/马德拉与 <code>3.json</code> 亚速尔群岛），自动剔除未定震级哨兵值（<code>-99.0</code>），并按 <code>Δt ≤ 60 s</code> 与大圆距离 <code>Δd ≤ 50 km</code> 对跨机构重复事件去重融合（伊比利亚—马卡罗尼西亚区域优先采用 IPMA 台网解）。</li>
-      <li><strong>地质断层：</strong>汇总自 <em>UCERF3</em>、<em>Andes</em>、<em>EMME</em>、<em>Macgregor Africa</em> 与 <em>AUS_FSD</em> 的 2,000 条活动断层。</li>
-      <li><strong>构造板块：</strong>全球 15 个主要岩石圈板块（17 个多边形）。</li>
+      <li><strong>地震目录（USGS + IPMA + EMSC + GeoNet）：</strong>
+        <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS</a>（全球）、
+        <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a>（葡萄牙）、
+        <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC-CSEM SeismicPortal</a>（欧地中海与全球，<em>CC BY 4.0</em>）及
+        <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a>（新西兰，<code>MMI ≥ 2</code>）。
+        跨机构重复事件（<code>Δt ≤ 60 s</code>、<code>Δd ≤ 50 km</code>）按区域优先级自动去重合并。</li>
+      <li><strong>活动断层：</strong> 来自 <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a> 的 2,000 条断层迹线。</li>
+      <li><strong>构造板块：</strong> 覆盖全球 15 个主要岩石圈板块的 17 个多边形（<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>）。</li>
     </ul>
   </section>
   <section class="method-section" data-section="earthquake">
@@ -556,5 +673,16 @@ export const METHODOLOGY_CONTENT = {
   <section class="method-section" data-section="plate">
     <h3>4. 构造板块 — 球面面积与实时空间叠加分析</h3>
     <div class="formula-card"><div class="formula-title">球面角盈面积公式（Chamberlain &amp; Duquette, 2007）</div><code class="formula-eq">A = (R² / 2) · | Σ (λᵢ₊₁ − λᵢ) · (2 + sin φᵢ + sin φᵢ₊₁) |</code><p class="formula-note">修正原始 GeoJSON 中以平方度（<code>°²</code>）存储的 <code>Shape__Area</code> 变形，全球板块总面积约 5.101 亿 km²。</p></div>
+  </section>
+  <section class="method-section" data-section="observatory">
+    <h3>5. 观测台与空间分析工具</h3>
+    <ul class="method-list">
+      <li><strong>24 小时脉冲波纹：</strong> 扩散淡出环标示近期活动（<code>≤ 1h</code> 更快；<code>≤ 24h</code> 且 <code>M ≥ 2.0</code>），中心震中符号保持清晰。</li>
+      <li><strong>二维深度剖面（和达-贝尼奥夫带）：</strong> 将剖面 <code>A → B</code> 两侧 <code>±100 km</code> 走廊内的震源正交投影，直观展示俯冲板片与震源深度分布。</li>
+      <li><strong>震群雷达：</strong> 自动识别 <code>35 km</code> 半径内 <code>≥ 5</code> 次地震的时空聚集区。</li>
+      <li><strong>震源机制解（震源球）：</strong> 基于 USGS 矩张量节面（<em>走向、倾角、滑动角</em>）的下半球等面积施密特网投影。</li>
+      <li><strong>最近活动断层与空间筛选：</strong> 计算至最近活动断层的测地线距离，并支持按板块多边形或断层 <code>100 km</code> 缓冲区筛选地震。</li>
+      <li><strong>海啸传播模拟（<code>c = √(g·H)</code> 与格林定律）：</strong> 基于深海长波波速（<code>H = 4,000 m</code> 时约 <code>713 km/h</code>）绘制 <code>15m–3h</code> 到达等时线及近岸浅化放大系数 <code>(H₁/H₂)^(1/4)</code>（教学模型）。</li>
+    </ul>
   </section>`
 };

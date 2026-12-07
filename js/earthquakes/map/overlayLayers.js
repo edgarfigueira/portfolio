@@ -853,6 +853,15 @@ export function createOverlayManager(map, renderers, eqLayer) {
     }
   });
 
+  function getFaultFeatures() {
+    if (!state.overlays.faults.loaded) return [];
+    const out = [];
+    for (const lyr of faultLayersById.values()) {
+      if (lyr._faultFeature) out.push(lyr._faultFeature);
+    }
+    return out;
+  }
+
   return {
     setBasemap,
     setOverlayVisibility,
@@ -862,6 +871,7 @@ export function createOverlayManager(map, renderers, eqLayer) {
     getPlateOptions,
     getPlateFeatures,
     getFaultFilterMeta,
+    getFaultFeatures,
     addCustomLayer,
     setCustomLayerVisibility,
     setCustomLayerOpacity,

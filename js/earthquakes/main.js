@@ -19,11 +19,18 @@ import { initTimelineUI } from "./ui/timeline.js";
 import { initLayerPanelUI } from "./ui/layerPanel.js";
 import { initLegendUI } from "./ui/legend.js";
 import { initDetailPanel } from "./ui/detailPanel.js";
+import { initCrossSection } from "./ui/crossSection.js";
 import { initMethodologyModal } from "./ui/methodology.js";
 import { initTutorial } from "./ui/tutorial.js";
 import { initFileIO } from "./ui/fileIO.js";
 import { showToast } from "./ui/toast.js";
 import { formatCoords, translatePlateName } from "./utils/cartography.js";
+import { formatInt } from "./utils/format.js";
+import {
+  computeTotalRadiatedEnergy,
+  detectSeismicSwarm,
+  playSeismicChime
+} from "./utils/observatory.js";
 import { fetchUnifiedSeismicFeed } from "./utils/seismicFeeds.js";
 
 let activeRequestSeq = 0;
@@ -231,8 +238,13 @@ function bootstrap() {
         });
       }
     },
-    onOpenMethodology: (section) => methodology.open(section)
+    onOpenMethodology: (section) => methodology.open(section),
+    onStartTsunamiSim: (feature, onTick) => eqLayer.startTsunamiSimulation(feature, onTick),
+    onStopTsunamiSim: () => eqLayer.stopTsunamiSimulation(),
+    getFaultFeatures: () => overlayManager.getFaultFeatures()
   });
+
+  initCrossSection({ map, eqLayer });
 
   const spatialChip = document.getElementById("spatial-filter-chip");
   function syncSpatialFilterChip() {
@@ -254,6 +266,152 @@ function bootstrap() {
   subscribe("spatialFilter:changed", syncSpatialFilterChip);
   subscribe("lang:changed", syncSpatialFilterChip);
 
+  // Swarm Radar chip (with Aki b-value when >= 8 events)
+  const swarmChip = document.getElementById("swarm-radar-chip");
+  let currentSwarm = null;
+  function syncSwarmRadar() {
+    if (!swarmChip) return;
+    currentSwarm = detectSeismicSwarm(state.filteredFeatures, {
+      radiusKm: 35,
+      minEvents: 5
+    });
+    if (!currentSwarm) {
+      swarmChip.hidden = true;
+      swarmChip.textContent = "";
+      return;
+    }
+    const baseText = t("obs_swarm_badge", {
+      count: formatInt(currentSwarm.count),
+      label: currentSwarm.label,
+      mag: currentSwarm.maxMag.toFixed(1)
+    });
+    swarmChip.textContent =
+      currentSwarm.bValue != null ? `${baseText} · b=${currentSwarm.bValue.toFixed(2)}` : baseText;
+    swarmChip.hidden = false;
+  }
+  swarmChip?.addEventListener("click", () => {
+    if (!currentSwarm) return;
+    map.flyToBounds(currentSwarm.bounds, { padding: [48, 48], maxZoom: 9, duration: 0.85 });
+  });
+  subscribe("filter:changed", syncSwarmRadar);
+  subscribe("lang:changed", syncSwarmRadar);
+
+  // Shareable URL hash (deep-linking)
+  const shareBtn = document.getElementById("share-view-btn");
+  function buildShareUrl() {
+    const c = map.getCenter();
+    const z = map.getZoom().toFixed(1);
+    const sources = Array.from(state.activeSources || []).join(",");
+    const hash = `#lat=${c.lat.toFixed(3)}&lng=${c.lng.toFixed(3)}&z=${z}&feed=${state.feedKey}&sources=${sources}`;
+    return `${window.location.origin}${window.location.pathname}${hash}`;
+  }
+  shareBtn?.addEventListener("click", async () => {
+    const url = buildShareUrl();
+    window.history.replaceState(null, "", url);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(t("share_view_copied"), "success", 2400);
+    } catch {
+      showToast(t("share_view_copied"), "info", 2400);
+    }
+  });
+
+  // Localize collapsible map credits
+  function syncMapCreditsLabel() {
+    const el = document.querySelector("#eq-stage .leaflet-control-attribution .attr-toggle");
+    if (el) el.textContent = t("map_credits");
+  }
+  subscribe("lang:changed", syncMapCreditsLabel);
+  syncMapCreditsLabel();
+
+  // Live Observatory Mode (60s auto-refresh + energy ticker + optional chime)
+  const liveBtn = document.getElementById("observatory-live-btn");
+  const soundBtn = document.getElementById("observatory-sound-btn");
+  const tickerEl = document.getElementById("observatory-ticker");
+  let liveMode = false;
+  let soundEnabled = false;
+  let liveTimer = null;
+  let knownIds = new Set();
+
+  function syncObservatoryTicker() {
+    if (!tickerEl) return;
+    if (!liveMode) {
+      tickerEl.hidden = true;
+      tickerEl.textContent = "";
+      return;
+    }
+    const energy = computeTotalRadiatedEnergy(state.filteredFeatures);
+    const latest = state.filteredFeatures[0];
+    const latestStr = latest
+      ? `M ${(latest.properties?.mag ?? 0).toFixed(1)} · ${latest.properties?.localPlace || latest.properties?.place || ""}`
+      : "—";
+    tickerEl.textContent = t("obs_ticker_text", {
+      energy: energy.tntLabel,
+      latest: latestStr
+    });
+    tickerEl.hidden = false;
+  }
+
+  function setLiveMode(enabled) {
+    liveMode = enabled;
+    liveBtn?.setAttribute("aria-pressed", String(enabled));
+    liveBtn?.classList.toggle("is-live-active", enabled);
+    if (soundBtn) soundBtn.hidden = !enabled;
+    if (liveTimer) {
+      clearInterval(liveTimer);
+      liveTimer = null;
+    }
+    if (enabled) {
+      knownIds = new Set(state.features.map((f) => f.id).filter(Boolean));
+      syncObservatoryTicker();
+      showToast(t("obs_live_on"), "success", 2400);
+      liveTimer = setInterval(() => {
+        loadSeismicFeed({
+          feedKey: state.feedKey,
+          activeSources: state.activeSources,
+          forceRefresh: true,
+          silent: true
+        });
+      }, 60000);
+    } else {
+      syncObservatoryTicker();
+    }
+  }
+
+  liveBtn?.addEventListener("click", () => setLiveMode(!liveMode));
+  soundBtn?.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+    soundBtn.classList.toggle("is-live-active", soundEnabled);
+    if (soundEnabled) playSeismicChime(4.0, 15);
+  });
+
+  subscribe("feed:loaded", () => {
+    if (liveMode) {
+      const fresh = state.features.filter((f) => f.id && !knownIds.has(f.id));
+      for (const f of state.features) {
+        if (f.id) knownIds.add(f.id);
+      }
+      if (fresh.length > 0) {
+        const top = fresh[0];
+        const mag = Number(top.properties?.mag ?? 0);
+        const depth = top.geometry?.coordinates?.[2] ?? 10;
+        showToast(
+          t("obs_new_quake", {
+            mag: mag.toFixed(1),
+            place: top.properties?.localPlace || top.properties?.place || ""
+          }),
+          "warn",
+          4200
+        );
+        if (soundEnabled) playSeismicChime(mag, depth);
+      }
+    }
+    syncObservatoryTicker();
+  });
+  subscribe("filter:changed", syncObservatoryTicker);
+  subscribe("lang:changed", syncObservatoryTicker);
+
   subscribe("selection:changed", (item) => {
     if (item && window.innerWidth < 1024 && sheetController.getSnap() !== "closed") {
       sheetController.close();
@@ -261,7 +419,32 @@ function bootstrap() {
   });
 
   initMapChrome(map, sheetController, methodology, tutorial);
-  loadSeismicFeed({ feedKey: "day", dataSource: "combined", silent: true });
+
+  // Restore view from URL hash if present
+  let initialFeed = "day";
+  let initialSources = state.activeSources;
+  if (window.location.hash && window.location.hash.includes("=")) {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const lat = parseFloat(params.get("lat"));
+    const lng = parseFloat(params.get("lng"));
+    const z = parseFloat(params.get("z"));
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Number.isFinite(z)) {
+      map.setView([lat, lng], z);
+    }
+    const fKey = params.get("feed");
+    if (fKey === "hour" || fKey === "day" || fKey === "week") {
+      initialFeed = fKey;
+    }
+    const srcParam = params.get("sources");
+    if (srcParam) {
+      const valid = srcParam
+        .split(",")
+        .filter((s) => ["usgs", "ipma", "emsc", "geonet"].includes(s));
+      if (valid.length) initialSources = new Set(valid);
+    }
+  }
+
+  loadSeismicFeed({ feedKey: initialFeed, activeSources: initialSources, silent: true });
 }
 
 if (document.readyState === "loading") {
