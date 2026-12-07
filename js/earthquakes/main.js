@@ -239,6 +239,8 @@ function bootstrap() {
       }
     },
     onOpenMethodology: (section) => methodology.open(section),
+    onStartTsunamiSim: (feature, onTick) => eqLayer.startTsunamiSimulation(feature, onTick),
+    onStopTsunamiSim: () => eqLayer.stopTsunamiSimulation(),
     getFaultFeatures: () => overlayManager.getFaultFeatures()
   });
 

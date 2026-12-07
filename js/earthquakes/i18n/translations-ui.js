@@ -300,6 +300,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "Concluir corte ({count} pts) ✓",
     xsec_pick_multi: "Clica no mapa para marcar vértices (A, P2… B). Duplo clique ou Enter conclui.",
     xsec_pick_next: "Adiciona mais vértices ou clica em «Concluir corte»",
+    tsunami_sim_title: "Propagação de tsunami (c = √gH)",
+    tsunami_sim_start: "Simular propagação (isócronas)",
+    tsunami_sim_stop: "Parar simulação",
+    tsunami_pot_low: "Potencial baixo",
+    tsunami_pot_moderate: "Potencial moderado",
+    tsunami_pot_high: "Potencial elevado",
+    tsunami_sim_note: "Modelo isotrópico didático: ~{speed} km/h em oceano profundo (4 000 m), amplificação costeira Lei de Green (~{shoal}× a 10 m). Alertas oficiais: IPMA / NEAMTWS / PTWC.",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -583,6 +590,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "Finish transect ({count} pts) ✓",
     xsec_pick_multi: "Click on the map to place vertices (A, P2… B). Double-click or Enter finishes.",
     xsec_pick_next: "Add more vertices or click «Finish transect»",
+    tsunami_sim_title: "Tsunami propagation (c = √gH)",
+    tsunami_sim_start: "Simulate propagation (isochrones)",
+    tsunami_sim_stop: "Stop simulation",
+    tsunami_pot_low: "Low potential",
+    tsunami_pot_moderate: "Moderate potential",
+    tsunami_pot_high: "High potential",
+    tsunami_sim_note: "Didactic isotropic model: ~{speed} km/h in deep ocean (4,000 m), Green's Law coastal shoaling (~{shoal}× at 10 m). Official alerts: IPMA / NEAMTWS / PTWC.",
     detail_shakemap_link: "IPMA ShakeMap ↗"
   },
 
@@ -863,6 +877,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "Finalizar corte ({count} pts) ✓",
     xsec_pick_multi: "Haz clic en el mapa para añadir vértices (A, P2… B). Doble clic o Enter finaliza.",
     xsec_pick_next: "Añade más vértices o pulsa «Finalizar corte»",
+    tsunami_sim_title: "Propagación de tsunami (c = √gH)",
+    tsunami_sim_start: "Simular propagación (isócronas)",
+    tsunami_sim_stop: "Detener simulación",
+    tsunami_pot_low: "Potencial bajo",
+    tsunami_pot_moderate: "Potencial moderado",
+    tsunami_pot_high: "Potencial alto",
+    tsunami_sim_note: "Modelo isotrópico didáctico: ~{speed} km/h en océano profundo (4 000 m), amplificación costera Ley de Green (~{shoal}× a 10 m). Alertas oficiales: IPMA / NEAMTWS / PTWC.",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -1146,6 +1167,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "Profil abschließen ({count} Pkt.) ✓",
     xsec_pick_multi: "Klicke auf die Karte für Stützpunkte (A, P2… B). Doppelklick oder Enter beendet.",
     xsec_pick_next: "Weitere Punkte setzen oder «Profil abschließen» klicken",
+    tsunami_sim_title: "Tsunami-Ausbreitung (c = √gH)",
+    tsunami_sim_start: "Ausbreitung simulieren (Isochronen)",
+    tsunami_sim_stop: "Simulation stoppen",
+    tsunami_pot_low: "Geringes Potenzial",
+    tsunami_pot_moderate: "Mittleres Potenzial",
+    tsunami_pot_high: "Hohes Potenzial",
+    tsunami_sim_note: "Didaktisches isotropes Modell: ~{speed} km/h im Tiefseeozean (4.000 m), Green-Gesetz (~{shoal}× bei 10 m). Offizielle Warnungen: IPMA / NEAMTWS / PTWC.",
     detail_shakemap_link: "IPMA-ShakeMap ↗"
   },
 
@@ -1429,6 +1457,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "Terminer la coupe ({count} pts) ✓",
     xsec_pick_multi: "Cliquez sur la carte pour placer des sommets (A, P2… B). Double-clic ou Entrée pour finir.",
     xsec_pick_next: "Ajoutez des sommets ou cliquez sur «Terminer la coupe»",
+    tsunami_sim_title: "Propagation de tsunami (c = √gH)",
+    tsunami_sim_start: "Simuler la propagation (isochrones)",
+    tsunami_sim_stop: "Arrêter la simulation",
+    tsunami_pot_low: "Potentiel faible",
+    tsunami_pot_moderate: "Potentiel modéré",
+    tsunami_pot_high: "Potentiel élevé",
+    tsunami_sim_note: "Modèle isotrope didactique : ~{speed} km/h en haute mer (4 000 m), loi de Green (~{shoal}× à 10 m). Alertes officielles : IPMA / NEAMTWS / PTWC.",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -1713,6 +1748,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "Completa sezione ({count} pt) ✓",
     xsec_pick_multi: "Clicca sulla mappa per aggiungere vertici (A, P2… B). Doppio clic o Invio per finire.",
     xsec_pick_next: "Aggiungi altri vertici o clicca su «Completa sezione»",
+    tsunami_sim_title: "Propagazione tsunami (c = √gH)",
+    tsunami_sim_start: "Simula propagazione (isocrone)",
+    tsunami_sim_stop: "Ferma simulazione",
+    tsunami_pot_low: "Potenziale basso",
+    tsunami_pot_moderate: "Potenziale moderato",
+    tsunami_pot_high: "Potenziale elevato",
+    tsunami_sim_note: "Modello isotropo didattico: ~{speed} km/h in mare aperto (4.000 m), legge di Green (~{shoal}× a 10 m). Allerte ufficiali: IPMA / NEAMTWS / PTWC.",
     detail_shakemap_link: "ShakeMap IPMA ↗"
   },
 
@@ -1996,6 +2038,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "Fullfør snitt ({count} pkt) ✓",
     xsec_pick_multi: "Trykk på kartet for å legge til punkter (A, P2… B). Dobbeltklikk eller Enter avslutter.",
     xsec_pick_next: "Legg til flere punkter eller trykk «Fullfør snitt»",
+    tsunami_sim_title: "Tsunami-forplantning (c = √gH)",
+    tsunami_sim_start: "Simuler forplantning (isokroner)",
+    tsunami_sim_stop: "Stopp simulering",
+    tsunami_pot_low: "Lavt potensial",
+    tsunami_pot_moderate: "Moderat potensial",
+    tsunami_pot_high: "Høyt potensial",
+    tsunami_sim_note: "Didaktisk isotrop modell: ~{speed} km/t i dyphav (4 000 m), Greens lov (~{shoal}× ved 10 m). Offisielle varsler: IPMA / NEAMTWS / PTWC.",
     detail_shakemap_link: "IPMA ShakeMap ↗"
   },
 
@@ -2279,6 +2328,13 @@ export const UI_TRANSLATIONS = {
     xsec_finish_btn: "完成剖面 ({count} 点) ✓",
     xsec_pick_multi: "点击地图依次添加折线顶点（A、P2… B），双击或按 Enter 键完成。",
     xsec_pick_next: "继续添加顶点，或点击「完成剖面」",
+    tsunami_sim_title: "海啸传播模拟 (c = √gH)",
+    tsunami_sim_start: "模拟海啸传播（等时线）",
+    tsunami_sim_stop: "停止模拟",
+    tsunami_pot_low: "海啸潜力低",
+    tsunami_pot_moderate: "海啸潜力中等",
+    tsunami_pot_high: "海啸潜力高",
+    tsunami_sim_note: "教学各向同性模型：深海（4,000 m）波速 ~{speed} km/h，近岸（10 m）格林定律浅化放大 ~{shoal}×。官方预警以 IPMA / NEAMTWS / PTWC 为准。",
     detail_shakemap_link: "IPMA 烈度分布图 ↗"
   }
 };

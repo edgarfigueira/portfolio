@@ -406,6 +406,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>Detetor de Enxames (Swarm Radar):</strong> Identifica aglomerados espaciais com <code>≥ 5</code> eventos num raio de <code>35 km</code> para sinalizar crises ou sequências de réplicas.</li>
       <li><strong>Mecanismos Focais (Beachballs):</strong> Projeção estereográfica de áreas iguais (hemisfério inferior, rede de Schmidt) dos planos nodais (<em>strike, dip, rake</em>) do Tensor de Momento USGS, distinguindo quadrantes de compressão e dilatação.</li>
       <li><strong>Falha Mais Próxima e Filtragem Espacial:</strong> Calcula a distância geodésica à falha ativa mais próxima e permite isolar sismos contidos numa placa ou no corredor de <code>100 km</code> de uma falha.</li>
+      <li><strong>Simulador de Tsunami (<code>c = √(g·H)</code> &amp; Lei de Green):</strong> Isócronas de chegada (<code>15m, 30m, 1h, 2h, 3h</code>) a partir da velocidade de onda longa em oceano profundo (<code>~713 km/h</code> para <code>H = 4 000 m</code>) e fator de amplificação costeira <code>(H₁/H₂)^(1/4)</code>. Modelo isotrópico didático; alertas oficiais: IPMA / NEAMTWS / PTWC.</li>
     </ul>
   </section>`,
 
@@ -446,6 +447,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>Swarm Radar:</strong> Automatically flags spatial clusters of <code>≥ 5</code> events within <code>35 km</code> to spotlight active seismic swarms or aftershock sequences.</li>
       <li><strong>Focal Mechanisms (Beachballs):</strong> Lower-hemisphere equal-area (Schmidt net) stereographic projection from USGS Moment Tensor nodal planes (<em>strike, dip, rake</em>), separating compressional and dilatational quadrants.</li>
       <li><strong>Nearest Active Fault &amp; Spatial Filtering:</strong> Computes geodesic distance to the closest active fault and supports filtering earthquakes inside a plate or within a <code>100 km</code> fault buffer.</li>
+      <li><strong>Tsunami Simulator (<code>c = √(g·H)</code> &amp; Green's Law):</strong> Arrival-time isochrones (<code>15m, 30m, 1h, 2h, 3h</code>) using deep-ocean shallow-water speed (<code>~713 km/h</code> at <code>H = 4,000 m</code>) and coastal shoaling factor <code>(H₁/H₂)^(1/4)</code>. Didactic isotropic model; official alerts: IPMA / NEAMTWS / PTWC.</li>
     </ul>
   </section>`,
 
@@ -485,6 +487,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>Detector de Enjambres:</strong> Agrupación espacial automática (<code>≥ 5</code> eventos en <code>35 km</code>) para localizar crisis o secuencias de réplicas.</li>
       <li><strong>Mecanismos Focales (Beachballs):</strong> Proyección estereográfica de igual área (hemisferio inferior) a partir de planos nodales (<em>strike, dip, rake</em>) del Tensor de Momento USGS.</li>
       <li><strong>Falla Más Cercana y Filtros Espaciales:</strong> Distancia geodésica a la falla activa más cercana y filtrado de sismos por placa o corredor de <code>100 km</code>.</li>
+      <li><strong>Simulador de Tsunami (<code>c = √(g·H)</code> y Ley de Green):</strong> Isócronas de llegada (<code>15m, 30m, 1h, 2h, 3h</code>) con velocidad en océano profundo (<code>~713 km/h</code> para <code>H = 4 000 m</code>) y amplificación costera <code>(H₁/H₂)^(1/4)</code>. Modelo didáctico.</li>
     </ul>
   </section>`,
 
@@ -523,6 +526,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>Schwarm-Radar:</strong> Erkennt Cluster mit <code>≥ 5</code> Beben im Radius von <code>35 km</code>.</li>
       <li><strong>Herdmechanismen (Beachballs):</strong> Flächentreue Projektion (untere Hemisphäre) der Knotenebenen (<em>Strike, Dip, Rake</em>) aus USGS-Momententensoren.</li>
       <li><strong>Nächste Verwerfung &amp; Raumfilter:</strong> Geodätischer Abstand zur nächsten aktiven Störung sowie Bebenfilter pro Platte oder <code>100 km</code>-Puffer.</li>
+      <li><strong>Tsunami-Simulator (<code>c = √(g·H)</code> &amp; Green-Gesetz):</strong> Ankunfts-Isochronen (<code>15m, 30m, 1h, 2h, 3h</code>) mit Tiefseegeschwindigkeit (<code>~713 km/h</code> bei <code>4.000 m</code>) und Küstenverstärkung <code>(H₁/H₂)^(1/4)</code>.</li>
     </ul>
   </section>`,
 
@@ -561,6 +565,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>Détecteur d'essaims :</strong> Repérage automatique des agrégats de <code>≥ 5</code> séismes dans un rayon de <code>35 km</code>.</li>
       <li><strong>Mécanismes au foyer (Beachballs) :</strong> Projection stéréographique équivalente (hémisphère inférieur) des plans nodaux (<em>strike, dip, rake</em>) du tenseur des moments USGS.</li>
       <li><strong>Faille la plus proche &amp; filtrage spatial :</strong> Distance géodésique à la faille active la plus proche et filtrage par plaque ou corridor de <code>100 km</code>.</li>
+      <li><strong>Simulateur de Tsunami (<code>c = √(g·H)</code> &amp; Loi de Green) :</strong> Isochrones d'arrivée (<code>15m, 30m, 1h, 2h, 3h</code>) basées sur la vitesse en haute mer (<code>~713 km/h</code> à <code>4 000 m</code>) et l'amplification côtière <code>(H₁/H₂)^(1/4)</code>.</li>
     </ul>
   </section>`,
 
@@ -599,6 +604,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>Radar Sciami:</strong> Rileva automaticamente cluster con <code>≥ 5</code> sismi entro <code>35 km</code>.</li>
       <li><strong>Meccanismi Focali (Beachballs):</strong> Proiezione stereografica equiareale (emisfero inferiore) dai piani nodali (<em>strike, dip, rake</em>) del Tensore Momento USGS.</li>
       <li><strong>Faglia più vicina e filtri spaziali:</strong> Distanza geodetica dalla faglia attiva più vicina e filtro per placca o corridoio di <code>100 km</code>.</li>
+      <li><strong>Simulatore Tsunami (<code>c = √(g·H)</code> &amp; Legge di Green):</strong> Isocrone di arrivo (<code>15m, 30m, 1h, 2h, 3h</code>) con velocità oceanica (<code>~713 km/h</code> a <code>4.000 m</code>) e amplificazione costiera <code>(H₁/H₂)^(1/4)</code>.</li>
     </ul>
   </section>`,
 
@@ -637,6 +643,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>Svermradar:</strong> Oppdager automatisk klynger med <code>≥ 5</code> skjelv innenfor <code>35 km</code>.</li>
       <li><strong>Fokalmekanismer (Beachballs):</strong> Arealbevarende projeksjon (nedre halvkule) av nodalplan (<em>strike, dip, rake</em>) fra USGS momenttensorer.</li>
       <li><strong>Nærmeste forkastning og romfilter:</strong> Geodetisk avstand til nærmeste aktive forkastning samt filtrering per plate eller <code>100 km</code>-korridor.</li>
+      <li><strong>Tsunami-simulator (<code>c = √(g·H)</code> &amp; Greens lov):</strong> Ankomst-isokroner (<code>15m, 30m, 1h, 2h, 3h</code>) med dyphavshastighet (<code>~713 km/t</code> ved <code>4 000 m</code>) og kystforsterkning <code>(H₁/H₂)^(1/4)</code>.</li>
     </ul>
   </section>`,
 
@@ -675,6 +682,7 @@ export const METHODOLOGY_CONTENT = {
       <li><strong>震群雷达：</strong> 自动识别 <code>35 km</code> 半径内 <code>≥ 5</code> 次地震的时空聚集区。</li>
       <li><strong>震源机制解（震源球）：</strong> 基于 USGS 矩张量节面（<em>走向、倾角、滑动角</em>）的下半球等面积施密特网投影。</li>
       <li><strong>最近活动断层与空间筛选：</strong> 计算至最近活动断层的测地线距离，并支持按板块多边形或断层 <code>100 km</code> 缓冲区筛选地震。</li>
+      <li><strong>海啸传播模拟（<code>c = √(g·H)</code> 与格林定律）：</strong> 基于深海长波波速（<code>H = 4,000 m</code> 时约 <code>713 km/h</code>）绘制 <code>15m–3h</code> 到达等时线及近岸浅化放大系数 <code>(H₁/H₂)^(1/4)</code>（教学模型）。</li>
     </ul>
   </section>`
 };

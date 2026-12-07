@@ -14,6 +14,7 @@ import {
   safeMagnitude
 } from "../utils/cartography.js";
 import { formatInt } from "../utils/format.js";
+import { TSUNAMI_ISOCHRONES_MIN, getTsunamiRadiusKm } from "../utils/tsunami.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -300,6 +301,81 @@ export function createEarthquakeLayer(map, renderer) {
     }
   });
 
+  const tsunamiGroup = L.layerGroup().addTo(map);
+  let tsunamiRafId = null;
+
+  function stopTsunamiSimulation() {
+    if (tsunamiRafId) {
+      cancelAnimationFrame(tsunamiRafId);
+      tsunamiRafId = null;
+    }
+    tsunamiGroup.clearLayers();
+  }
+
+  function startTsunamiSimulation(feature, onTick) {
+    stopTsunamiSimulation();
+    if (!feature?.geometry?.coordinates) return;
+    const [lng, lat] = feature.geometry.coordinates;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    const ll = L.latLng(lat, lng);
+    const waveColor = "#0284c7";
+
+    for (const mins of TSUNAMI_ISOCHRONES_MIN) {
+      const km = getTsunamiRadiusKm(mins);
+      L.circle(ll, {
+        pane: "impactPane",
+        radius: km * 1000,
+        fill: false,
+        color: waveColor,
+        weight: mins === 60 || mins === 180 ? 1.8 : 1.1,
+        opacity: 0.65,
+        dashArray: "5 5",
+        interactive: false
+      }).addTo(tsunamiGroup);
+
+      const labelPos = computeNorthEndpoint(lat, lng, km);
+      const labelText = mins >= 60 ? `+${mins / 60}h` : `+${mins}m`;
+      L.marker(labelPos, {
+        pane: "impactPane",
+        interactive: false,
+        icon: L.divIcon({
+          className: "impact-label-wrapper",
+          html: `<span class="tsunami-iso-label">${labelText}</span>`,
+          iconSize: [0, 0]
+        })
+      }).addTo(tsunamiGroup);
+    }
+
+    const waveCircle = L.circle(ll, {
+      pane: "impactPane",
+      radius: 1000,
+      fill: true,
+      fillColor: "#38bdf8",
+      fillOpacity: 0.14,
+      color: "#0ea5e9",
+      weight: 2.4,
+      interactive: false
+    }).addTo(tsunamiGroup);
+
+    const maxMin = 180;
+    const durationMs = 9000;
+    let startTs = null;
+
+    function frame(ts) {
+      if (!startTs) startTs = ts;
+      const elapsed = (ts - startTs) % durationMs;
+      const progress = elapsed / durationMs;
+      const simMinutes = Math.round(progress * maxMin);
+      const km = getTsunamiRadiusKm(simMinutes);
+      waveCircle.setRadius(Math.max(1000, km * 1000));
+      onTick?.(simMinutes, Math.round(km));
+      tsunamiRafId = requestAnimationFrame(frame);
+    }
+
+    tsunamiRafId = requestAnimationFrame(frame);
+  }
+
   subscribe("filter:changed", renderMarkers);
   subscribe("basemap:changed", () => {
     syncSelectionVisuals();
@@ -313,13 +389,18 @@ export function createEarthquakeLayer(map, renderer) {
     syncSelectionVisuals();
     syncPulseVisuals();
   });
-  subscribe("selection:changed", syncSelectionVisuals);
+  subscribe("selection:changed", () => {
+    stopTsunamiSimulation();
+    syncSelectionVisuals();
+  });
 
   return {
     layerGroup,
     selectEarthquake,
     flyToFeature,
     setVisible,
-    setOpacity
+    setOpacity,
+    startTsunamiSimulation,
+    stopTsunamiSimulation
   };
 }
