@@ -79,6 +79,14 @@ export function initTutorial({ sheetController }) {
       prepare: () => {
         if (window.innerWidth < 768) sheetController.close();
       }
+    },
+    {
+      titleKey: "tut_8_title",
+      bodyKey: "tut_8_body",
+      selector: "#cross-section-btn",
+      prepare: () => {
+        if (window.innerWidth < 768) sheetController.close();
+      }
     }
   ];
 
