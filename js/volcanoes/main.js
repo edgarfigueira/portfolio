@@ -1744,14 +1744,6 @@ function bootstrap() {
           sheetController.setActiveTab("legend");
           sheetController.open(window.innerWidth < 768 ? "half" : "full");
         }
-      },
-      {
-        title: "tut_5_title",
-        body: "tut_5_body",
-        selector: null,
-        prepare: () => {
-          sheetController.close();
-        }
       }
     ];
   }
