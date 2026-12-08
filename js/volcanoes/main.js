@@ -371,6 +371,30 @@ function bootstrap() {
     });
   }
 
+  function extractBoundaryLatLngs(geometry) {
+    if (!geometry) return [];
+    const lines = [];
+    const convertRing = (ring) =>
+      ring
+        .filter((pt) => Array.isArray(pt) && pt.length >= 2)
+        .map(([lng, lat]) => [lat, lng]);
+
+    if (geometry.type === "Polygon") {
+      for (const ring of geometry.coordinates || []) {
+        const ll = convertRing(ring);
+        if (ll.length >= 2) lines.push(ll);
+      }
+    } else if (geometry.type === "MultiPolygon") {
+      for (const poly of geometry.coordinates || []) {
+        for (const ring of poly || []) {
+          const ll = convertRing(ring);
+          if (ll.length >= 2) lines.push(ll);
+        }
+      }
+    }
+    return lines;
+  }
+
   async function ensurePlates() {
     if (vState.overlays.plates.loaded || vState.overlays.plates.loading) return;
     vState.overlays.plates.loading = true;
@@ -382,37 +406,51 @@ function bootstrap() {
       platesGroup.clearLayers();
       plateGroupsByName.clear();
 
-      window.L.geoJSON(geojson, {
-        pane: "platesPane",
-        renderer: platesRenderer,
-        style: (feat) => getPlateStyle(feat?.properties?.PlateName),
-        onEachFeature: (feat, lyr) => {
-          const name = feat?.properties?.PlateName || "Unknown";
-          if (!plateGroupsByName.has(name)) {
-            plateGroupsByName.set(name, { features: [], layers: [] });
-          }
-          const entry = plateGroupsByName.get(name);
-          entry.features.push(feat);
-          entry.layers.push(lyr);
+      for (const feature of geojson.features || []) {
+        const plateName =
+          feature.properties?.PLATE || `Placa ${feature.properties?.FID || ""}`;
+        const rings = extractBoundaryLatLngs(feature.geometry);
+        if (!rings.length) continue;
 
-          lyr.bindTooltip(translatePlateName(name), {
-            sticky: true,
-            className: "geo-tooltip"
-          });
-          lyr.on("mouseover", () => {
-            hoveredPlateName = name;
-            restyleVectorLayers();
-          });
-          lyr.on("mouseout", () => {
-            if (hoveredPlateName === name) hoveredPlateName = null;
-            restyleVectorLayers();
-          });
-          lyr.on("click", (e) => {
-            window.L.DomEvent.stopPropagation(e);
-            selectPlateByName(name);
-          });
+        if (!plateGroupsByName.has(plateName)) {
+          plateGroupsByName.set(plateName, { features: [], layers: [] });
         }
-      }).addTo(platesGroup);
+        const entry = plateGroupsByName.get(plateName);
+        entry.features.push(feature);
+
+        // Render boundaries as interactive polylines (no polygon interior fill/capture)
+        const polyline = window.L.polyline(rings, {
+          renderer: platesRenderer,
+          pane: "platesPane",
+          ...getPlateStyle(plateName)
+        });
+
+        polyline.bindTooltip(escapeHtml(translatePlateName(plateName)), {
+          className: "geo-tooltip",
+          sticky: true,
+          opacity: 0.96
+        });
+
+        polyline.on("mouseover", () => {
+          hoveredPlateName = plateName;
+          restyleVectorLayers();
+          map.getContainer().style.cursor = "pointer";
+        });
+
+        polyline.on("mouseout", () => {
+          if (hoveredPlateName === plateName) hoveredPlateName = null;
+          restyleVectorLayers();
+          map.getContainer().style.cursor = "";
+        });
+
+        polyline.on("click", (e) => {
+          window.L.DomEvent.stopPropagation(e);
+          selectPlateByName(plateName);
+        });
+
+        polyline.addTo(platesGroup);
+        entry.layers.push(polyline);
+      }
 
       vState.overlays.plates.loaded = true;
     } catch (err) {
@@ -595,7 +633,7 @@ function bootstrap() {
     }
   }
 
-  function buildLineColorControl({ swatches, currentCustom, onPick, onReset }) {
+  function buildLineColorControl({ swatches, currentCustom, effectiveColor, ariaLabel, onPick, onReset }) {
     const row = document.createElement("div");
     row.className = "layer-color-row";
 
@@ -607,6 +645,7 @@ function bootstrap() {
       btn.className = "color-swatch-btn";
       btn.style.backgroundColor = hex;
       btn.title = hex;
+      btn.setAttribute("aria-label", `${ariaLabel}: ${hex}`);
       if (currentCustom && currentCustom.toLowerCase() === hex.toLowerCase()) {
         btn.classList.add("is-selected");
       }
@@ -614,13 +653,25 @@ function bootstrap() {
       swatchWrap.appendChild(btn);
     }
 
+    const pickerWrap = document.createElement("label");
+    pickerWrap.className = "color-picker-wrap";
+    const picker = document.createElement("input");
+    picker.type = "color";
+    picker.className = "color-picker-input";
+    picker.value = effectiveColor || "#ea580c";
+    picker.setAttribute("aria-label", ariaLabel);
+    picker.addEventListener("input", (e) => onPick(e.target.value));
+    pickerWrap.appendChild(picker);
+    swatchWrap.appendChild(pickerWrap);
+    row.appendChild(swatchWrap);
+
     const autoBtn = document.createElement("button");
     autoBtn.type = "button";
-    autoBtn.className = `color-auto-btn${!currentCustom ? " is-active" : ""}`;
+    autoBtn.className = `btn-auto-color${!currentCustom ? " is-active" : ""}`;
     autoBtn.textContent = t("layer_color_auto");
     autoBtn.addEventListener("click", onReset);
+    row.appendChild(autoBtn);
 
-    row.append(swatchWrap, autoBtn);
     return row;
   }
 
@@ -736,6 +787,8 @@ function bootstrap() {
             buildLineColorControl({
               swatches: LAYER_SWATCHES.plates,
               currentCustom: vState.layerColors.plates,
+              effectiveColor: getEffectivePlateColor(vState.basemap, vState.layerColors.plates),
+              ariaLabel: layerName,
               onPick: (hex) => {
                 vState.layerColors.plates = hex;
                 restyleVectorLayers();
@@ -785,6 +838,8 @@ function bootstrap() {
             buildLineColorControl({
               swatches: LAYER_SWATCHES.faults,
               currentCustom: vState.layerColors.faults,
+              effectiveColor: getEffectiveFaultColor(vState.basemap, vState.layerColors.faults),
+              ariaLabel: layerName,
               onPick: (hex) => {
                 vState.layerColors.faults = hex;
                 restyleVectorLayers();

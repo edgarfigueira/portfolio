@@ -144,18 +144,31 @@ const DICT = {
     tut_finish: "Concluir",
     method_title: "Metodologia científica, dados e escalas",
     method_body: `
-      <h3>1. Fontes de dados e referência espacial</h3>
-      <p>O mapa utiliza a projeção Web Mercator (<code>EPSG:3857</code>) sobre o datum <code>WGS 84</code> (<code>EPSG:4326</code>). Todas as distâncias de correlação sísmica são calculadas geodesicamente na esfera terrestre (fórmula de Haversine, <em>R</em> = 6 371 km).</p>
-      <ul>
-        <li><strong><a href="https://volcanoes.usgs.gov/hans-public/api/" target="_blank" rel="noopener noreferrer">USGS Volcano Hazards Program (HANS API)</a>:</strong> Avisos operacionais em tempo real (<em>Normal, Advisory, Watch, Warning</em>) e códigos de cor para a aviação internacional (ICAO: <em>Green, Yellow, Orange, Red</em>).</li>
-        <li><strong><a href="https://eonet.gsfc.nasa.gov/docs/v3" target="_blank" rel="noopener noreferrer">NASA EONET v3</a>:</strong> Eventos eruptivos globais ativos (<code>status=open</code>) e históricos (<code>status=closed</code>) curados em articulação com o Smithsonian.</li>
-        <li><strong><a href="https://volcano.si.edu/" target="_blank" rel="noopener noreferrer">Smithsonian Global Volcanism Program (GVP)</a> &amp; Redes Regionais (<a href="https://www.ivar.azores.gov.pt/" target="_blank" rel="noopener noreferrer">CIVISA Açores</a> / IGN):</strong> Catálogo de sistemas vulcânicos do Holoceno (últimos 11 700 anos), morfologia, enquadramento geodinâmico e VEI máximo documentado.</li>
-        <li><strong>Contexto Tectónico e Sísmico Multi-Agência:</strong> Fronteiras de placas <em>PB2002</em> (Bird, 2003), falhas ativas <em>GEM</em> e sismicidade das últimas 24h agregada de <strong>USGS + IPMA + EMSC-CSEM + GeoNet</strong> (com deduplicação espaciotemporal) para deteção de enxames vulcano-tectónicos num raio de 150 km.</li>
-      </ul>
-      <h3>2. Índice de Explosividade Vulcânica (VEI) e Simulação de Pluma</h3>
-      <p>Proposto por Newhall &amp; Self (1982), o <strong>VEI</strong> varia de 0 a 8 numa escala logarítmica para VEI &ge; 2 (cada grau corresponde a um aumento de ~10&times; no volume de tefra ejetada). A simulação animada estima a altura da coluna eruptiva (<em>H</em> &asymp; 2,0 &middot; VEI<sup>0,75</sup> + 3 km), a expansão radial da nuvem-guarda-chuva e, para eventos paroxismais (VEI &ge; 5), a onda de pressão atmosférica (~1 100 km/h).</p>
-      <h3>3. Códigos de Cor para Aviação (ICAO / USGS)</h3>
-      <p><strong>Verde:</strong> estado não eruptivo normal. <strong>Amarelo:</strong> sinais de agitação acima do nível de fundo. <strong>Laranja:</strong> agitação escalada ou erupção em curso sem emissão significativa de cinza vulcânica. <strong>Vermelho:</strong> erupção maior iminente ou em curso com emissão significativa de cinza para a atmosfera.</p>
+      <section class="method-section" data-section="sources">
+        <h3>1. Fontes de dados, créditos e referência espacial</h3>
+        <p>O mapa usa projeção <strong>Web Mercator (EPSG:3857)</strong> sobre o datum <strong>WGS 84 (EPSG:4326)</strong>. Todas as distâncias de correlação sísmica e área das placas são calculadas <strong>geodesicamente na esfera terrestre</strong> (<code>R = 6 371 km</code>) para eliminar distorções de projeção.</p>
+        <ul class="method-list">
+          <li><strong><a href="https://volcanoes.usgs.gov/hans-public/api/" target="_blank" rel="noopener noreferrer">USGS Volcano Hazards Program (HANS API)</a>:</strong> Avisos operacionais em tempo real (<em>Normal, Advisory, Watch, Warning</em>) e códigos de cor para a aviação internacional (ICAO: <em>Green, Yellow, Orange, Red</em>).</li>
+          <li><strong><a href="https://eonet.gsfc.nasa.gov/docs/v3" target="_blank" rel="noopener noreferrer">NASA EONET v3</a>:</strong> Eventos eruptivos globais ativos (<code>status=open</code>) e históricos (<code>status=closed</code>) curados em articulação com o Smithsonian.</li>
+          <li><strong><a href="https://volcano.si.edu/" target="_blank" rel="noopener noreferrer">Smithsonian Global Volcanism Program (GVP)</a> &amp; Redes Regionais (<a href="https://www.ivar.azores.gov.pt/" target="_blank" rel="noopener noreferrer">CIVISA Açores</a> / IGN):</strong> Catálogo de sistemas vulcânicos do Holoceno (últimos 11 700 anos), morfologia, enquadramento geodinâmico e VEI máximo documentado.</li>
+          <li><strong>Sismicidade 24h Multi-Agência (USGS + IPMA + EMSC + GeoNet):</strong> Feed agregado com deduplicação espaciotemporal (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) para deteção de enxames vulcano-tectónicos num raio de <code>150 km</code>.</li>
+          <li><strong>Contexto Tectónico:</strong> 17 polígonos das placas litosféricas (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>) e 2 000 falhas ativas (<a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a>).</li>
+        </ul>
+      </section>
+      <section class="method-section" data-section="vei">
+        <h3>2. Índice de Explosividade Vulcânica (VEI) e Simulação de Pluma</h3>
+        <div class="formula-card"><div class="formula-title">Escala logarítmica VEI (Newhall &amp; Self, 1982)</div><code class="formula-eq">VEI 0–8 &nbsp;·&nbsp; V(VEI + 1) ≈ 10 × V(VEI) &nbsp;(tefra ≥ 10⁴ m³ em VEI 1)</code><p class="formula-note">Cada grau acima de VEI 1 representa cerca de <strong>10× mais volume</strong> de tefra ejetada, combinando altura da coluna e regime eruptivo.</p></div>
+        <div class="formula-card"><div class="formula-title">Altura estimada da coluna e dispersão radial (Morton–Taylor–Turner / Mastin)</div><code class="formula-eq">H(VEI) ≈ 2.0 · VEI⁰·⁷⁵ + 3.0 km &nbsp;&nbsp;|&nbsp;&nbsp; c_onda ≈ 1 100 km/h (VEI ≥ 5)</code><p class="formula-note">Estima a coluna eruptiva, expansão da nuvem-guarda-chuva e onda de pressão atmosférica para erupções paroxismais.</p></div>
+      </section>
+      <section class="method-section" data-section="aviation">
+        <h3>3. Códigos de Cor para Aviação (ICAO / USGS)</h3>
+        <ul class="method-list">
+          <li><strong>Verde (Normal):</strong> Estado de fundo não eruptivo.</li>
+          <li><strong>Amarelo (Advisory):</strong> Agitação sísmica/geotérmica acima do nível de fundo.</li>
+          <li><strong>Laranja (Watch):</strong> Agitação escalada ou erupção em curso sem emissão significativa de cinza.</li>
+          <li><strong>Vermelho (Warning):</strong> Erupção maior iminente ou em curso com emissão significativa de cinza para a atmosfera.</li>
+        </ul>
+      </section>
     `,
     map_credits: "© Créditos",
     toast_loaded: "{count} vulcões carregados",
@@ -299,18 +312,31 @@ const DICT = {
     tut_finish: "Finish",
     method_title: "Scientific methodology, data & scales",
     method_body: `
-      <h3>1. Data Sources &amp; Spatial Reference</h3>
-      <p>The map uses Web Mercator (<code>EPSG:3857</code>) over the <code>WGS 84</code> datum (<code>EPSG:4326</code>). All seismic correlation distances are computed geodesically on the sphere (Haversine formula, <em>R</em> = 6,371 km).</p>
-      <ul>
-        <li><strong><a href="https://volcanoes.usgs.gov/hans-public/api/" target="_blank" rel="noopener noreferrer">USGS Volcano Hazards Program (HANS API)</a>:</strong> Real-time operational alert levels (<em>Normal, Advisory, Watch, Warning</em>) and ICAO aviation color codes (<em>Green, Yellow, Orange, Red</em>).</li>
-        <li><strong><a href="https://eonet.gsfc.nasa.gov/docs/v3" target="_blank" rel="noopener noreferrer">NASA EONET v3</a>:</strong> Active (<code>status=open</code>) and historical (<code>status=closed</code>) global volcanic events cross-linked to Smithsonian GVP.</li>
-        <li><strong><a href="https://volcano.si.edu/" target="_blank" rel="noopener noreferrer">Smithsonian Global Volcanism Program (GVP)</a> &amp; Regional Networks (<a href="https://www.ivar.azores.gov.pt/" target="_blank" rel="noopener noreferrer">CIVISA Azores</a> / IGN):</strong> Holocene volcanic systems (past 11,700 years), edifice morphology, tectonic setting, and maximum documented VEI.</li>
-        <li><strong>Multi-Agency Tectonic &amp; Seismic Context:</strong> <em>PB2002</em> plate boundaries (Bird, 2003), <em>GEM</em> active faults, and 24-hour seismicity aggregated from <strong>USGS + IPMA + EMSC-CSEM + GeoNet</strong> (with spatiotemporal deduplication) to quantify nearby volcano-tectonic activity (&lt; 150 km).</li>
-      </ul>
-      <h3>2. Volcanic Explosivity Index (VEI) &amp; Plume Simulation</h3>
-      <p>Defined by Newhall &amp; Self (1982), <strong>VEI</strong> spans 0 to 8 on a logarithmic tephra-volume scale for VEI &ge; 2. The animated simulation estimates eruption column height (<em>H</em> &asymp; 2.0 &middot; VEI<sup>0.75</sup> + 3 km), radial umbrella-cloud expansion, and atmospheric pressure waves (~1,100 km/h) for paroxysmal VEI &ge; 5 events.</p>
-      <h3>3. Aviation Color Codes (ICAO / USGS)</h3>
-      <p><strong>Green:</strong> normal non-eruptive state. <strong>Yellow:</strong> elevated unrest above background. <strong>Orange:</strong> heightened unrest or eruption underway with minor/no volcanic-ash emission. <strong>Red:</strong> major eruption imminent or underway with significant ash emission into the atmosphere.</p>
+      <section class="method-section" data-section="sources">
+        <h3>1. Data sources, credits &amp; spatial reference</h3>
+        <p>The map uses <strong>Web Mercator (EPSG:3857)</strong> over the <strong>WGS 84 (EPSG:4326)</strong> datum. All seismic correlation distances and plate areas are computed <strong>geodesically on the sphere</strong> (<code>R = 6,371 km</code>) to eliminate projection distortion.</p>
+        <ul class="method-list">
+          <li><strong><a href="https://volcanoes.usgs.gov/hans-public/api/" target="_blank" rel="noopener noreferrer">USGS Volcano Hazards Program (HANS API)</a>:</strong> Real-time operational alert levels (<em>Normal, Advisory, Watch, Warning</em>) and ICAO aviation color codes (<em>Green, Yellow, Orange, Red</em>).</li>
+          <li><strong><a href="https://eonet.gsfc.nasa.gov/docs/v3" target="_blank" rel="noopener noreferrer">NASA EONET v3</a>:</strong> Active (<code>status=open</code>) and historical (<code>status=closed</code>) global volcanic events cross-linked to Smithsonian GVP.</li>
+          <li><strong><a href="https://volcano.si.edu/" target="_blank" rel="noopener noreferrer">Smithsonian Global Volcanism Program (GVP)</a> &amp; Regional Networks (<a href="https://www.ivar.azores.gov.pt/" target="_blank" rel="noopener noreferrer">CIVISA Azores</a> / IGN):</strong> Holocene volcanic systems (past 11,700 years), edifice morphology, tectonic setting, and maximum documented VEI.</li>
+          <li><strong>Multi-Agency 24h Seismicity (USGS + IPMA + EMSC + GeoNet):</strong> Deduplicated feed (<code>Δt ≤ 60 s</code>, <code>Δd ≤ 50 km</code>) to quantify nearby volcano-tectonic swarms within <code>150 km</code>.</li>
+          <li><strong>Tectonic Context:</strong> 17 tectonic plate polygons (<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">PB2002 / Bird, 2003</a>) and 2,000 active faults (<a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Global Active Faults</a>).</li>
+        </ul>
+      </section>
+      <section class="method-section" data-section="vei">
+        <h3>2. Volcanic Explosivity Index (VEI) &amp; Plume Simulation</h3>
+        <div class="formula-card"><div class="formula-title">Logarithmic VEI Scale (Newhall &amp; Self, 1982)</div><code class="formula-eq">VEI 0–8 &nbsp;·&nbsp; V(VEI + 1) ≈ 10 × V(VEI) &nbsp;(tephra ≥ 10⁴ m³ at VEI 1)</code><p class="formula-note">Each step above VEI 1 represents ~<strong>10× greater ejecta volume</strong>, combining plume height and eruption style.</p></div>
+        <div class="formula-card"><div class="formula-title">Estimated column height &amp; radial dispersion (Morton–Taylor–Turner / Mastin)</div><code class="formula-eq">H(VEI) ≈ 2.0 · VEI⁰·⁷⁵ + 3.0 km &nbsp;&nbsp;|&nbsp;&nbsp; c_wave ≈ 1,100 km/h (VEI ≥ 5)</code><p class="formula-note">Estimates eruption column height, umbrella-cloud expansion, and atmospheric pressure waves for paroxysmal eruptions.</p></div>
+      </section>
+      <section class="method-section" data-section="aviation">
+        <h3>3. Aviation Color Codes (ICAO / USGS)</h3>
+        <ul class="method-list">
+          <li><strong>Green (Normal):</strong> Non-eruptive background state.</li>
+          <li><strong>Yellow (Advisory):</strong> Elevated unrest above background levels.</li>
+          <li><strong>Orange (Watch):</strong> Heightened unrest or eruption underway with minor/no ash emission.</li>
+          <li><strong>Red (Warning):</strong> Major eruption imminent or underway with significant atmospheric ash emission.</li>
+        </ul>
+      </section>
     `,
     map_credits: "© Credits",
     toast_loaded: "{count} volcanoes loaded",
