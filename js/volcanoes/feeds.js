@@ -1,7 +1,7 @@
 /**
  * Multi-agency Volcano Data Adapter:
- * - Live Mode: USGS HANS Elevated Volcanoes (`getElevatedVolcanoes` + `getVolcano/{vnum}`)
- *   merged with NASA EONET v3 active volcanic events (`status=open`)
+ * - Live Mode: USGS HANS Elevated Volcanoes (`getElevatedVolcanoes`), USGS Monitored Normal/Green
+ *   volcanoes (`getMonitoredVolcanoes`), and NASA EONET v3 active volcanic events (`status=open`)
  * - Historical / Catalog Mode: NASA EONET closed eruptions (`status=closed`)
  *   merged with the curated Smithsonian GVP Holocene Volcano Catalog
  */
@@ -48,12 +48,17 @@ async function resolveUsgsCoords(vnum) {
 }
 
 export async function fetchLiveVolcanoes() {
-  const [usgsRes, eonetRes] = await Promise.allSettled([
+  const [usgsRes, monitoredRes, eonetRes] = await Promise.allSettled([
     fetch(VOLCANO_APIS.usgsElevated).then((r) => (r.ok ? r.json() : [])),
+    fetch(VOLCANO_APIS.usgsMonitored).then((r) => (r.ok ? r.json() : [])),
     fetch(VOLCANO_APIS.eonetOpen).then((r) => (r.ok ? r.json() : { events: [] }))
   ]);
 
   const usgsRaw = usgsRes.status === "fulfilled" && Array.isArray(usgsRes.value) ? usgsRes.value : [];
+  const monitoredRaw =
+    monitoredRes.status === "fulfilled" && Array.isArray(monitoredRes.value)
+      ? monitoredRes.value
+      : [];
   const eonetRaw =
     eonetRes.status === "fulfilled" && Array.isArray(eonetRes.value?.events)
       ? eonetRes.value.events
@@ -65,12 +70,18 @@ export async function fetchLiveVolcanoes() {
     throw new Error("Both USGS HANS and NASA EONET unavailable");
   }
 
-  // Resolve coordinates for USGS elevated volcanoes
+  const elevatedVnums = new Set(usgsRaw.map((u) => String(u.vnum || "")));
+
+  // Resolve coordinates for all USGS elevated volcanoes
   const usgsResolved = await Promise.all(
     usgsRaw.map(async (u) => {
       const coords = await resolveUsgsCoords(u.vnum);
       if (!coords) return null;
       const cat = catalogByVnum.get(String(u.vnum));
+      const rawColor = String(u.color_code || "YELLOW").toUpperCase();
+      const validColor = ["RED", "ORANGE", "YELLOW", "GREEN"].includes(rawColor)
+        ? rawColor
+        : "YELLOW";
       return {
         id: `usgs-${u.vnum}`,
         vnum: String(u.vnum || ""),
@@ -79,7 +90,7 @@ export async function fetchLiveVolcanoes() {
         lat: coords.lat,
         lon: coords.lon,
         elev: coords.elev ?? cat?.elev ?? null,
-        colorCode: String(u.color_code || "YELLOW").toUpperCase(),
+        colorCode: validColor,
         alertLevel: String(u.alert_level || "ADVISORY").toUpperCase(),
         source: "USGS",
         observatory: u.obs_fullname || u.obs_abbr || "USGS",
@@ -97,6 +108,7 @@ export async function fetchLiveVolcanoes() {
 
   const items = usgsResolved.filter(Boolean);
 
+  // Add NASA EONET active eruptions
   for (const ev of eonetRaw) {
     const geom = Array.isArray(ev.geometry) ? ev.geometry[ev.geometry.length - 1] : null;
     const coords = geom?.coordinates;
@@ -108,7 +120,6 @@ export async function fetchLiveVolcanoes() {
     const cat = vnum ? catalogByVnum.get(vnum) : null;
     const updatedMs = geom?.date ? Date.parse(geom.date) : Date.now();
 
-    // Check if already in USGS elevated list
     const existing = items.find(
       (it) =>
         (vnum && it.vnum === vnum) ||
@@ -128,12 +139,14 @@ export async function fetchLiveVolcanoes() {
       id: ev.id || `eonet-${lat.toFixed(2)}-${lon.toFixed(2)}`,
       vnum: vnum || "",
       name: ev.title?.replace(/\s*Volcano.*$/i, "").trim() || cat?.name || ev.title || "Volcano",
-      country: cat?.country || (ev.title?.includes(",") ? ev.title.split(",").slice(1).join(",").trim() : "Global"),
+      country:
+        cat?.country ||
+        (ev.title?.includes(",") ? ev.title.split(",").slice(1).join(",").trim() : "Global"),
       lat,
       lon,
       elev: cat?.elev ?? null,
       colorCode: "ORANGE",
-      alertLevel: "ERUPTING",
+      alertLevel: "WATCH",
       source: "EONET",
       observatory: "NASA EONET / GVP",
       noticeUrl: null,
@@ -143,7 +156,72 @@ export async function fetchLiveVolcanoes() {
       type: cat?.type || "stratovolcano",
       setting: cat?.setting || "subduction",
       maxVei: cat?.maxVei ?? null,
-      lastYear: Number.isFinite(updatedMs) ? new Date(updatedMs).getUTCFullYear() : cat?.lastYear ?? null
+      lastYear: Number.isFinite(updatedMs)
+        ? new Date(updatedMs).getUTCFullYear()
+        : cat?.lastYear ?? null
+    });
+  }
+
+  // Add monitored GREEN/NORMAL volcanoes (from USGS HANS + Macaronesian/CIVISA/IGN monitored systems)
+  for (const m of monitoredRaw) {
+    const vnum = String(m?.vnum || "");
+    if (!vnum || elevatedVnums.has(vnum)) continue;
+    const cat = catalogByVnum.get(vnum);
+    if (!cat) continue;
+    if (items.some((it) => it.vnum === vnum)) continue;
+    items.push({
+      id: `usgs-mon-${vnum}`,
+      vnum,
+      name: m.volcano_name || cat.name,
+      country: cat.country,
+      lat: cat.lat,
+      lon: cat.lon,
+      elev: cat.elev,
+      colorCode: "GREEN",
+      alertLevel: "NORMAL",
+      source: "USGS",
+      observatory: m.obs_fullname || "USGS",
+      noticeUrl: m.notice_url || null,
+      gvpUrl: `https://volcano.si.edu/volcano.cfm?vn=${vnum}`,
+      eonetUrl: null,
+      updatedMs: m.sent_unixtime ? Number(m.sent_unixtime) * 1000 : Date.now(),
+      type: cat.type,
+      setting: cat.setting,
+      maxVei: cat.maxVei,
+      lastYear: cat.lastYear
+    });
+  }
+
+  // Also include Azores/Canaries/Cape Verde monitored volcanoes in GREEN baseline if not currently erupting
+  for (const cat of HOLOCENE_VOLCANOES) {
+    const isMacaronesia =
+      cat.vnum.startsWith("382") || cat.vnum.startsWith("383") || cat.vnum.startsWith("384");
+    if (!isMacaronesia) continue;
+    if (items.some((it) => it.vnum === cat.vnum)) continue;
+    items.push({
+      id: `mon-${cat.vnum}`,
+      vnum: cat.vnum,
+      name: cat.name,
+      country: cat.country,
+      lat: cat.lat,
+      lon: cat.lon,
+      elev: cat.elev,
+      colorCode: "GREEN",
+      alertLevel: "NORMAL",
+      source: cat.vnum.startsWith("382") ? "CIVISA / GVP" : "IGN / GVP",
+      observatory: cat.vnum.startsWith("382")
+        ? "CIVISA · Açores"
+        : cat.vnum.startsWith("383")
+          ? "IGN · Canárias"
+          : "INMG · Cabo Verde",
+      noticeUrl: null,
+      gvpUrl: `https://volcano.si.edu/volcano.cfm?vn=${cat.vnum}`,
+      eonetUrl: null,
+      updatedMs: Date.now(),
+      type: cat.type,
+      setting: cat.setting,
+      maxVei: cat.maxVei,
+      lastYear: cat.lastYear
     });
   }
 

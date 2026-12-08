@@ -1,12 +1,19 @@
 /**
- * Configuration constants for the Global Volcano Observatory.
+ * Configuration constants for the Global Volcanic Atlas (volcanoes.html).
+ * Reuses the exact 6-basemap gallery from earthquakes/config.js so all
+ * CSS thumbnail previews, reference overlays, and dark/light sync match 1:1.
  */
 
+import { BASEMAPS } from "../earthquakes/config.js";
+
+export { BASEMAPS };
+
 export const INITIAL_VIEW = {
-  center: [24, -18],
-  zoom: 2,
-  minZoom: 2,
-  maxZoom: 14
+  center: [22, -18],
+  desktopZoom: 2.5,
+  mobileZoom: 1.5,
+  minZoom: 1.5,
+  maxZoom: 18
 };
 
 export const MACARONESIA_BOUNDS = [
@@ -14,39 +21,9 @@ export const MACARONESIA_BOUNDS = [
   [40.2, -13.0]
 ];
 
-export const BASEMAPS = {
-  light: {
-    id: "light",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
-    maxZoom: 19
-  },
-  dark: {
-    id: "dark",
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
-    maxZoom: 19
-  },
-  satellite: {
-    id: "satellite",
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    attribution:
-      'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>',
-    maxZoom: 18
-  },
-  terrain: {
-    id: "terrain",
-    url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-    attribution:
-      '&copy; <a href="https://opentopomap.org" target="_blank" rel="noopener noreferrer">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC-BY-SA</a>)',
-    maxZoom: 17
-  }
-};
-
 export const VOLCANO_APIS = {
   usgsElevated: "https://volcanoes.usgs.gov/hans-public/api/volcano/getElevatedVolcanoes",
+  usgsMonitored: "https://volcanoes.usgs.gov/hans-public/api/volcano/getMonitoredVolcanoes",
   usgsVolcano: "https://volcanoes.usgs.gov/hans-public/api/volcano/getVolcano/",
   eonetOpen: "https://eonet.gsfc.nasa.gov/api/v3/events?category=volcanoes&status=open&limit=150",
   eonetClosed: "https://eonet.gsfc.nasa.gov/api/v3/events?category=volcanoes&status=closed&limit=250"

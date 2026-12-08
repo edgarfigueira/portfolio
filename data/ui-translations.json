@@ -3012,5 +3012,93 @@
     "it": "Studio WebGIS 3D per l’estrazione, la fusione non distruttiva e la visualizzazione dei footprint degli edifici (GlobalMLBuildingFootprints e OpenStreetMap), con confronto a tendina, analisi della densità urbana (Io, Iu/FAR, griglia UTM) e esportazione multiformato (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
     "no": "3D WebGIS-studio for uttrekk, ikke-destruktiv sammenslåing og visualisering av bygningsavtrykk (GlobalMLBuildingFootprints og OpenStreetMap), med sveipesammenligning, analyse av urban tetthet (Io, Iu/FAR, UTM-rutenett) og eksport i flere formater (GeoPackage, GeoParquet, Shapefile, GeoJSON).",
     "zh": "三维 WebGIS 工作室，用于提取、无损融合与可视化建筑足迹（GlobalMLBuildingFootprints 与 OpenStreetMap），支持卷帘对比、城市密度分析（Io、Iu/FAR、UTM 网格）及多格式导出（GeoPackage、GeoParquet、Shapefile、GeoJSON）。"
+  },
+  {
+    "key": "nav_volcanoes",
+    "pt": "Atlas Vulcânico",
+    "en": "Volcanic Atlas",
+    "es": "Atlas Volcánico",
+    "de": "Vulkanatlas",
+    "fr": "Atlas Volcanique",
+    "it": "Atlante Vulcanico",
+    "no": "Vulkanatlas",
+    "zh": "火山图集"
+  },
+  {
+    "key": "lab_volc_badge",
+    "pt": "Tempo real · USGS + EONET",
+    "en": "Real-time · USGS + EONET",
+    "es": "Tiempo real · USGS + EONET",
+    "de": "Echtzeit · USGS + EONET",
+    "fr": "Temps réel · USGS + EONET",
+    "it": "Tempo reale · USGS + EONET",
+    "no": "Sanntid · USGS + EONET",
+    "zh": "实时监测 · USGS + EONET"
+  },
+  {
+    "key": "lab_volc_title",
+    "pt": "Atlas Vulcânico Global",
+    "en": "Global Volcanic Atlas",
+    "es": "Atlas Volcánico Global",
+    "de": "Globaler Vulkanatlas",
+    "fr": "Atlas Volcanique Mondial",
+    "it": "Atlante Vulcanico Globale",
+    "no": "Globalt Vulkanatlas",
+    "zh": "全球火山构造图集"
+  },
+  {
+    "key": "lab_volc_desc",
+    "pt": "Observatório WebGIS de atividade vulcânica em tempo real (USGS HANS + NASA EONET) e exploração do catálogo global do Holoceno (Smithsonian GVP), com códigos de aviação, Índice de Explosividade Vulcânica (VEI), placas tectónicas, falhas ativas (GEM) e correlação sísmica 24h.",
+    "en": "Real-time WebGIS volcanic activity observatory (USGS HANS + NASA EONET) and Holocene global catalog explorer (Smithsonian GVP), featuring aviation color codes, Volcanic Explosivity Index (VEI), tectonic plates, active faults (GEM), and 24h seismic correlation.",
+    "es": "Observatorio WebGIS de actividad volcánica en tiempo real (USGS HANS + NASA EONET) y catálogo global del Holoceno (Smithsonian GVP), con códigos de aviación, Índice de Explosividad Volcánica (VEI), placas tectónicas, fallas activas (GEM) y correlación sísmica 24h.",
+    "de": "Echtzeit-WebGIS-Observatorium für vulkanische Aktivität (USGS HANS + NASA EONET) und globaler Holozän-Katalog (Smithsonian GVP) mit Luftfahrt-Farbcodes, Vulkanexplosivitätsindex (VEI), Plattengrenzen, aktiven Störungen (GEM) und 24h-Erdbebenkorrelation.",
+    "fr": "Observatoire WebSIG d’activité volcanique en temps réel (USGS HANS + NASA EONET) et catalogue mondial de l’Holocène (Smithsonian GVP), avec codes aéronautiques, Indice d’Explosivité Volcanique (VEI), plaques tectoniques, failles actives (GEM) et corrélation sismique 24h.",
+    "it": "Osservatorio WebGIS dell’attività vulcanica in tempo reale (USGS HANS + NASA EONET) e catalogo globale dell’Olocene (Smithsonian GVP), con codici colore per l’aviazione, Indice di Esplosività Vulcanica (VEI), placche tettoniche, faglie attive (GEM) e correlazione sismica 24h.",
+    "no": "Sanntids WebGIS-observatorium for vulkansk aktivitet (USGS HANS + NASA EONET) og global holocen-katalog (Smithsonian GVP), med luftfartens fargekoder, vulkansk eksplosivitetsindeks (VEI), tektoniske plater, aktive forkastninger (GEM) og 24t seismisk korrelasjon.",
+    "zh": "全球实时火山活动 WebGIS 观测站（USGS HANS + NASA EONET）与全新世全球火山目录（Smithsonian GVP），支持航空警戒色标、火山爆发指数（VEI）、板块边界、活动断层（GEM）及 24 小时地震相关性分析。"
+  },
+  {
+    "key": "volc_kicker",
+    "pt": "Vulcanologia · Neotectónica · Cartografia WebGIS",
+    "en": "Volcanology · Neotectonics · WebGIS Cartography",
+    "es": "Vulcanología · Neotectónica · Cartografía WebGIS",
+    "de": "Vulkanologie · Neotektonik · WebGIS-Kartographie",
+    "fr": "Volcanologie · Néotectonique · Cartographie WebSIG",
+    "it": "Vulcanologia · Neotettonica · Cartografia WebGIS",
+    "no": "Vulkanologi · Neotektonikk · WebGIS-kartografi",
+    "zh": "火山学 · 新构造学 · WebGIS 制图"
+  },
+  {
+    "key": "volc_intro",
+    "pt": "Monitorização cartográfica em tempo real de alertas e erupções vulcânicas (USGS HANS + NASA EONET) e exploração do catálogo global do Holoceno (Smithsonian GVP — Açores, Macaronésia e Anel de Fogo), integrada com fronteiras de placas tectónicas (PB2002), falhas ativas (GEM) e correlação sísmica nas últimas 24 horas.",
+    "en": "Real-time cartographic monitoring of volcanic alerts and eruptions (USGS HANS + NASA EONET) and global Holocene catalog exploration (Smithsonian GVP — Azores, Macaronesia & Ring of Fire), integrated with tectonic plate boundaries (PB2002), active faults (GEM), and 24-hour seismic correlation.",
+    "es": "Monitorización cartográfica en tiempo real de alertas y erupciones volcánicas (USGS HANS + NASA EONET) y exploración del catálogo global del Holoceno (Smithsonian GVP — Azores, Macaronesia y Anillo de Fuego), integrada con placas tectónicas (PB2002), fallas activas (GEM) y correlación sísmica 24h.",
+    "de": "Kartographische Echtzeit-Überwachung vulkanischer Warnungen und Eruptionen (USGS HANS + NASA EONET) sowie Erkundung des globalen Holozän-Katalogs (Smithsonian GVP — Azoren, Makaronesien & Pazifischer Feuerring) mit Plattengrenzen (PB2002), aktiven Störungen (GEM) und 24h-Erdbebenkorrelation.",
+    "fr": "Surveillance cartographique en temps réel des alertes et éruptions volcaniques (USGS HANS + NASA EONET) et exploration du catalogue mondial de l’Holocène (Smithsonian GVP — Açores, Macaronésie et Ceinture de Feu), intégrée aux plaques tectoniques (PB2002), failles actives (GEM) et corrélation sismique 24h.",
+    "it": "Monitoraggio cartografico in tempo reale di allerte ed eruzioni vulcaniche (USGS HANS + NASA EONET) ed esplorazione del catalogo globale dell’Olocene (Smithsonian GVP — Azzorre, Macaronesia e Cintura di Fuoco), integrato con placche tettoniche (PB2002), faglie attive (GEM) e correlazione sismica 24h.",
+    "no": "Sanntids kartografisk overvåking av vulkanvarsler og utbrudd (USGS HANS + NASA EONET) og utforskning av global holocen-katalog (Smithsonian GVP — Asorene, Makaronesia og Ildringen), integrert med plategrenser (PB2002), aktive forkastninger (GEM) og 24-timers seismisk korrelasjon.",
+    "zh": "实时监测全球火山预警与喷发（USGS HANS + NASA EONET），探索全新世全球火山目录（Smithsonian GVP——亚速尔群岛、马卡罗尼西亚与环太平洋火山带），融合板块边界（PB2002）、活动断层（GEM）与 24 小时地震相关性。"
+  },
+  {
+    "key": "volc_meta_title",
+    "pt": "Atlas Vulcânico Global (USGS + EONET) · Edgar Figueira",
+    "en": "Global Volcanic Atlas (USGS + EONET) · Edgar Figueira",
+    "es": "Atlas Volcánico Global (USGS + EONET) · Edgar Figueira",
+    "de": "Globaler Vulkanatlas (USGS + EONET) · Edgar Figueira",
+    "fr": "Atlas Volcanique Mondial (USGS + EONET) · Edgar Figueira",
+    "it": "Atlante Vulcanico Globale (USGS + EONET) · Edgar Figueira",
+    "no": "Globalt Vulkanatlas (USGS + EONET) · Edgar Figueira",
+    "zh": "全球火山构造图集 (USGS + EONET) · Edgar Figueira"
+  },
+  {
+    "key": "volc_meta_description",
+    "pt": "Atlas Vulcânico Global em tempo real (USGS HANS + NASA EONET) e catálogo do Holoceno (Smithsonian GVP) — códigos de aviação, escala VEI, placas tectónicas e correlação sísmica 24h.",
+    "en": "Real-time Global Volcanic Atlas (USGS HANS + NASA EONET) and Holocene catalog (Smithsonian GVP) — aviation color codes, VEI scale, tectonic plates, and 24h seismic correlation.",
+    "es": "Atlas Volcánico Global en tiempo real (USGS HANS + NASA EONET) y catálogo del Holoceno (Smithsonian GVP) — códigos de aviación, escala VEI y correlación sísmica 24h.",
+    "de": "Globaler Echtzeit-Vulkanatlas (USGS HANS + NASA EONET) und Holozän-Katalog (Smithsonian GVP) — Luftfahrt-Farbcodes, VEI-Skala und 24h-Erdbebenkorrelation.",
+    "fr": "Atlas Volcanique Mondial en temps réel (USGS HANS + NASA EONET) et catalogue de l’Holocène (Smithsonian GVP) — codes aéronautiques, échelle VEI et corrélation sismique 24h.",
+    "it": "Atlante Vulcanico Globale in tempo reale (USGS HANS + NASA EONET) e catalogo dell’Olocene (Smithsonian GVP) — codici aviazione, scala VEI e correlazione sismica 24h.",
+    "no": "Globalt sanntids vulkanatlas (USGS HANS + NASA EONET) og holocen-katalog (Smithsonian GVP) — luftfartskoder, VEI-skala og 24t seismisk korrelasjon.",
+    "zh": "全球实时火山构造图集（USGS HANS + NASA EONET）与全新世目录（Smithsonian GVP）——航空色标、VEI 指数与 24 小时地震相关性。"
   }
 ]
