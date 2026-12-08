@@ -1744,6 +1744,14 @@ function bootstrap() {
           sheetController.setActiveTab("legend");
           sheetController.open(window.innerWidth < 768 ? "half" : "full");
         }
+      },
+      {
+        title: "tut_5_title",
+        body: "tut_5_body",
+        selector: null,
+        prepare: () => {
+          sheetController.close();
+        }
       }
     ];
   }
@@ -1760,8 +1768,12 @@ function bootstrap() {
 
     if (!target || target.offsetParent === null) {
       tutSpotlight.hidden = true;
-      tutCard.style.left = `${Math.round((vw - cw) / 2)}px`;
-      tutCard.style.top = `${Math.round((vh - ch) / 2)}px`;
+      const mapEl = document.getElementById("map");
+      const mRect = mapEl?.getBoundingClientRect();
+      const cx = mRect && mRect.width > 0 ? mRect.left + mRect.width / 2 : vw / 2;
+      const cy = mRect && mRect.height > 0 ? mRect.top + mRect.height / 2 : vh / 2;
+      tutCard.style.left = `${Math.max(margin, Math.min(vw - cw - margin, Math.round(cx - cw / 2)))}px`;
+      tutCard.style.top = `${Math.max(margin, Math.min(vh - ch - margin, Math.round(cy - ch / 2)))}px`;
       return;
     }
 
@@ -1976,6 +1988,7 @@ function bootstrap() {
     const attrToggle = document.querySelector("#eq-stage .leaflet-control-attribution .attr-toggle");
     if (attrToggle) attrToggle.textContent = t("map_credits");
     if (brandSub) brandSub.textContent = t(vState.mode === "live" ? "brand_sub_live" : "brand_sub_hist");
+    if (mModal?.classList.contains("is-open") && mBody) mBody.innerHTML = t("method_body");
     if (vState.selected) renderDetail(vState.selected);
     if (tutIdx >= 0) renderTutStep(tutIdx);
   });

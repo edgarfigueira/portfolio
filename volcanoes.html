@@ -92,17 +92,17 @@
     </div>
 
     <div class="masthead-actions">
-      <div class="mode-switcher" role="group" aria-label="Modo de exploração">
+      <div class="mode-switcher" role="group" data-v-i18n-aria="mode_switcher_aria" aria-label="Modo de exploração">
         <button id="mode-live-btn" type="button" class="mode-switch-btn" data-mode="live" aria-pressed="true" data-v-i18n="mode_live_short">Atual</button>
         <button id="mode-hist-btn" type="button" class="mode-switch-btn" data-mode="historical" aria-pressed="false" data-v-i18n="mode_hist_short">Histórico</button>
       </div>
 
-      <div class="count-pill" aria-live="polite">
+      <div class="count-pill" data-v-i18n-title="count_pill_title" title="Vulcões visíveis / total" aria-live="polite">
         <span class="count-pill-dot" aria-hidden="true"></span>
         <span id="count-pill-text">—</span>
       </div>
 
-      <select id="lang-select" class="lang-select" aria-label="Selecionar idioma">
+      <select id="lang-select" class="lang-select" data-v-i18n-aria="lang_select_aria" aria-label="Selecionar idioma">
         <option value="pt">PT</option>
         <option value="es">ES</option>
         <option value="en">EN</option>
@@ -119,7 +119,7 @@
         </svg>
       </button>
 
-      <button id="eq-fullscreen-btn" type="button" class="btn-icon-header" title="Ecrã inteiro / Vista enquadrada" aria-label="Alternar ecrã inteiro" aria-pressed="false">
+      <button id="eq-fullscreen-btn" type="button" class="btn-icon-header" data-v-i18n-title="fullscreen_toggle" data-v-i18n-aria="fullscreen_toggle" title="Ecrã inteiro / Vista enquadrada" aria-label="Alternar ecrã inteiro" aria-pressed="false">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 3 21 3 21 9" />
           <polyline points="9 21 3 21 3 15" />
@@ -128,7 +128,7 @@
         </svg>
       </button>
 
-      <button id="panel-toggle-btn" type="button" class="btn-panel-toggle" aria-controls="control-sheet" aria-expanded="false" aria-label="Abrir ou fechar painel de controlos">
+      <button id="panel-toggle-btn" type="button" class="btn-panel-toggle" aria-controls="control-sheet" aria-expanded="false" data-v-i18n-aria="controls_aria" aria-label="Abrir ou fechar painel de controlos">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="4" y1="7" x2="20" y2="7" />
           <line x1="4" y1="12" x2="20" y2="12" />
@@ -141,14 +141,14 @@
 
   <!-- Cartographic HUD -->
   <div class="carto-hud">
-    <div class="north-badge" title="Norte geográfico" aria-label="Norte geográfico">
+    <div class="north-badge" data-v-i18n-title="north_title" data-v-i18n-aria="north_title" title="Norte geográfico" aria-label="Norte geográfico">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 2L16.5 13L12 10.6L7.5 13L12 2Z" fill="#ea580c" />
         <path d="M12 22L7.5 13L12 15.2L16.5 13L12 22Z" fill="#94a3b8" opacity="0.6" />
       </svg>
     </div>
     <div id="scale-slot"></div>
-    <div id="coords-readout" class="coords-readout" aria-label="Coordenadas WGS 84">22.00° N, 18.00° W</div>
+    <div id="coords-readout" class="coords-readout" data-v-i18n-aria="coords_aria" aria-label="Coordenadas WGS 84">22.00° N, 18.00° W</div>
     <button id="spatial-filter-chip" type="button" class="spatial-filter-chip" hidden></button>
     <div id="observatory-ticker" class="observatory-ticker" hidden></div>
   </div>
@@ -156,19 +156,19 @@
   <!-- Floating Map Toolbar -->
   <nav class="map-tools">
     <div class="map-tools-group map-tools-zoom">
-      <button id="zoom-in-btn" type="button" class="map-tool-btn" title="Aproximar" aria-label="Aproximar">
+      <button id="zoom-in-btn" type="button" class="map-tool-btn" data-v-i18n-title="zoom_in" data-v-i18n-aria="zoom_in" title="Aproximar" aria-label="Aproximar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </button>
-      <button id="zoom-out-btn" type="button" class="map-tool-btn" title="Afastar" aria-label="Afastar">
+      <button id="zoom-out-btn" type="button" class="map-tool-btn" data-v-i18n-title="zoom_out" data-v-i18n-aria="zoom_out" title="Afastar" aria-label="Afastar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </button>
     </div>
 
-    <button id="reset-view-btn" type="button" class="map-tool-btn" title="Repor vista global" aria-label="Repor vista global">
+    <button id="reset-view-btn" type="button" class="map-tool-btn" data-v-i18n-title="reset_view" data-v-i18n-aria="reset_view" title="Repor vista global" aria-label="Repor vista global">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
         <path d="M3.6 9h16.8M3.6 15h16.8" />
@@ -176,7 +176,7 @@
       </svg>
     </button>
 
-    <button id="locate-me-button" type="button" class="map-tool-btn" title="Geolocalização" aria-label="Geolocalização" aria-pressed="false">
+    <button id="locate-me-button" type="button" class="map-tool-btn" data-v-i18n-title="geolocation_toggle" data-v-i18n-aria="geolocation" title="Geolocalização" aria-label="Geolocalização" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3" />
         <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
@@ -184,14 +184,14 @@
       </svg>
     </button>
 
-    <button id="observatory-live-btn" type="button" class="map-tool-btn" title="Modo Observatório em Direto (60s)" aria-label="Modo Observatório em Direto" aria-pressed="false">
+    <button id="observatory-live-btn" type="button" class="map-tool-btn" data-v-i18n-title="obs_live_toggle" data-v-i18n-aria="obs_live_toggle" title="Modo Observatório em Direto (60s)" aria-label="Modo Observatório em Direto" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="2" fill="currentColor" />
         <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
       </svg>
     </button>
 
-    <button id="share-view-btn" type="button" class="map-tool-btn" title="Copiar link da vista" aria-label="Copiar link da vista">
+    <button id="share-view-btn" type="button" class="map-tool-btn" data-v-i18n-title="share_view" data-v-i18n-aria="share_view" title="Copiar link da vista" aria-label="Copiar link da vista">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="18" cy="5" r="3" />
         <circle cx="6" cy="12" r="3" />
@@ -201,7 +201,7 @@
       </svg>
     </button>
 
-    <button id="tutorial-restart-btn" type="button" class="map-tool-btn" title="Iniciar ou reiniciar tutorial guiado" aria-label="Iniciar ou reiniciar tutorial guiado">
+    <button id="tutorial-restart-btn" type="button" class="map-tool-btn" data-v-i18n-title="tutorial_start_aria" data-v-i18n-aria="tutorial_start_aria" title="Iniciar ou reiniciar tutorial guiado" aria-label="Iniciar ou reiniciar tutorial guiado">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
         <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
@@ -224,7 +224,7 @@
         <button type="button" class="tab-btn" role="tab" data-tab="layers" data-v-i18n="tab_layers" aria-selected="false">Camadas</button>
         <button type="button" class="tab-btn" role="tab" data-tab="legend" data-v-i18n="tab_legend" aria-selected="false">Legenda</button>
       </div>
-      <button id="sheet-close-btn" type="button" class="sheet-close-btn" aria-label="Fechar painel">
+      <button id="sheet-close-btn" type="button" class="sheet-close-btn" data-v-i18n-aria="close_panel" aria-label="Fechar painel">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
         </svg>
@@ -335,7 +335,7 @@
         <h3 id="detail-place" class="detail-place">—</h3>
         <div id="detail-time-rel" class="detail-time-rel">—</div>
       </div>
-      <button id="detail-close-btn" type="button" class="detail-close-btn" aria-label="Fechar detalhes">
+      <button id="detail-close-btn" type="button" class="detail-close-btn" data-v-i18n-aria="close_details" aria-label="Fechar detalhes">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
         </svg>
@@ -411,7 +411,7 @@
 <section id="methodology-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="methodology-title" aria-hidden="true">
   <div class="modal-header">
     <h2 id="methodology-title" class="modal-title" data-v-i18n="method_title">Metodologia científica, dados e escalas</h2>
-    <button id="methodology-close-btn" type="button" class="detail-close-btn" aria-label="Fechar">
+    <button id="methodology-close-btn" type="button" class="detail-close-btn" data-v-i18n-aria="close_panel" aria-label="Fechar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
         <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
       </svg>

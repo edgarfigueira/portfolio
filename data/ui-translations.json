@@ -2773,25 +2773,25 @@
   },
   {
     "key": "lab_meta_description",
-    "pt": "Lab — ferramentas científicas interativas: terminologia paleoglaciária multilingue, Tabela Periódica 3D (nuclídeos cosmogénicos), Atlas Sísmico Global e extração 3D de footprints de edifícios.",
-    "en": "Lab — interactive scientific tools: multilingual palaeoglacial terminology, 3D Periodic Table (cosmogenic nuclides), Global Seismic Atlas, and 3D building footprints extraction.",
-    "es": "Lab — herramientas científicas interactivas: terminología paleoglaciar multilingüe, Tabla Periódica 3D (núclidos cosmogénicos), Atlas Sísmico Global y extracción 3D de huellas de edificios.",
-    "de": "Lab — interaktive wissenschaftliche Werkzeuge: mehrsprachige paläoglaziale Terminologie, 3D-Periodensystem (kosmogene Nuklide), globaler Erdbebenatlas und 3D-Gebäude-Footprint-Extraktion.",
-    "fr": "Lab — outils scientifiques interactifs : terminologie paléoglaciaire multilingue, tableau périodique 3D (nucléides cosmogéniques), atlas sismique mondial et extraction 3D d’emprises bâties.",
-    "it": "Lab — strumenti scientifici interattivi: terminologia paleoglaciale multilingue, Tavola Periodica 3D (nuclidi cosmogenici), Atlante Sismico Globale ed estrazione 3D di footprint di edifici.",
-    "no": "Lab — interaktive vitenskapelige verktøy: flerspråklig paleoglasial terminologi, 3D-periodesystem (kosmogene nuklider), globalt jordskjelvatlas og 3D-uttrekk av bygningsavtrykk.",
-    "zh": "实验室 — 交互式科学工具：多语种古冰川术语库、三维元素周期表（宇宙成因核素）、全球地震图集与三维建筑足迹提取。"
+    "pt": "Lab — ferramentas científicas interativas: terminologia paleoglaciária multilingue, Tabela Periódica 3D (nuclídeos cosmogénicos), Atlas Sísmico Global, Atlas Vulcânico Global e extração 3D de contornos de edifícios.",
+    "en": "Lab — interactive scientific tools: multilingual paleoglacial terminology, 3D Periodic Table (cosmogenic nuclides), Global Seismic Atlas, Global Volcanic Atlas, and 3D building contours extraction.",
+    "es": "Lab — herramientas científicas interactivas: terminología paleoglacial multilingüe, Tabla Periódica 3D (núclidos cosmogénicos), Atlas Sísmico Global, Atlas Volcánico Global y extracción 3D de contornos de edificios.",
+    "de": "Lab — interaktive wissenschaftliche Werkzeuge: mehrsprachige paläoglaziale Terminologie, 3D-Periodensystem (kosmogene Nuklide), globaler Erdbebenatlas, globaler Vulkanatlas und 3D-Gebäudekontur-Extraktion.",
+    "fr": "Lab — outils scientifiques interactifs : terminologie paléoglaciaire multilingue, tableau périodique 3D (nucléides cosmogéniques), atlas sismique mondial, atlas volcanique mondial et extraction 3D de contours de bâtiments.",
+    "it": "Lab — strumenti scientifici interattivi: terminologia paleoglaciale multilingue, Tavola Periodica 3D (nuclidi cosmogenici), Atlante Sismico Globale, Atlante Vulcanico Globale ed estrazione 3D di contorni di edifici.",
+    "no": "Lab — interaktive vitenskapelige verktøy: flerspråklig paleoglasial terminologi, 3D-periodesystem (kosmogene nuklider), globalt jordskjelvatlas, globalt vulkanatlas og 3D-uttrekk av bygningskonturer.",
+    "zh": "实验室 — 交互式科学工具：多语种古冰川术语库、三维元素周期表（宇宙成因核素）、全球地震图集、全球火山图集与三维建筑轮廓提取。"
   },
   {
     "key": "lab_intro",
-    "pt": "Instrumentos interativos de referência terminológica, estrutura atómica e nuclídeos cosmogénicos, observação sismotectónica global em tempo real e extração 3D de footprints de edifícios.",
-    "en": "Interactive tools for controlled terminology, atomic structure & cosmogenic nuclides, real-time global seismotectonic observatory, and 3D building footprints extraction.",
-    "es": "Instrumentos interactivos de referencia terminológica, estructura atómica y núclidos cosmogénicos, observatorio sismotectónico global en tiempo real y extracción 3D de huellas de edificios.",
-    "de": "Interaktive Werkzeuge für kontrollierte Fachbegriffe, Atomstruktur & kosmogene Nuklide, globales Echtzeit-Seismotektonik-Observatorium und 3D-Gebäude-Footprint-Extraktion.",
-    "fr": "Instruments interactifs de référence terminologique, structure atomique et nucléides cosmogéniques, observatoire sismotectonique mondial en temps réel et extraction 3D d’emprises bâties.",
-    "it": "Strumenti interattivi di riferimento terminologico, struttura atomica e nuclidi cosmogenici, osservatorio sismotettonico globale in tempo reale ed estrazione 3D di footprint di edifici.",
-    "no": "Interaktive verktøy for kontrollert terminologi, atomstruktur og kosmogene nuklider, globalt sanntids seismotektonisk observatorium og 3D-uttrekk av bygningsavtrykk.",
-    "zh": "涵盖受控术语参考、原子结构与宇宙成因核素、全球实时地震构造观测台及三维建筑足迹提取的交互式工具。"
+    "pt": "Instrumentos interativos de referência terminológica, estrutura atómica e nuclídeos cosmogénicos, observação sismotectónica, vulcânica global em tempo real e extração 3D de contornos de edifícios.",
+    "en": "Interactive tools for controlled terminology, atomic structure & cosmogenic nuclides, real-time global seismotectonic & volcanic observation, and 3D building contours extraction.",
+    "es": "Instrumentos interactivos de referencia terminológica, estructura atómica y núclidos cosmogénicos, observación sismotectónica y volcánica global en tiempo real y extracción 3D de contornos de edificios.",
+    "de": "Interaktive Werkzeuge für kontrollierte Fachbegriffe, Atomstruktur & kosmogene Nuklide, globale Echtzeit-Seismotektonik- und Vulkanbeobachtung sowie 3D-Gebäudekontur-Extraktion.",
+    "fr": "Instruments interactifs de référence terminologique, structure atomique et nucléides cosmogéniques, observation sismotectonique et volcanique mondiale en temps réel et extraction 3D de contours de bâtiments.",
+    "it": "Strumenti interattivi di riferimento terminologico, struttura atomica e nuclidi cosmogenici, osservazione sismotettonica e vulcanica globale in tempo reale ed estrazione 3D di contorni di edifici.",
+    "no": "Interaktive verktøy for kontrollert terminologi, atomstruktur og kosmogene nuklider, global sanntids seismotektonisk og vulkansk observasjon samt 3D-uttrekk av bygningskonturer.",
+    "zh": "涵盖受控术语参考、原子结构与宇宙成因核素、全球实时地震构造与火山观测及三维建筑轮廓提取的交互式工具。"
   },
   {
     "key": "lab_terms_badge",
