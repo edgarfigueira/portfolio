@@ -66,7 +66,7 @@
 </nav>
 <div class="kicker" data-i18n="volc_kicker">Vulcanologia · Neotectónica · Cartografia WebGIS</div>
 <h1 data-i18n="lab_volc_title">Atlas Vulcânico Global</h1>
-<p data-i18n="volc_intro">Monitorização cartográfica em tempo real de alertas e erupções vulcânicas (USGS HANS + NASA EONET) e exploração do catálogo global do Holoceno (Smithsonian GVP — Açores, Macaronésia e Anel de Fogo), integrada com fronteiras de placas tectónicas (PB2002), falhas ativas (GEM) e correlação sísmica nas últimas 24 horas.</p>
+<p data-i18n="volc_intro">Monitorização cartográfica em tempo real de alertas e erupções vulcânicas (USGS HANS + NASA EONET) e exploração do catálogo global do Holoceno (Smithsonian GVP — Açores, Macaronésia e Anel de Fogo), integrada com fronteiras de placas tectónicas (PB2002), falhas ativas (GEM) e correlação sísmica 24h (USGS + IPMA + EMSC + GeoNet).</p>
 </div>
 </section>
 
@@ -357,6 +357,17 @@
           <span id="detail-metric2-val" class="metric-val">—</span>
           <span id="detail-metric2-sub" class="metric-sub">—</span>
         </div>
+      </div>
+      <div id="detail-plume-box" class="detail-tsunami-box" hidden>
+        <div class="detail-tsunami-head">
+          <span class="detail-tsunami-title" data-v-i18n="plume_sim_title">Dispersão de pluma e cinzas (VEI)</span>
+          <span id="detail-plume-badge" class="status-pill status-pill--info"></span>
+        </div>
+        <div class="detail-tsunami-controls">
+          <button id="detail-plume-btn" type="button" class="btn-secondary detail-tsunami-btn" data-v-i18n="plume_sim_start">Simular pluma</button>
+          <span id="detail-plume-clock" class="mono detail-tsunami-clock"></span>
+        </div>
+        <p id="detail-plume-note" class="detail-tsunami-note" data-v-i18n="plume_sim_note">Expansão radial da nuvem-guarda-chuva e dispersão de tefra estimada segundo a escala VEI.</p>
       </div>
       <ul id="detail-meta-list" class="detail-meta-list"></ul>
       <button id="detail-methodology-btn" type="button" class="detail-method-link" data-v-i18n="detail_how_calc">Como funciona? Ver metodologia, VEI e fontes &rarr;</button>

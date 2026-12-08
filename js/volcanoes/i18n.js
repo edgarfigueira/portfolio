@@ -65,14 +65,14 @@ const DICT = {
     layer_faults: "Falhas ativas",
     layer_faults_meta: "GEM Global Active Faults",
     layer_quakes24h: "Sismos (últimas 24h)",
-    layer_quakes24h_meta: "Correlação vulcano-tectónica (USGS + IPMA)",
+    layer_quakes24h_meta: "USGS + IPMA + EMSC + GeoNet",
     legend_heading: "Simbologia cartográfica",
     legend_alert_title: "Código de Aviação USGS & Alerta",
     legend_vei_title: "Índice de Explosividade (VEI)",
     legend_tectonic_title: "Contexto Tectónico & Sísmico",
     legend_plates: "Limites de placas (PB2002)",
     legend_faults: "Falhas ativas (GEM)",
-    legend_quakes: "Sismos 24h (USGS + IPMA)",
+    legend_quakes: "Sismos 24h (USGS + IPMA + EMSC + GeoNet)",
     legend_ref_title: "Referência espacial e fontes",
     legend_ref_crs: "Projeção Web Mercator (EPSG:3857) · Datum WGS 84",
     legend_ref_body: "Mapa base ativo: {basemap}. Distâncias calculadas geodesicamente (Haversine, R = 6 371 km).",
@@ -101,6 +101,11 @@ const DICT = {
     detail_link_notice: "Aviso USGS ↗",
     detail_link_gvp: "Ficha GVP ↗",
     detail_link_eonet: "NASA EONET ↗",
+    plume_sim_title: "Dispersão de pluma e cinzas (VEI)",
+    plume_sim_start: "Simular pluma",
+    plume_sim_stop: "Parar simulação",
+    plume_sim_note: "Expansão radial da nuvem-guarda-chuva e dispersão de tefra estimada segundo a escala VEI (Morton–Taylor–Turner / Mastin).",
+    plume_badge_height: "Coluna ~{km} km",
     plate_select_placeholder: "Selecionar placa tectónica…",
     fault_filter_catalog: "Catálogo",
     fault_filter_regime: "Regime",
@@ -145,10 +150,10 @@ const DICT = {
         <li><strong><a href="https://volcanoes.usgs.gov/hans-public/api/" target="_blank" rel="noopener noreferrer">USGS Volcano Hazards Program (HANS API)</a>:</strong> Avisos operacionais em tempo real (<em>Normal, Advisory, Watch, Warning</em>) e códigos de cor para a aviação internacional (ICAO: <em>Green, Yellow, Orange, Red</em>).</li>
         <li><strong><a href="https://eonet.gsfc.nasa.gov/docs/v3" target="_blank" rel="noopener noreferrer">NASA EONET v3</a>:</strong> Eventos eruptivos globais ativos (<code>status=open</code>) e históricos (<code>status=closed</code>) curados em articulação com o Smithsonian.</li>
         <li><strong><a href="https://volcano.si.edu/" target="_blank" rel="noopener noreferrer">Smithsonian Global Volcanism Program (GVP)</a> &amp; Redes Regionais (<a href="https://www.ivar.azores.gov.pt/" target="_blank" rel="noopener noreferrer">CIVISA Açores</a> / IGN):</strong> Catálogo de sistemas vulcânicos do Holoceno (últimos 11 700 anos), morfologia, enquadramento geodinâmico e VEI máximo documentado.</li>
-        <li><strong>Contexto Tectónico e Sísmico:</strong> Fronteiras de placas <em>PB2002</em> (Bird, 2003), falhas ativas <em>GEM</em> e sismicidade das últimas 24h (USGS + IPMA) para deteção visual e quantitativa de enxames vulcano-tectónicos num raio de 150 km.</li>
+        <li><strong>Contexto Tectónico e Sísmico Multi-Agência:</strong> Fronteiras de placas <em>PB2002</em> (Bird, 2003), falhas ativas <em>GEM</em> e sismicidade das últimas 24h agregada de <strong>USGS + IPMA + EMSC-CSEM + GeoNet</strong> (com deduplicação espaciotemporal) para deteção de enxames vulcano-tectónicos num raio de 150 km.</li>
       </ul>
-      <h3>2. Índice de Explosividade Vulcânica (VEI)</h3>
-      <p>Proposto por Newhall &amp; Self (1982), o <strong>VEI</strong> varia de 0 a 8 numa escala logarítmica para VEI &ge; 2 (cada grau corresponde a um aumento de ~10&times; no volume de tefra ejetada, de &lt; 10<sup>4</sup> m<sup>3</sup> em VEI 0 até &gt; 1 000 km<sup>3</sup> em VEI 8), combinando altura da coluna eruptiva e regime (efusivo havaiano a ultra-pliniano).</p>
+      <h3>2. Índice de Explosividade Vulcânica (VEI) e Simulação de Pluma</h3>
+      <p>Proposto por Newhall &amp; Self (1982), o <strong>VEI</strong> varia de 0 a 8 numa escala logarítmica para VEI &ge; 2 (cada grau corresponde a um aumento de ~10&times; no volume de tefra ejetada). A simulação animada estima a altura da coluna eruptiva (<em>H</em> &asymp; 2,0 &middot; VEI<sup>0,75</sup> + 3 km), a expansão radial da nuvem-guarda-chuva e, para eventos paroxismais (VEI &ge; 5), a onda de pressão atmosférica (~1 100 km/h).</p>
       <h3>3. Códigos de Cor para Aviação (ICAO / USGS)</h3>
       <p><strong>Verde:</strong> estado não eruptivo normal. <strong>Amarelo:</strong> sinais de agitação acima do nível de fundo. <strong>Laranja:</strong> agitação escalada ou erupção em curso sem emissão significativa de cinza vulcânica. <strong>Vermelho:</strong> erupção maior iminente ou em curso com emissão significativa de cinza para a atmosfera.</p>
     `,
@@ -215,14 +220,14 @@ const DICT = {
     layer_faults: "Active faults",
     layer_faults_meta: "GEM Global Active Faults",
     layer_quakes24h: "Earthquakes (past 24h)",
-    layer_quakes24h_meta: "Volcano-tectonic correlation (USGS + IPMA)",
+    layer_quakes24h_meta: "USGS + IPMA + EMSC + GeoNet",
     legend_heading: "Cartographic symbology",
     legend_alert_title: "USGS Aviation & Alert Codes",
     legend_vei_title: "Volcanic Explosivity Index (VEI)",
     legend_tectonic_title: "Tectonic & Seismic Context",
     legend_plates: "Plate boundaries (PB2002)",
     legend_faults: "Active faults (GEM)",
-    legend_quakes: "24h earthquakes (USGS + IPMA)",
+    legend_quakes: "24h earthquakes (USGS + IPMA + EMSC + GeoNet)",
     legend_ref_title: "Spatial reference & sources",
     legend_ref_crs: "Web Mercator (EPSG:3857) · WGS 84 Datum",
     legend_ref_body: "Active basemap: {basemap}. Distances computed geodesically (Haversine, R = 6,371 km).",
@@ -251,6 +256,11 @@ const DICT = {
     detail_link_notice: "USGS Notice ↗",
     detail_link_gvp: "GVP Profile ↗",
     detail_link_eonet: "NASA EONET ↗",
+    plume_sim_title: "Ash plume & tephra dispersion (VEI)",
+    plume_sim_start: "Simulate plume",
+    plume_sim_stop: "Stop simulation",
+    plume_sim_note: "Radial umbrella-cloud expansion and tephra fallout estimated from VEI (Morton–Taylor–Turner / Mastin scaling).",
+    plume_badge_height: "Column ~{km} km",
     plate_select_placeholder: "Select tectonic plate…",
     fault_filter_catalog: "Catalog",
     fault_filter_regime: "Regime",
@@ -295,10 +305,10 @@ const DICT = {
         <li><strong><a href="https://volcanoes.usgs.gov/hans-public/api/" target="_blank" rel="noopener noreferrer">USGS Volcano Hazards Program (HANS API)</a>:</strong> Real-time operational alert levels (<em>Normal, Advisory, Watch, Warning</em>) and ICAO aviation color codes (<em>Green, Yellow, Orange, Red</em>).</li>
         <li><strong><a href="https://eonet.gsfc.nasa.gov/docs/v3" target="_blank" rel="noopener noreferrer">NASA EONET v3</a>:</strong> Active (<code>status=open</code>) and historical (<code>status=closed</code>) global volcanic events cross-linked to Smithsonian GVP.</li>
         <li><strong><a href="https://volcano.si.edu/" target="_blank" rel="noopener noreferrer">Smithsonian Global Volcanism Program (GVP)</a> &amp; Regional Networks (<a href="https://www.ivar.azores.gov.pt/" target="_blank" rel="noopener noreferrer">CIVISA Azores</a> / IGN):</strong> Holocene volcanic systems (past 11,700 years), edifice morphology, tectonic setting, and maximum documented VEI.</li>
-        <li><strong>Tectonic &amp; Seismic Context:</strong> <em>PB2002</em> plate boundaries (Bird, 2003), <em>GEM</em> active faults, and 24-hour seismicity (USGS + IPMA) to quantify nearby volcano-tectonic activity (&lt; 150 km).</li>
+        <li><strong>Multi-Agency Tectonic &amp; Seismic Context:</strong> <em>PB2002</em> plate boundaries (Bird, 2003), <em>GEM</em> active faults, and 24-hour seismicity aggregated from <strong>USGS + IPMA + EMSC-CSEM + GeoNet</strong> (with spatiotemporal deduplication) to quantify nearby volcano-tectonic activity (&lt; 150 km).</li>
       </ul>
-      <h3>2. Volcanic Explosivity Index (VEI)</h3>
-      <p>Defined by Newhall &amp; Self (1982), <strong>VEI</strong> spans 0 to 8 on a logarithmic tephra-volume scale for VEI &ge; 2 (~10&times; ejecta increase per step, from &lt; 10<sup>4</sup> m<sup>3</sup> at VEI 0 to &gt; 1,000 km<sup>3</sup> at VEI 8), combining plume height and eruption style.</p>
+      <h3>2. Volcanic Explosivity Index (VEI) &amp; Plume Simulation</h3>
+      <p>Defined by Newhall &amp; Self (1982), <strong>VEI</strong> spans 0 to 8 on a logarithmic tephra-volume scale for VEI &ge; 2. The animated simulation estimates eruption column height (<em>H</em> &asymp; 2.0 &middot; VEI<sup>0.75</sup> + 3 km), radial umbrella-cloud expansion, and atmospheric pressure waves (~1,100 km/h) for paroxysmal VEI &ge; 5 events.</p>
       <h3>3. Aviation Color Codes (ICAO / USGS)</h3>
       <p><strong>Green:</strong> normal non-eruptive state. <strong>Yellow:</strong> elevated unrest above background. <strong>Orange:</strong> heightened unrest or eruption underway with minor/no volcanic-ash emission. <strong>Red:</strong> major eruption imminent or underway with significant ash emission into the atmosphere.</p>
     `,

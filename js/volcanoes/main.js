@@ -141,6 +141,9 @@ function bootstrap() {
         ' · <a href="https://volcanoes.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS HANS</a>' +
         ' · <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA EONET</a>' +
         ' · <a href="https://volcano.si.edu/" target="_blank" rel="noopener noreferrer">Smithsonian GVP</a>' +
+        ' · <a href="https://www.ipma.pt/pt/geofisica/sismicidade/" target="_blank" rel="noopener noreferrer">IPMA</a>' +
+        ' · <a href="https://www.seismicportal.eu/" target="_blank" rel="noopener noreferrer">EMSC (CC BY 4.0)</a>' +
+        ' · <a href="https://www.geonet.org.nz/" target="_blank" rel="noopener noreferrer">GeoNet</a>' +
         ' · <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener noreferrer">GEM Faults</a></span>'
     })
     .addTo(map);
@@ -221,16 +224,22 @@ function bootstrap() {
     const isSelected = vState.selected?.type === "plate" && vState.selected.id === plateName;
     const isHovered = plateName && plateName === hoveredPlateName;
     if (isSelected) {
-      return { color: "#1dd5e2", weight: 3.8, opacity: 1, dashArray: null, fillOpacity: 0.08, fillColor: "#1dd5e2" };
+      return { color: "#1dd5e2", weight: 3.8, opacity: 1, dashArray: null, fillOpacity: 0 };
     }
     if (isHovered) {
-      return { color: "#1dd5e2", weight: 2.8, opacity: 0.95, dashArray: null, fillOpacity: 0.04, fillColor: "#1dd5e2" };
+      return {
+        color: getEffectivePlateColor(vState.basemap, vState.layerColors.plates),
+        weight: 3.0,
+        opacity: 1,
+        dashArray: "8 4",
+        fillOpacity: 0
+      };
     }
     return {
       color: getEffectivePlateColor(vState.basemap, vState.layerColors.plates),
-      weight: 1.8,
-      dashArray: "6 4",
-      opacity: op,
+      weight: 1.7,
+      dashArray: "6 5",
+      opacity: op * 0.86,
       fillOpacity: 0
     };
   }
@@ -239,8 +248,14 @@ function bootstrap() {
     const op = vState.overlays.faults.opacity;
     const isSelected = vState.selected?.type === "fault" && vState.selected.id === faultId;
     const isHovered = faultId && faultId === hoveredFaultId;
-    if (isSelected) return { color: "#1dd5e2", weight: 4.0, opacity: 1 };
-    if (isHovered) return { color: "#1dd5e2", weight: 3.0, opacity: 0.95 };
+    if (isSelected) return { color: "#1dd5e2", weight: 4.5, opacity: 1 };
+    if (isHovered) {
+      return {
+        color: getEffectiveFaultColor(vState.basemap, vState.layerColors.faults),
+        weight: 3.2,
+        opacity: 1
+      };
+    }
     return {
       color: getEffectiveFaultColor(vState.basemap, vState.layerColors.faults),
       weight: 1.5,
@@ -934,7 +949,7 @@ function bootstrap() {
     container.querySelector("#legend-restart-tutorial-btn")?.addEventListener("click", startTutorial);
   }
 
-  // Detail card refs
+  // Detail card refs & Volcanic Plume Simulation
   const detailCard = document.getElementById("detail-card");
   const detailClose = document.getElementById("detail-close-btn");
   const detailBadge = document.getElementById("detail-mag-badge");
@@ -950,12 +965,99 @@ function bootstrap() {
   const detailM2Label = document.getElementById("detail-metric2-label");
   const detailM2Val = document.getElementById("detail-metric2-val");
   const detailM2Sub = document.getElementById("detail-metric2-sub");
+  const detailPlumeBox = document.getElementById("detail-plume-box");
+  const detailPlumeBadge = document.getElementById("detail-plume-badge");
+  const detailPlumeBtn = document.getElementById("detail-plume-btn");
+  const detailPlumeClock = document.getElementById("detail-plume-clock");
   const detailMetaList = document.getElementById("detail-meta-list");
   const detailRecenter = document.getElementById("detail-recenter-btn");
   const detailSpatialBtn = document.getElementById("detail-spatial-filter-btn");
   const detailNoticeLink = document.getElementById("detail-source-link");
   const detailGvpLink = document.getElementById("detail-alt-link");
   const detailMethodBtn = document.getElementById("detail-methodology-btn");
+
+  const plumeGroup = window.L.layerGroup().addTo(map);
+  let plumeTimer = null;
+
+  function stopPlumeSimulation() {
+    if (plumeTimer) {
+      clearInterval(plumeTimer);
+      plumeTimer = null;
+    }
+    plumeGroup.clearLayers();
+    if (detailPlumeBtn) {
+      detailPlumeBtn.dataset.simulating = "false";
+      detailPlumeBtn.classList.remove("is-active");
+      detailPlumeBtn.textContent = t("plume_sim_start");
+    }
+    if (detailPlumeClock) detailPlumeClock.textContent = "";
+  }
+
+  function startPlumeSimulation(item) {
+    stopPlumeSimulation();
+    if (!item || item.lat == null) return;
+    const vei = Math.max(1, Number(item.maxVei ?? (item.colorCode === "RED" ? 4 : 3)));
+    const colHeightKm = Math.round((2.0 * Math.pow(vei, 0.75) + 3) * 10) / 10;
+    const maxRadiusKm = Math.min(1800, 25 * Math.pow(2.05, vei - 1));
+    const hasShockwave = vei >= 5;
+    let mins = 0;
+
+    if (detailPlumeBtn) {
+      detailPlumeBtn.dataset.simulating = "true";
+      detailPlumeBtn.classList.add("is-active");
+      detailPlumeBtn.textContent = t("plume_sim_stop");
+    }
+
+    const tick = () => {
+      mins = (mins + 15) % 480;
+      const frac = Math.min(1, mins / 360);
+      const rKm = Math.max(8, maxRadiusKm * frac);
+      plumeGroup.clearLayers();
+
+      // Inner proximal tephra / pyroclastic zone
+      window.L.circle([item.lat, item.lon], {
+        radius: Math.max(5000, rKm * 0.25 * 1000),
+        color: "#dc2626",
+        weight: 1.5,
+        fillColor: "#ea580c",
+        fillOpacity: 0.22,
+        interactive: false
+      }).addTo(plumeGroup);
+
+      // Expanding umbrella ash cloud
+      window.L.circle([item.lat, item.lon], {
+        radius: rKm * 1000,
+        color: "#ea580c",
+        weight: 2,
+        dashArray: "6 4",
+        fillColor: "#f59e0b",
+        fillOpacity: 0.12,
+        interactive: false
+      }).addTo(plumeGroup);
+
+      // Atmospheric Lamb/pressure shockwave for paroxysmal VEI >= 5
+      if (hasShockwave) {
+        const waveKm = Math.min(4000, (1100 * mins) / 60);
+        window.L.circle([item.lat, item.lon], {
+          radius: waveKm * 1000,
+          color: "#0284c7",
+          weight: 1.4,
+          dashArray: "3 5",
+          fillOpacity: 0,
+          interactive: false
+        }).addTo(plumeGroup);
+      }
+
+      if (detailPlumeClock) {
+        const hh = String(Math.floor(mins / 60)).padStart(2, "0");
+        const mm = String(mins % 60).padStart(2, "0");
+        detailPlumeClock.textContent = `T+${hh}:${mm} · ~${formatInt(Math.round(rKm))} km`;
+      }
+    };
+
+    tick();
+    plumeTimer = setInterval(tick, 450);
+  }
 
   function addMetaRow(label, value) {
     const li = document.createElement("li");
@@ -970,10 +1072,12 @@ function bootstrap() {
 
   function renderDetail(item) {
     vState.selected = item || null;
+    stopPlumeSimulation();
     restyleVectorLayers();
     renderMarkers();
 
     if (!item) {
+      if (detailPlumeBox) detailPlumeBox.hidden = true;
       detailCard?.classList.remove("is-open");
       detailCard?.setAttribute("aria-hidden", "true");
       document.body.classList.remove("detail-open");
@@ -1083,7 +1187,7 @@ function bootstrap() {
 
       if (detailM1Label) detailM1Label.textContent = t("detail_elev");
       if (detailM1Val) detailM1Val.textContent = item.elev != null ? `${formatInt(item.elev)} m` : "—";
-      if (detailM1Sub) detailM1Sub.textContent = t(`type_${item.type}`) || item.type;
+      if (detailM1Sub) detailM1Sub.textContent = t(`type_${item.rawType || item.type}`) || item.rawType || item.type;
 
       if (detailM2Label) detailM2Label.textContent = t("detail_last_year");
       if (detailM2Val) {
@@ -1099,6 +1203,13 @@ function bootstrap() {
           item.maxVei != null
             ? `VEI ${item.maxVei} · ${t(`vei_${Math.min(7, item.maxVei)}`)}`
             : "—";
+      }
+
+      if (detailPlumeBox) {
+        const vei = Math.max(1, Number(item.maxVei ?? (item.colorCode === "RED" ? 4 : 3)));
+        const colKm = Math.round((2.0 * Math.pow(vei, 0.75) + 3) * 10) / 10;
+        detailPlumeBox.hidden = false;
+        if (detailPlumeBadge) detailPlumeBadge.textContent = t("plume_badge_height", { km: colKm });
       }
 
       if (detailMetaList) {
@@ -1141,12 +1252,24 @@ function bootstrap() {
       }
     }
 
+    if (item.type !== "volcano" && detailPlumeBox) {
+      detailPlumeBox.hidden = true;
+    }
+
     detailCard?.classList.add("is-open");
     detailCard?.setAttribute("aria-hidden", "false");
     document.body.classList.add("detail-open");
   }
 
   detailClose?.addEventListener("click", () => renderDetail(null));
+  detailPlumeBtn?.addEventListener("click", () => {
+    if (!vState.selected || vState.selected.type !== "volcano") return;
+    if (detailPlumeBtn.dataset.simulating === "true") {
+      stopPlumeSimulation();
+    } else {
+      startPlumeSimulation(vState.selected);
+    }
+  });
   detailRecenter?.addEventListener("click", () => {
     if (!vState.selected) return;
     if (vState.selected.bounds) {
