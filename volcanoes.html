@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="styles.css" rel="stylesheet"/>
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+<link href="css/earthquakes.css" rel="stylesheet"/>
+<link href="css/volcanoes.css" rel="stylesheet"/>
+<meta content="Atlas Vulcânico Global em tempo real (USGS HANS + NASA EONET) e catálogo do Holoceno (Smithsonian GVP) — códigos de aviação, escala VEI, placas tectónicas e correlação sísmica 24h." data-i18n-content="volc_meta_description" name="description"/>
+<title data-i18n="volc_meta_title">Atlas Vulcânico Global (USGS + EONET) · Edgar Figueira</title>
+<link data-site-favicon="1" href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<!-- SEO & social metadata -->
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
+<meta name="author" content="Edgar Figueira"/>
+<link rel="canonical" href="https://edgarfigueira.github.io/portfolio/volcanoes.html" data-seo-canonical="1"/>
+<meta property="og:type" content="website" data-seo-og-type="1"/>
+<meta property="og:site_name" content="Edgar Figueira · Scientific Portfolio" data-seo-site-name="1"/>
+<meta property="og:title" content="Atlas Vulcânico Global (USGS + EONET) · Edgar Figueira" data-seo-title="1"/>
+<meta property="og:description" content="Atlas Vulcânico Global em tempo real (USGS HANS + NASA EONET) e catálogo do Holoceno (Smithsonian GVP) — códigos de aviação, escala VEI, placas tectónicas e correlação sísmica 24h." data-seo-description="1"/>
+<meta property="og:url" content="https://edgarfigueira.github.io/portfolio/volcanoes.html" data-seo-url="1"/>
+<meta property="og:locale" content="pt_PT" data-seo-locale="1"/>
+<meta property="og:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-image="1"/>
+<meta property="og:image:alt" content="Edgar Figueira" data-seo-image-alt="1"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Atlas Vulcânico Global (USGS + EONET) · Edgar Figueira" data-seo-twitter-title="1"/>
+<meta name="twitter:description" content="Atlas Vulcânico Global em tempo real (USGS HANS + NASA EONET) e catálogo do Holoceno (Smithsonian GVP) — códigos de aviação, escala VEI, placas tectónicas e correlação sísmica 24h." data-seo-twitter-description="1"/>
+<meta name="twitter:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-twitter-image="1"/>
+<!-- End SEO & social metadata -->
+</head>
+<body>
+<a class="skip-link" data-i18n="skip" href="#main"></a>
+<header class="site-header">
+<nav aria-label="Navegação principal" class="navbar" data-i18n-aria="nav_primary">
+<a class="brand" href="index.html"><span class="brand-mark" data-profile-mark="1">EF</span><span data-profile-name="1">Edgar Figueira</span></a>
+<div class="nav-links" id="navLinks">
+<a data-i18n="nav_home" href="index.html"></a><a data-i18n="nav_works" href="works.html"></a><a data-i18n="nav_research" href="research.html"></a><a aria-current="page" data-i18n="nav_lab" href="lab.html"></a><a data-i18n="nav_atlas" href="atlas.html"></a><a data-i18n="nav_mobility" href="mobility.html"></a><a data-i18n="nav_training" href="training.html"></a><a data-i18n="nav_cv" href="cv.html"></a><a data-i18n="nav_contact" href="contact.html"></a>
+</div>
+<div class="nav-actions">
+<select aria-label="Selecionar idioma" class="lang-select" data-i18n-aria="language_select" id="languageSelect">
+<option value="pt">PT</option>
+<option value="es">ES</option>
+<option value="en">EN</option>
+<option value="de">DE</option>
+<option value="fr">FR</option>
+<option value="it">IT</option>
+<option value="no">NO</option>
+<option value="zh">中文</option></select><button class="icon-btn" data-i18n-aria="theme" id="themeToggle">◐</button><button aria-expanded="false" class="icon-btn menu-btn" data-i18n-aria="menu" id="menuToggle">☰</button>
+</div>
+</nav>
+</header>
+<main id="main">
+<section class="page-hero">
+<div class="shell eq-shell">
+<nav aria-label="Lab" class="lab-subnav">
+<a class="lab-subnav-back" href="lab.html">← <span data-i18n="nav_lab">Lab</span></a>
+<span aria-hidden="true" class="lab-subnav-sep">/</span>
+<div class="lab-subnav-tabs">
+<a data-i18n="nav_terms" href="terminology.html"></a>
+<a data-i18n="nav_ptable" href="periodic-table.html"></a>
+<a data-i18n="nav_earthquakes" href="earthquakes.html"></a>
+<a aria-current="page" data-i18n="nav_volcanoes" href="volcanoes.html"></a>
+</div>
+</nav>
+<div class="kicker" data-i18n="volc_kicker">Vulcanologia · Neotectónica · Cartografia WebGIS</div>
+<h1 data-i18n="lab_volc_title">Atlas Vulcânico Global</h1>
+<p data-i18n="volc_intro">Monitorização cartográfica em tempo real de alertas e erupções vulcânicas (USGS HANS + NASA EONET) e exploração do catálogo global do Holoceno (Smithsonian GVP — Açores, Macaronésia e Anel de Fogo), integrada com fronteiras de placas tectónicas (PB2002), falhas ativas (GEM) e correlação sísmica 24h (USGS + IPMA + EMSC + GeoNet).</p>
+</div>
+</section>
+
+<section class="section eq-page-section">
+<div class="shell eq-shell">
+<div class="eq-scope">
+<div id="eq-stage">
+  <div id="map" role="application" aria-label="Mapa interativo de atividade vulcânica global (USGS HANS + NASA EONET)"></div>
+
+  <!-- Floating Compact Masthead inside #eq-stage -->
+  <header class="masthead">
+    <div class="brand-group">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20L10.5 7l1.5 2.5L13.5 7 20 20H4z" />
+          <path d="M10 4c0-1.2 1-2 2-2s2 .8 2 2" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h2 class="brand-title" data-v-i18n="brand_title">Atlas Vulcânico Global</h2>
+        <span id="brand-subtitle" class="brand-subtitle" data-v-i18n="brand_sub_live">USGS HANS + NASA EONET · Tempo real</span>
+      </div>
+    </div>
+
+    <div class="masthead-actions">
+      <div class="mode-switcher" role="group" aria-label="Modo de exploração">
+        <button id="mode-live-btn" type="button" class="mode-switch-btn" data-mode="live" aria-pressed="true" data-v-i18n="mode_live_short">Atual</button>
+        <button id="mode-hist-btn" type="button" class="mode-switch-btn" data-mode="historical" aria-pressed="false" data-v-i18n="mode_hist_short">Histórico</button>
+      </div>
+
+      <div class="count-pill" aria-live="polite">
+        <span class="count-pill-dot" aria-hidden="true"></span>
+        <span id="count-pill-text">—</span>
+      </div>
+
+      <select id="lang-select" class="lang-select" aria-label="Selecionar idioma">
+        <option value="pt">PT</option>
+        <option value="es">ES</option>
+        <option value="en">EN</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="it">IT</option>
+        <option value="no">NO</option>
+        <option value="zh">中文</option>
+      </select>
+
+      <button id="theme-toggle-btn" type="button" class="btn-icon-header" title="Modo escuro" aria-label="Mudar para modo escuro" aria-pressed="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
+      <button id="eq-fullscreen-btn" type="button" class="btn-icon-header" title="Ecrã inteiro / Vista enquadrada" aria-label="Alternar ecrã inteiro" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+
+      <button id="panel-toggle-btn" type="button" class="btn-panel-toggle" aria-controls="control-sheet" aria-expanded="false" aria-label="Abrir ou fechar painel de controlos">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="14" y2="17" />
+        </svg>
+        <span class="btn-panel-toggle-label" data-v-i18n="controls_label">Controlos</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Cartographic HUD -->
+  <div class="carto-hud">
+    <div class="north-badge" title="Norte geográfico" aria-label="Norte geográfico">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2L16.5 13L12 10.6L7.5 13L12 2Z" fill="#ea580c" />
+        <path d="M12 22L7.5 13L12 15.2L16.5 13L12 22Z" fill="#94a3b8" opacity="0.6" />
+      </svg>
+    </div>
+    <div id="scale-slot"></div>
+    <div id="coords-readout" class="coords-readout" aria-label="Coordenadas WGS 84">22.00° N, 18.00° W</div>
+    <button id="spatial-filter-chip" type="button" class="spatial-filter-chip" hidden></button>
+    <div id="observatory-ticker" class="observatory-ticker" hidden></div>
+  </div>
+
+  <!-- Floating Map Toolbar -->
+  <nav class="map-tools">
+    <div class="map-tools-group map-tools-zoom">
+      <button id="zoom-in-btn" type="button" class="map-tool-btn" title="Aproximar" aria-label="Aproximar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+      <button id="zoom-out-btn" type="button" class="map-tool-btn" title="Afastar" aria-label="Afastar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+    </div>
+
+    <button id="reset-view-btn" type="button" class="map-tool-btn" title="Repor vista global" aria-label="Repor vista global">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3.6 9h16.8M3.6 15h16.8" />
+        <path d="M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18" />
+      </svg>
+    </button>
+
+    <button id="locate-me-button" type="button" class="map-tool-btn" title="Geolocalização" aria-label="Geolocalização" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        <circle cx="12" cy="12" r="7" />
+      </svg>
+    </button>
+
+    <button id="observatory-live-btn" type="button" class="map-tool-btn" title="Modo Observatório em Direto (60s)" aria-label="Modo Observatório em Direto" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+        <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+      </svg>
+    </button>
+
+    <button id="share-view-btn" type="button" class="map-tool-btn" title="Copiar link da vista" aria-label="Copiar link da vista">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </svg>
+    </button>
+
+    <button id="tutorial-restart-btn" type="button" class="map-tool-btn" title="Iniciar ou reiniciar tutorial guiado" aria-label="Iniciar ou reiniciar tutorial guiado">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+        <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Backdrop Scrim -->
+  <div id="sheet-scrim" class="sheet-scrim" aria-hidden="true"></div>
+
+  <!-- Unified Responsive Control Panel -->
+  <aside id="control-sheet" class="control-sheet" data-snap="closed">
+    <div id="sheet-handle" class="sheet-handle-zone" aria-hidden="true">
+      <span class="sheet-handle-bar"></span>
+    </div>
+    <div class="sheet-header">
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn" role="tab" data-tab="filters" data-v-i18n="tab_filters" aria-selected="true">Filtros</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="layers" data-v-i18n="tab_layers" aria-selected="false">Camadas</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="legend" data-v-i18n="tab_legend" aria-selected="false">Legenda</button>
+      </div>
+      <button id="sheet-close-btn" type="button" class="sheet-close-btn" aria-label="Fechar painel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <section class="tab-panel is-active" data-panel="filters" role="tabpanel">
+        <div id="live-filters-wrap">
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-v-i18n="alert_heading">Nível de alerta / Aviação</h3>
+              <div class="section-actions">
+                <button id="alert-select-all" type="button" class="link-btn" data-v-i18n="alert_all">Todos</button>
+                <button id="alert-select-elevated" type="button" class="link-btn" data-v-i18n="alert_elevated">Elevados</button>
+                <button id="focus-macaronesia-btn" type="button" class="link-btn" data-v-i18n="focus_macaronesia">Enquadrar Macaronésia</button>
+              </div>
+            </div>
+            <div id="volc-alert-grid" class="mag-grid"></div>
+          </div>
+        </div>
+
+        <div id="historical-filters-wrap" hidden>
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-v-i18n="hist_search_heading">Pesquisa e Morfologia</h3>
+            </div>
+            <input id="volc-search-input" type="search" class="volc-search-input" data-v-i18n-placeholder="hist_search_placeholder" placeholder="Pesquisar vulcão ou país…" />
+            <div id="volc-type-group" class="period-group" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-v-i18n="hist_vei_heading">VEI máximo mínimo</h3>
+            </div>
+            <div id="volc-vei-group" class="period-group"></div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="feed-status-row">
+            <span id="feed-status-text" data-v-i18n="feed_loading">A carregar dados vulcânicos…</span>
+            <button id="refresh-feed-btn" type="button" class="btn-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" /><polyline points="21 3 21 8 16 8" />
+              </svg>
+              <span data-v-i18n="feed_refresh">Atualizar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="layers" role="tabpanel">
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-v-i18n="basemap_heading">Mapa base</h3>
+          </div>
+          <div id="basemap-grid" class="basemap-grid"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-v-i18n="overlays_heading">Camadas temáticas</h3>
+          </div>
+          <div id="overlay-list" class="layer-list"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="legend" role="tabpanel">
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-v-i18n="legend_heading">Simbologia cartográfica</h3>
+          </div>
+          <div id="carto-legend-container" class="panel-section"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-v-i18n="io_heading">Exportar dados visíveis</h3>
+          </div>
+          <div class="io-grid">
+            <button id="export-geojson-btn" type="button" class="io-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-v-i18n="export_geojson">GeoJSON</span>
+            </button>
+            <button id="export-csv-btn" type="button" class="io-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-v-i18n="export_csv">CSV</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Unified Dismissible Feature Detail Card (exact earthquakes.html DOM structure) -->
+  <article id="detail-card" class="detail-card" aria-hidden="true">
+    <div class="detail-header">
+      <div id="detail-mag-badge" class="detail-mag-badge">
+        <span id="detail-mag-prefix" class="detail-mag-prefix">VEI</span>
+        <span id="detail-mag-value" class="detail-mag-value">—</span>
+      </div>
+      <div class="detail-title-wrap">
+        <h3 id="detail-place" class="detail-place">—</h3>
+        <div id="detail-time-rel" class="detail-time-rel">—</div>
+      </div>
+      <button id="detail-close-btn" type="button" class="detail-close-btn" aria-label="Fechar detalhes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="detail-card-body">
+      <div class="detail-pills-row">
+        <div id="detail-status-pill" class="status-pill">—</div>
+        <span id="detail-source-pill" class="status-pill status-pill--info" hidden>USGS</span>
+      </div>
+      <div class="detail-metrics">
+        <div class="metric-box">
+          <span id="detail-metric1-label" class="metric-label">Altitude</span>
+          <span id="detail-metric1-val" class="metric-val">—</span>
+          <span id="detail-metric1-sub" class="metric-sub">—</span>
+        </div>
+        <div class="metric-box">
+          <span id="detail-metric2-label" class="metric-label">Última erupção</span>
+          <span id="detail-metric2-val" class="metric-val">—</span>
+          <span id="detail-metric2-sub" class="metric-sub">—</span>
+        </div>
+      </div>
+      <div id="detail-plume-box" class="detail-tsunami-box" hidden>
+        <div class="detail-tsunami-head">
+          <span class="detail-tsunami-title" data-v-i18n="plume_sim_title">Dispersão de pluma e cinzas (VEI)</span>
+          <span id="detail-plume-badge" class="status-pill status-pill--info"></span>
+        </div>
+        <div class="detail-tsunami-controls">
+          <button id="detail-plume-btn" type="button" class="btn-secondary detail-tsunami-btn" data-v-i18n="plume_sim_start">Simular pluma</button>
+          <span id="detail-plume-clock" class="mono detail-tsunami-clock"></span>
+        </div>
+        <p id="detail-plume-note" class="detail-tsunami-note" data-v-i18n="plume_sim_note">Expansão radial da nuvem-guarda-chuva e dispersão de tefra estimada segundo a escala VEI.</p>
+      </div>
+      <ul id="detail-meta-list" class="detail-meta-list"></ul>
+      <button id="detail-methodology-btn" type="button" class="detail-method-link" data-v-i18n="detail_how_calc">Como funciona? Ver metodologia, VEI e fontes &rarr;</button>
+      <div id="detail-actions" class="detail-actions">
+        <button id="detail-recenter-btn" type="button" class="btn-secondary" data-v-i18n="detail_recenter">Centrar no mapa</button>
+        <button id="detail-spatial-filter-btn" type="button" class="btn-secondary detail-spatial-btn" hidden></button>
+        <a id="detail-source-link" class="detail-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+        <a id="detail-alt-link" class="btn-secondary detail-alt-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+    </div>
+  </article>
+
+  <!-- Non-blocking ARIA Live Toast Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Entry Mode Selector (Live vs Historical) -->
+  <div id="mode-entry-overlay" class="mode-entry-overlay" role="dialog" aria-modal="true" aria-labelledby="mode-entry-title">
+    <div class="mode-entry-dialog">
+      <div class="mode-entry-header">
+        <h2 id="mode-entry-title" data-v-i18n="mode_entry_title">Escolher modo de observação vulcânica</h2>
+        <p data-v-i18n="mode_entry_sub">Alterna entre monitorização de erupções e alertas em tempo real e exploração do catálogo histórico global. Podes mudar de modo a qualquer momento.</p>
+      </div>
+      <div class="mode-entry-grid">
+        <button id="entry-choose-live" type="button" class="mode-entry-card">
+          <span class="mode-entry-badge mode-entry-badge--live" data-v-i18n="mode_live_badge">TEMPO REAL</span>
+          <strong class="mode-entry-name" data-v-i18n="mode_live_title">Monitorização Atual</strong>
+          <span class="mode-entry-desc" data-v-i18n="mode_live_desc">Alertas oficiais da USGS (HANS) e erupções ativas da NASA EONET, com códigos de aviação, correlação sísmica 24h e placas tectónicas.</span>
+        </button>
+        <button id="entry-choose-hist" type="button" class="mode-entry-card">
+          <span class="mode-entry-badge mode-entry-badge--hist" data-v-i18n="mode_hist_badge">CATÁLOGO GLOBAL</span>
+          <strong class="mode-entry-name" data-v-i18n="mode_hist_title">Exploração Histórica</strong>
+          <span class="mode-entry-desc" data-v-i18n="mode_hist_desc">Vulcões do Holoceno (Açores, Macaronésia, Anel de Fogo) e erupções encerradas EONET, filtráveis por morfologia, VEI e pesquisa.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scientific Methodology, Data & Scales Modal (outside #eq-stage, inside .eq-scope) -->
+<div id="methodology-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+<section id="methodology-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="methodology-title" aria-hidden="true">
+  <div class="modal-header">
+    <h2 id="methodology-title" class="modal-title" data-v-i18n="method_title">Metodologia científica, dados e escalas</h2>
+    <button id="methodology-close-btn" type="button" class="detail-close-btn" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+  <div id="methodology-body" class="modal-body"></div>
+</section>
+
+<!-- Interactive Guided Tutorial Overlay (exact earthquakes.html spotlight + card structure) -->
+<div id="tutorial-root" class="tutorial-root" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-hidden="true" hidden>
+  <div id="tutorial-spotlight" class="tutorial-spotlight" hidden></div>
+  <div class="tutorial-backdrop" aria-hidden="true"></div>
+  <div id="tutorial-card" class="tutorial-card">
+    <div class="tutorial-card-head">
+      <span id="tutorial-step-badge" class="tutorial-step-badge">Passo 1 de 4</span>
+      <button id="tutorial-skip-btn" type="button" class="tutorial-skip-btn" data-v-i18n="tut_skip">Saltar</button>
+    </div>
+    <h3 id="tutorial-title" class="tutorial-title"></h3>
+    <p id="tutorial-desc" class="tutorial-desc"></p>
+    <div class="tutorial-footer">
+      <div id="tutorial-dots" class="tutorial-dots" aria-hidden="true"></div>
+      <div class="tutorial-nav-btns">
+        <button id="tutorial-prev-btn" type="button" class="btn-secondary" data-v-i18n="tut_prev">Anterior</button>
+        <button id="tutorial-next-btn" type="button" class="tutorial-btn-primary" data-v-i18n="tut_next">Seguinte</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="shell eq-shell footer-row">
+<span><span data-i18n="footer"></span> · <span data-current-year=""></span></span>
+<div class="footer-links">
+<a data-i18n="nav_contact" href="contact.html"></a><a data-profile-link="orcid" href="https://orcid.org/0000-0001-9567-1648" rel="noopener" target="_blank">ORCID</a><a data-profile-link="researchgate" href="https://www.researchgate.net/profile/Edgar-Figueira-2" rel="noopener" target="_blank">ResearchGate</a><a data-profile-link="googleScholar" href="https://scholar.google.com/citations?user=lm7kI1sAAAAJ&amp;hl=pt-PT&amp;oi=ao" rel="noopener" target="_blank">Google Scholar</a><a data-profile-link="cegot" href="https://cegot.pt/pt/membros/edgar-junceiro-ramos-carneiro-figueira" rel="noopener" target="_blank">CEGOT</a>
+</div>
+</div>
+</footer>
+<script src="js/data-loader.js"></script>
+<script src="js/app.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="js/volcanoes/main.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c82ca2b2e62241f3a16d0745ad8053ce"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

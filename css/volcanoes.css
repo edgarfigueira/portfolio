@@ -1,0 +1,106 @@
+/* Volcano Observatory extensions on top of css/earthquakes.css */
+
+#eq-stage .volc-marker-wrap {
+  background: transparent;
+  border: 0;
+}
+
+#eq-stage .volc-marker-svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  transition: transform 150ms ease;
+}
+
+#eq-stage .volc-marker-wrap:hover .volc-marker-svg,
+#eq-stage .volc-marker-wrap.is-selected .volc-marker-svg {
+  transform: scale(1.25);
+}
+
+#eq-stage .volc-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 2px solid #dc2626;
+  animation: eqPulseRing 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+#eq-stage .volc-alert-pill--RED,
+#eq-stage .volc-alert-pill--WARNING {
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
+}
+
+#eq-stage .volc-alert-pill--ORANGE,
+#eq-stage .volc-alert-pill--WATCH {
+  background: rgba(234, 88, 12, 0.14);
+  color: #ea580c;
+}
+
+#eq-stage .volc-alert-pill--YELLOW,
+#eq-stage .volc-alert-pill--ADVISORY {
+  background: var(--status-warn-soft);
+  color: var(--status-warn);
+}
+
+#eq-stage .volc-alert-pill--GREEN,
+#eq-stage .volc-alert-pill--NORMAL {
+  background: var(--status-ok-soft);
+  color: var(--status-ok);
+}
+
+#eq-stage .volc-alert-pill--HISTORICAL {
+  background: var(--status-info-soft);
+  color: var(--status-info);
+}
+
+#eq-stage .volc-alert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#eq-stage .volc-alert-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#eq-stage .volc-alert-chip[aria-pressed="true"] {
+  border-color: var(--accent, #ea580c);
+  background: var(--surface-panel-solid);
+  color: var(--ink-primary);
+}
+
+#eq-stage .volc-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+#eq-stage .volc-search-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-panel-solid);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+#eq-stage .volc-vei-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
