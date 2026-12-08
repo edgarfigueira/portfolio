@@ -149,6 +149,8 @@
     </div>
     <div id="scale-slot"></div>
     <div id="coords-readout" class="coords-readout" aria-label="Coordenadas WGS 84">22.00° N, 18.00° W</div>
+    <button id="spatial-filter-chip" type="button" class="spatial-filter-chip" hidden></button>
+    <div id="observatory-ticker" class="observatory-ticker" hidden></div>
   </div>
 
   <!-- Floating Map Toolbar -->
@@ -179,6 +181,13 @@
         <circle cx="12" cy="12" r="3" />
         <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
         <circle cx="12" cy="12" r="7" />
+      </svg>
+    </button>
+
+    <button id="observatory-live-btn" type="button" class="map-tool-btn" title="Modo Observatório em Direto (60s)" aria-label="Modo Observatório em Direto" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+        <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
       </svg>
     </button>
 
@@ -353,6 +362,7 @@
       <button id="detail-methodology-btn" type="button" class="detail-method-link" data-v-i18n="detail_how_calc">Como funciona? Ver metodologia, VEI e fontes &rarr;</button>
       <div id="detail-actions" class="detail-actions">
         <button id="detail-recenter-btn" type="button" class="btn-secondary" data-v-i18n="detail_recenter">Centrar no mapa</button>
+        <button id="detail-spatial-filter-btn" type="button" class="btn-secondary detail-spatial-btn" hidden></button>
         <a id="detail-source-link" class="detail-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
         <a id="detail-alt-link" class="btn-secondary detail-alt-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
       </div>

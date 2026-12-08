@@ -2,11 +2,9 @@
  * Entry point for the Global Volcanic Atlas (volcanoes.html).
  * Strict 1:1 visual, cartographic, and UX parity with earthquakes.html:
  * - Same 6-basemap gallery (.basemap-card + .basemap-thumb + referenceUrl + .basemap-dark)
- * - Same theme controller synced with portfolio #themeToggle (`site-theme`)
- * - Same i18n controller synced with portfolio #languageSelect (`site-language`)
- * - Same layer cards (.layer-item + .toggle-switch + opacity sliders)
- * - Same cartographic legend cards (.legend-card + .carto-meta-box)
- * - Same detail-header & spotlight tutorial positioned relative to target controls
+ * - Interactive PB2002 tectonic plates & GEM active faults (`./data/earthquakes/placas.geojson` & `falhas.geojson`)
+ *   with hover/click selection, color swatches, plate dropdown, fault catalog/regime filters & spatial filter
+ * - Live Observatory 60s auto-refresh + ticker, 24h seismic correlation, and spotlight tutorial
  */
 
 import {
@@ -19,15 +17,24 @@ import {
 } from "./config.js";
 import { fetchHistoricalCatalog, fetchLiveVolcanoes } from "./feeds.js";
 import { initVolcanoI18n, subscribeLang, t } from "./i18n.js";
+import { DATA_URLS, LAYER_SWATCHES } from "../earthquakes/config.js";
 import { initGeolocation } from "../earthquakes/map/geolocation.js";
 import { initSheetController } from "../earthquakes/ui/sheetController.js";
 import { showToast } from "../earthquakes/ui/toast.js";
 import {
+  computeGeometryAreaKm2,
+  computeLineLengthKm,
+  estimateFaultMaxMagnitude,
   formatCoords,
   getActivePalette,
   getEffectiveFaultColor,
   getEffectivePlateColor,
-  haversineKm
+  getFaultRegimeGroup,
+  getSlipTypeInfo,
+  haversineKm,
+  isPointNearLine,
+  pointInGeoJsonPolygon,
+  translatePlateName
 } from "../earthquakes/utils/cartography.js";
 import { escapeHtml, formatInt } from "../earthquakes/utils/format.js";
 import { fetchUnifiedSeismicFeed } from "../earthquakes/utils/seismicFeeds.js";
@@ -44,17 +51,26 @@ const vState = {
   userPickedBasemap: false,
   items: [],
   filtered: [],
-  selected: null,
+  selected: null, // null | { type: "volcano" | "plate" | "fault", id, ... }
   activeAlerts: new Set(["RED", "ORANGE", "YELLOW", "GREEN"]),
   histSearch: "",
   histType: "all",
   histMinVei: 0,
   overlays: {
     volcanoes: { visible: true, opacity: 0.95 },
-    plates: { visible: true, opacity: 0.85 },
-    faults: { visible: false, opacity: 0.85 },
+    plates: { visible: true, opacity: 0.85, loaded: false, loading: false },
+    faults: { visible: false, opacity: 0.85, loaded: false, loading: false },
     quakes24h: { visible: false, opacity: 0.8 }
   },
+  layerColors: {
+    plates: null,
+    faults: null
+  },
+  faultFilters: {
+    catalog: "all",
+    regime: "all"
+  },
+  spatialFilter: null, // null | { type: "plate" | "fault", id, label, features?, coords?, radiusKm? }
   quakes24h: []
 };
 
@@ -62,7 +78,13 @@ function createVolcanoIcon(item, isSelected) {
   const color = ALERT_COLOR_MAP[item.colorCode] || "#ea580c";
   const isPulsing =
     vState.mode === "live" && (item.colorCode === "RED" || item.colorCode === "ORANGE");
-  const size = isSelected ? 26 : item.colorCode === "RED" ? 22 : item.colorCode === "ORANGE" ? 19 : 16;
+  const size = isSelected
+    ? 26
+    : item.colorCode === "RED"
+      ? 22
+      : item.colorCode === "ORANGE"
+        ? 19
+        : 16;
   const op = vState.overlays.volcanoes.opacity;
   const pulseHtml = isPulsing
     ? `<span class="volc-pulse-ring" style="border-color:${color}"></span>`
@@ -158,6 +180,9 @@ function bootstrap() {
     p.style.zIndex = String(z);
   }
 
+  const platesRenderer = window.L.svg({ pane: "platesPane", padding: 0.5 });
+  const faultsRenderer = window.L.canvas({ pane: "faultsPane", padding: 0.5, tolerance: 12 });
+
   // Basemap manager (exact 6 Esri/OpenTopoMap/OSM basemaps + reference labels)
   const tileLayers = {};
   let currentTileLayer = null;
@@ -185,27 +210,51 @@ function bootstrap() {
   const quakesGroup = window.L.layerGroup();
   const volcanoGroup = window.L.layerGroup().addTo(map);
 
-  let platesGeoLayer = null;
-  let faultsGeoLayer = null;
+  const plateGroupsByName = new Map();
+  const faultLayersById = new Map();
+  const faultCatalogs = new Set();
+  let hoveredPlateName = null;
+  let hoveredFaultId = null;
+
+  function getPlateStyle(plateName) {
+    const op = vState.overlays.plates.opacity;
+    const isSelected = vState.selected?.type === "plate" && vState.selected.id === plateName;
+    const isHovered = plateName && plateName === hoveredPlateName;
+    if (isSelected) {
+      return { color: "#1dd5e2", weight: 3.8, opacity: 1, dashArray: null, fillOpacity: 0.08, fillColor: "#1dd5e2" };
+    }
+    if (isHovered) {
+      return { color: "#1dd5e2", weight: 2.8, opacity: 0.95, dashArray: null, fillOpacity: 0.04, fillColor: "#1dd5e2" };
+    }
+    return {
+      color: getEffectivePlateColor(vState.basemap, vState.layerColors.plates),
+      weight: 1.8,
+      dashArray: "6 4",
+      opacity: op,
+      fillOpacity: 0
+    };
+  }
+
+  function getFaultStyle(faultId) {
+    const op = vState.overlays.faults.opacity;
+    const isSelected = vState.selected?.type === "fault" && vState.selected.id === faultId;
+    const isHovered = faultId && faultId === hoveredFaultId;
+    if (isSelected) return { color: "#1dd5e2", weight: 4.0, opacity: 1 };
+    if (isHovered) return { color: "#1dd5e2", weight: 3.0, opacity: 0.95 };
+    return {
+      color: getEffectiveFaultColor(vState.basemap, vState.layerColors.faults),
+      weight: 1.5,
+      opacity: op
+    };
+  }
 
   function restyleVectorLayers() {
-    const plateCol = getEffectivePlateColor(vState.basemap, null);
-    const faultCol = getEffectiveFaultColor(vState.basemap, null);
-    if (platesGeoLayer) {
-      platesGeoLayer.setStyle({
-        color: plateCol,
-        weight: 1.8,
-        dashArray: "6 4",
-        opacity: vState.overlays.plates.opacity,
-        fillOpacity: 0
-      });
+    for (const [name, entry] of plateGroupsByName.entries()) {
+      const style = getPlateStyle(name);
+      for (const lyr of entry.layers) lyr.setStyle(style);
     }
-    if (faultsGeoLayer) {
-      faultsGeoLayer.setStyle({
-        color: faultCol,
-        weight: 1.3,
-        opacity: vState.overlays.faults.opacity
-      });
+    for (const [fid, lyr] of faultLayersById.entries()) {
+      lyr.setStyle(getFaultStyle(fid));
     }
   }
 
@@ -224,6 +273,7 @@ function bootstrap() {
 
     restyleVectorLayers();
     renderBasemaps();
+    renderOverlays();
     renderLegend();
   }
 
@@ -288,45 +338,168 @@ function bootstrap() {
   syncThemeButton(initTheme);
   setBasemap(initTheme === "dark" ? "dark" : "light");
 
-  // Thematic Vector & Seismic Overlays
-  let platesLoaded = false;
-  let faultsLoaded = false;
-  let quakesLoaded = false;
+  // Interactive Tectonic Plates (PB2002: ./data/earthquakes/placas.geojson)
+  function selectPlateByName(plateName) {
+    const entry = plateGroupsByName.get(plateName);
+    if (!entry) return;
+    const areaKm2 = entry.features.reduce(
+      (sum, f) => sum + computeGeometryAreaKm2(f.geometry),
+      0
+    );
+    const bounds = window.L.featureGroup(entry.layers).getBounds();
+    renderDetail({
+      type: "plate",
+      id: plateName,
+      features: entry.features,
+      bounds,
+      areaKm2
+    });
+  }
 
   async function ensurePlates() {
-    if (platesLoaded) return;
-    platesLoaded = true;
+    if (vState.overlays.plates.loaded || vState.overlays.plates.loading) return;
+    vState.overlays.plates.loading = true;
+    renderOverlays();
     try {
-      const res = await fetch("data/earthquakes/plates.json");
-      if (!res.ok) return;
+      const res = await fetch(DATA_URLS.plates);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const geojson = await res.json();
-      platesGeoLayer = window.L.geoJSON(geojson, {
+      platesGroup.clearLayers();
+      plateGroupsByName.clear();
+
+      window.L.geoJSON(geojson, {
         pane: "platesPane",
-        interactive: false
+        renderer: platesRenderer,
+        style: (feat) => getPlateStyle(feat?.properties?.PlateName),
+        onEachFeature: (feat, lyr) => {
+          const name = feat?.properties?.PlateName || "Unknown";
+          if (!plateGroupsByName.has(name)) {
+            plateGroupsByName.set(name, { features: [], layers: [] });
+          }
+          const entry = plateGroupsByName.get(name);
+          entry.features.push(feat);
+          entry.layers.push(lyr);
+
+          lyr.bindTooltip(translatePlateName(name), {
+            sticky: true,
+            className: "geo-tooltip"
+          });
+          lyr.on("mouseover", () => {
+            hoveredPlateName = name;
+            restyleVectorLayers();
+          });
+          lyr.on("mouseout", () => {
+            if (hoveredPlateName === name) hoveredPlateName = null;
+            restyleVectorLayers();
+          });
+          lyr.on("click", (e) => {
+            window.L.DomEvent.stopPropagation(e);
+            selectPlateByName(name);
+          });
+        }
       }).addTo(platesGroup);
-      restyleVectorLayers();
-    } catch {
-      /* ignore */
+
+      vState.overlays.plates.loaded = true;
+    } catch (err) {
+      console.error("Plates fetch error:", err);
+    } finally {
+      vState.overlays.plates.loading = false;
+      renderOverlays();
     }
+  }
+
+  // Interactive Geological Faults (GEM: ./data/earthquakes/falhas.geojson)
+  let faultsGeoJson = null;
+
+  function renderFaultsLayer() {
+    if (!faultsGeoJson) return;
+    faultsGroup.clearLayers();
+    faultLayersById.clear();
+
+    const catFilter = vState.faultFilters.catalog;
+    const regFilter = vState.faultFilters.regime;
+
+    const filteredFeatures = (faultsGeoJson.features || []).filter((f) => {
+      const p = f.properties || {};
+      if (catFilter !== "all" && String(p.catalog_na || "").trim() !== catFilter) {
+        return false;
+      }
+      if (regFilter !== "all" && getFaultRegimeGroup(p.slip_type) !== regFilter) {
+        return false;
+      }
+      return true;
+    });
+
+    window.L.geoJSON(
+      { type: "FeatureCollection", features: filteredFeatures },
+      {
+        pane: "faultsPane",
+        renderer: faultsRenderer,
+        style: (feat) => {
+          const fid = String(
+            feat?.properties?.catalog_id || feat?.properties?.name || Math.random()
+          );
+          return getFaultStyle(fid);
+        },
+        onEachFeature: (feat, lyr) => {
+          const p = feat.properties || {};
+          const fid = String(p.catalog_id || p.name || Math.random());
+          const faultName = String(p.name || "").trim() || fid;
+          faultLayersById.set(fid, lyr);
+
+          lyr.bindTooltip(escapeHtml(faultName), {
+            sticky: true,
+            className: "geo-tooltip"
+          });
+          lyr.on("mouseover", () => {
+            hoveredFaultId = fid;
+            restyleVectorLayers();
+          });
+          lyr.on("mouseout", () => {
+            if (hoveredFaultId === fid) hoveredFaultId = null;
+            restyleVectorLayers();
+          });
+          lyr.on("click", (e) => {
+            window.L.DomEvent.stopPropagation(e);
+            const lengthKm = computeLineLengthKm(feat.geometry?.coordinates || []);
+            renderDetail({
+              type: "fault",
+              id: fid,
+              feature: feat,
+              lengthKm,
+              bounds: lyr.getBounds()
+            });
+          });
+        }
+      }
+    ).addTo(faultsGroup);
   }
 
   async function ensureFaults() {
-    if (faultsLoaded) return;
-    faultsLoaded = true;
+    if (vState.overlays.faults.loaded || vState.overlays.faults.loading) return;
+    vState.overlays.faults.loading = true;
+    renderOverlays();
     try {
-      const res = await fetch("data/earthquakes/faults.json");
-      if (!res.ok) return;
-      const geojson = await res.json();
-      faultsGeoLayer = window.L.geoJSON(geojson, {
-        pane: "faultsPane",
-        renderer: window.L.canvas({ pane: "faultsPane" }),
-        interactive: false
-      }).addTo(faultsGroup);
-      restyleVectorLayers();
-    } catch {
-      /* ignore */
+      const res = await fetch(DATA_URLS.faults);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      faultsGeoJson = await res.json();
+      faultCatalogs.clear();
+      for (const f of faultsGeoJson.features || []) {
+        const c = String(f?.properties?.catalog_na || "").trim();
+        if (c) faultCatalogs.add(c);
+      }
+      renderFaultsLayer();
+      vState.overlays.faults.loaded = true;
+    } catch (err) {
+      console.error("Faults fetch error:", err);
+    } finally {
+      vState.overlays.faults.loading = false;
+      renderOverlays();
     }
   }
+
+  // 24h Seismic Correlation Overlay
+  let quakesLoaded = false;
 
   function renderQuakes24hLayer() {
     quakesGroup.clearLayers();
@@ -356,14 +529,13 @@ function bootstrap() {
       const res = await fetchUnifiedSeismicFeed({ feedKey: "day" });
       vState.quakes24h = Array.isArray(res?.geojson?.features) ? res.geojson.features : [];
       renderQuakes24hLayer();
-      if (vState.selected) renderDetail(vState.selected);
+      if (vState.selected?.type === "volcano") renderDetail(vState.selected);
     } catch {
       /* ignore */
     }
   }
 
   ensurePlates();
-  // Silently preload 24h quakes in background so volcano detail card always shows nearby seismic count
   ensureQuakes24h();
 
   const sheetController = initSheetController({
@@ -383,7 +555,7 @@ function bootstrap() {
   const locateBtn = document.getElementById("locate-me-button");
   if (locateBtn) initGeolocation(map, locateBtn);
 
-  // Basemap Gallery UI (exact .basemap-card + .basemap-thumb design from layerPanel.js)
+  // Basemap Gallery UI (exact .basemap-card + .basemap-thumb design)
   function renderBasemaps() {
     const basemapGrid = document.getElementById("basemap-grid");
     if (!basemapGrid) return;
@@ -408,7 +580,36 @@ function bootstrap() {
     }
   }
 
-  // Thematic Overlays UI (exact .layer-item + .toggle-switch + opacity slider design)
+  function buildLineColorControl({ swatches, currentCustom, onPick, onReset }) {
+    const row = document.createElement("div");
+    row.className = "layer-color-row";
+
+    const swatchWrap = document.createElement("div");
+    swatchWrap.className = "color-swatches";
+    for (const hex of swatches) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "color-swatch-btn";
+      btn.style.backgroundColor = hex;
+      btn.title = hex;
+      if (currentCustom && currentCustom.toLowerCase() === hex.toLowerCase()) {
+        btn.classList.add("is-selected");
+      }
+      btn.addEventListener("click", () => onPick(hex));
+      swatchWrap.appendChild(btn);
+    }
+
+    const autoBtn = document.createElement("button");
+    autoBtn.type = "button";
+    autoBtn.className = `color-auto-btn${!currentCustom ? " is-active" : ""}`;
+    autoBtn.textContent = t("layer_color_auto");
+    autoBtn.addEventListener("click", onReset);
+
+    row.append(swatchWrap, autoBtn);
+    return row;
+  }
+
+  // Thematic Overlays UI (exact .layer-item + swatches + plate dropdown + fault filters)
   function renderOverlays() {
     const overlayList = document.getElementById("overlay-list");
     if (!overlayList) return;
@@ -438,7 +639,7 @@ function bootstrap() {
 
       const metaEl = document.createElement("span");
       metaEl.className = "layer-meta";
-      metaEl.textContent = t(`layer_${key}_meta`);
+      metaEl.textContent = cfg.loading ? "…" : t(`layer_${key}_meta`);
 
       titleStack.append(nameEl, metaEl);
       labelGroup.appendChild(titleStack);
@@ -450,6 +651,7 @@ function bootstrap() {
       checkbox.type = "checkbox";
       checkbox.id = inputId;
       checkbox.checked = cfg.visible;
+      checkbox.disabled = Boolean(cfg.loading);
       checkbox.addEventListener("change", () => {
         cfg.visible = checkbox.checked;
         if (key === "volcanoes") renderMarkers();
@@ -482,7 +684,7 @@ function bootstrap() {
       head.append(labelGroup, switchWrap);
       item.appendChild(head);
 
-      if (cfg.visible) {
+      if (cfg.visible && !cfg.loading) {
         const row = document.createElement("div");
         row.className = "layer-opacity-row";
 
@@ -513,21 +715,137 @@ function bootstrap() {
 
         row.append(lbl, range, valEl);
         item.appendChild(row);
+
+        if (key === "plates") {
+          item.appendChild(
+            buildLineColorControl({
+              swatches: LAYER_SWATCHES.plates,
+              currentCustom: vState.layerColors.plates,
+              onPick: (hex) => {
+                vState.layerColors.plates = hex;
+                restyleVectorLayers();
+                renderOverlays();
+                renderLegend();
+              },
+              onReset: () => {
+                vState.layerColors.plates = null;
+                restyleVectorLayers();
+                renderOverlays();
+                renderLegend();
+              }
+            })
+          );
+
+          if (cfg.loaded && plateGroupsByName.size > 0) {
+            const plateRow = document.createElement("div");
+            plateRow.className = "layer-select-row";
+            const plateSel = document.createElement("select");
+            plateSel.className = "layer-select";
+            plateSel.setAttribute("aria-label", t("plate_select_placeholder"));
+
+            const defOpt = document.createElement("option");
+            defOpt.value = "";
+            defOpt.textContent = t("plate_select_placeholder");
+            plateSel.appendChild(defOpt);
+
+            const sortedPlates = Array.from(plateGroupsByName.keys())
+              .map((id) => ({ id, label: translatePlateName(id) }))
+              .sort((a, b) => a.label.localeCompare(b.label));
+            const activePlateId = vState.selected?.type === "plate" ? vState.selected.id : "";
+            for (const opt of sortedPlates) {
+              const o = document.createElement("option");
+              o.value = opt.id;
+              o.textContent = opt.label;
+              if (opt.id === activePlateId) o.selected = true;
+              plateSel.appendChild(o);
+            }
+            plateSel.addEventListener("change", (e) => {
+              if (e.target.value) selectPlateByName(e.target.value);
+            });
+            plateRow.appendChild(plateSel);
+            item.appendChild(plateRow);
+          }
+        } else if (key === "faults") {
+          item.appendChild(
+            buildLineColorControl({
+              swatches: LAYER_SWATCHES.faults,
+              currentCustom: vState.layerColors.faults,
+              onPick: (hex) => {
+                vState.layerColors.faults = hex;
+                restyleVectorLayers();
+                renderOverlays();
+                renderLegend();
+              },
+              onReset: () => {
+                vState.layerColors.faults = null;
+                restyleVectorLayers();
+                renderOverlays();
+                renderLegend();
+              }
+            })
+          );
+
+          if (cfg.loaded) {
+            const filterRow = document.createElement("div");
+            filterRow.className = "layer-select-row layer-select-row--split";
+
+            const catSel = document.createElement("select");
+            catSel.className = "layer-select";
+            const catAll = document.createElement("option");
+            catAll.value = "all";
+            catAll.textContent = `${t("fault_filter_catalog")}: ${t("fault_filter_all")}`;
+            catSel.appendChild(catAll);
+            for (const c of Array.from(faultCatalogs).sort()) {
+              const o = document.createElement("option");
+              o.value = c;
+              o.textContent = c;
+              if (vState.faultFilters.catalog === c) o.selected = true;
+              catSel.appendChild(o);
+            }
+            catSel.addEventListener("change", (e) => {
+              vState.faultFilters.catalog = e.target.value;
+              renderFaultsLayer();
+            });
+
+            const regSel = document.createElement("select");
+            regSel.className = "layer-select";
+            for (const r of [
+              { id: "all", label: `${t("fault_filter_regime")}: ${t("fault_filter_all")}` },
+              { id: "reverse", label: t("fault_regime_reverse") },
+              { id: "normal", label: t("fault_regime_normal") },
+              { id: "strike-slip", label: t("fault_regime_strike") },
+              { id: "oblique", label: t("fault_regime_oblique") }
+            ]) {
+              const o = document.createElement("option");
+              o.value = r.id;
+              o.textContent = r.label;
+              if (vState.faultFilters.regime === r.id) o.selected = true;
+              regSel.appendChild(o);
+            }
+            regSel.addEventListener("change", (e) => {
+              vState.faultFilters.regime = e.target.value;
+              renderFaultsLayer();
+            });
+
+            filterRow.append(catSel, regSel);
+            item.appendChild(filterRow);
+          }
+        }
       }
 
       overlayList.appendChild(item);
     }
   }
 
-  // Cartographic Legend UI (exact .legend-card + .carto-meta-box design from legend.js)
+  // Cartographic Legend UI
   function renderLegend() {
     const container = document.getElementById("carto-legend-container");
     if (!container) return;
     const bm = BASEMAPS[vState.basemap] || BASEMAPS.light;
     const bmLabel = t(`basemap_${bm.id}`);
     const palette = getActivePalette(vState.basemap);
-    const plateCol = getEffectivePlateColor(vState.basemap, null);
-    const faultCol = getEffectiveFaultColor(vState.basemap, null);
+    const plateCol = getEffectivePlateColor(vState.basemap, vState.layerColors.plates);
+    const faultCol = getEffectiveFaultColor(vState.basemap, vState.layerColors.faults);
 
     const alertRows = ALERT_TIERS.map(
       (tier) => `
@@ -616,7 +934,7 @@ function bootstrap() {
     container.querySelector("#legend-restart-tutorial-btn")?.addEventListener("click", startTutorial);
   }
 
-  // Detail card refs (exact earthquakes detail-header structure)
+  // Detail card refs
   const detailCard = document.getElementById("detail-card");
   const detailClose = document.getElementById("detail-close-btn");
   const detailBadge = document.getElementById("detail-mag-badge");
@@ -634,6 +952,7 @@ function bootstrap() {
   const detailM2Sub = document.getElementById("detail-metric2-sub");
   const detailMetaList = document.getElementById("detail-meta-list");
   const detailRecenter = document.getElementById("detail-recenter-btn");
+  const detailSpatialBtn = document.getElementById("detail-spatial-filter-btn");
   const detailNoticeLink = document.getElementById("detail-source-link");
   const detailGvpLink = document.getElementById("detail-alt-link");
   const detailMethodBtn = document.getElementById("detail-methodology-btn");
@@ -651,6 +970,7 @@ function bootstrap() {
 
   function renderDetail(item) {
     vState.selected = item || null;
+    restyleVectorLayers();
     renderMarkers();
 
     if (!item) {
@@ -664,82 +984,160 @@ function bootstrap() {
       sheetController.close();
     }
 
-    const color = ALERT_COLOR_MAP[item.colorCode] || "#ea580c";
-    if (detailBadge) {
-      detailBadge.style.backgroundColor = color;
-      detailBadge.style.color = item.colorCode === "YELLOW" ? "#141923" : "#ffffff";
-    }
-    if (detailPrefix) detailPrefix.textContent = "VEI";
-    if (detailVal) detailVal.textContent = item.maxVei != null ? String(item.maxVei) : "—";
-    if (detailPlace) detailPlace.textContent = item.name;
-    if (detailTime) detailTime.textContent = item.country || "Global";
-
-    if (detailAlertPill) {
-      detailAlertPill.className = `status-pill volc-alert-pill--${item.colorCode}`;
-      detailAlertPill.textContent =
-        vState.mode === "historical"
-          ? t("alert_HISTORICAL")
-          : t(`alert_${item.colorCode}`) || `${item.colorCode} · ${item.alertLevel}`;
-    }
-    if (detailSourcePill) {
-      detailSourcePill.textContent = item.source;
-      detailSourcePill.hidden = false;
-    }
-
-    if (detailM1Label) detailM1Label.textContent = t("detail_elev");
-    if (detailM1Val) detailM1Val.textContent = item.elev != null ? `${formatInt(item.elev)} m` : "—";
-    if (detailM1Sub) detailM1Sub.textContent = t(`type_${item.type}`) || item.type;
-
-    if (detailM2Label) detailM2Label.textContent = t("detail_last_year");
-    if (detailM2Val) {
-      detailM2Val.textContent =
-        item.lastYear != null
-          ? item.lastYear < 0
-            ? `${Math.abs(item.lastYear)} BCE`
-            : String(item.lastYear)
-          : "—";
-    }
-    if (detailM2Sub) {
-      detailM2Sub.textContent =
-        item.maxVei != null ? `VEI ${item.maxVei} · ${t(`vei_${Math.min(7, item.maxVei)}`)}` : "—";
-    }
-
-    if (detailMetaList) {
-      detailMetaList.innerHTML = "";
-      addMetaRow(t("detail_coords"), formatCoords(item.lat, item.lon));
-      addMetaRow(t("detail_setting"), t(`setting_${item.setting}`) || item.setting);
-      addMetaRow(t("detail_obs"), item.observatory || item.source);
-
-      if (vState.quakes24h.length > 0) {
-        const nearby = vState.quakes24h.filter((q) => {
-          const [qlng, qlat] = q.geometry?.coordinates || [];
-          return Number.isFinite(qlat) && haversineKm(item.lat, item.lon, qlat, qlng) <= 150;
-        }).length;
-        addMetaRow(t("detail_nearby_quakes"), formatInt(nearby));
+    if (item.type === "plate") {
+      const pCol = getEffectivePlateColor(vState.basemap, vState.layerColors.plates);
+      if (detailBadge) {
+        detailBadge.style.backgroundColor = pCol;
+        detailBadge.style.color = "#ffffff";
       }
-    }
+      if (detailPrefix) detailPrefix.textContent = "PB2002";
+      if (detailVal) detailVal.textContent = "◈";
+      if (detailPlace) detailPlace.textContent = translatePlateName(item.id);
+      if (detailTime) detailTime.textContent = item.id;
 
-    if (detailNoticeLink) {
-      const primaryUrl = item.noticeUrl || item.eonetUrl || item.gvpUrl;
-      if (primaryUrl) {
-        detailNoticeLink.href = primaryUrl;
-        detailNoticeLink.textContent = item.noticeUrl
-          ? t("detail_link_notice")
-          : item.eonetUrl
-            ? t("detail_link_eonet")
-            : t("detail_link_gvp");
-        detailNoticeLink.hidden = false;
-      } else {
-        detailNoticeLink.hidden = true;
+      const volcsOnPlate = vState.items.filter((v) =>
+        item.features.some((pf) => pointInGeoJsonPolygon(v.lon, v.lat, pf.geometry))
+      ).length;
+
+      if (detailAlertPill) {
+        detailAlertPill.className = "status-pill status-pill--info";
+        detailAlertPill.textContent = `${t("detail_plate_volcs")}: ${formatInt(volcsOnPlate)}`;
       }
-    }
-    if (detailGvpLink) {
-      if (item.gvpUrl && (item.noticeUrl || item.eonetUrl)) {
-        detailGvpLink.href = item.gvpUrl;
-        detailGvpLink.textContent = t("detail_link_gvp");
-        detailGvpLink.hidden = false;
-      } else {
-        detailGvpLink.hidden = true;
+      if (detailSourcePill) detailSourcePill.hidden = true;
+      if (detailM1Label) detailM1Label.textContent = t("detail_plate_area");
+      if (detailM1Val) detailM1Val.textContent = `${formatInt(Math.round(item.areaKm2 / 1e6 * 10) / 10)} M km²`;
+      if (detailM1Sub) detailM1Sub.textContent = "WGS 84";
+      if (detailM2Label) detailM2Label.textContent = t("detail_plate_volcs");
+      if (detailM2Val) detailM2Val.textContent = formatInt(volcsOnPlate);
+      if (detailM2Sub) detailM2Sub.textContent = vState.mode === "live" ? t("mode_live_short") : t("mode_hist_short");
+      if (detailMetaList) detailMetaList.innerHTML = "";
+      if (detailNoticeLink) detailNoticeLink.hidden = true;
+      if (detailGvpLink) detailGvpLink.hidden = true;
+      if (detailSpatialBtn) {
+        const isFiltered =
+          vState.spatialFilter?.type === "plate" && vState.spatialFilter.id === item.id;
+        detailSpatialBtn.hidden = false;
+        detailSpatialBtn.classList.toggle("is-active", isFiltered);
+        detailSpatialBtn.textContent = isFiltered ? t("detail_plate_clear") : t("detail_plate_filter");
+      }
+    } else if (item.type === "fault") {
+      const fCol = getEffectiveFaultColor(vState.basemap, vState.layerColors.faults);
+      const p = item.feature?.properties || {};
+      const slipInfo = getSlipTypeInfo(String(p.slip_type || "").trim());
+      const wc = estimateFaultMaxMagnitude(item.lengthKm, p.slip_type);
+      const coords = item.feature?.geometry?.coordinates || [];
+      const nearbyVolcs = vState.items.filter((v) => isPointNearLine(v.lon, v.lat, coords, 150)).length;
+
+      if (detailBadge) {
+        detailBadge.style.backgroundColor = fCol;
+        detailBadge.style.color = "#ffffff";
+      }
+      if (detailPrefix) detailPrefix.textContent = "GEM";
+      if (detailVal) detailVal.textContent = "╱";
+      if (detailPlace) detailPlace.textContent = String(p.name || "").trim() || item.id;
+      if (detailTime) detailTime.textContent = String(p.catalog_na || "GEM Faults");
+      if (detailAlertPill) {
+        detailAlertPill.className = "status-pill status-pill--info";
+        detailAlertPill.textContent = slipInfo.label;
+      }
+      if (detailSourcePill) detailSourcePill.hidden = true;
+      if (detailM1Label) detailM1Label.textContent = t("detail_fault_len");
+      if (detailM1Val) detailM1Val.textContent = `${formatInt(Math.round(item.lengthKm))} km`;
+      if (detailM1Sub) detailM1Sub.textContent = wc ? `Mmax ~${wc.mMax.toFixed(1)}` : "—";
+      if (detailM2Label) detailM2Label.textContent = t("detail_fault_volcs");
+      if (detailM2Val) detailM2Val.textContent = formatInt(nearbyVolcs);
+      if (detailM2Sub) detailM2Sub.textContent = "< 150 km";
+      if (detailMetaList) detailMetaList.innerHTML = "";
+      if (detailNoticeLink) detailNoticeLink.hidden = true;
+      if (detailGvpLink) detailGvpLink.hidden = true;
+      if (detailSpatialBtn) {
+        const isFiltered =
+          vState.spatialFilter?.type === "fault" && vState.spatialFilter.id === item.id;
+        detailSpatialBtn.hidden = false;
+        detailSpatialBtn.classList.toggle("is-active", isFiltered);
+        detailSpatialBtn.textContent = isFiltered ? t("detail_fault_clear") : t("detail_fault_filter");
+      }
+    } else {
+      if (detailSpatialBtn) detailSpatialBtn.hidden = true;
+      const color = ALERT_COLOR_MAP[item.colorCode] || "#ea580c";
+      if (detailBadge) {
+        detailBadge.style.backgroundColor = color;
+        detailBadge.style.color = item.colorCode === "YELLOW" ? "#141923" : "#ffffff";
+      }
+      if (detailPrefix) detailPrefix.textContent = "VEI";
+      if (detailVal) detailVal.textContent = item.maxVei != null ? String(item.maxVei) : "—";
+      if (detailPlace) detailPlace.textContent = item.name;
+      if (detailTime) detailTime.textContent = item.country || "Global";
+
+      if (detailAlertPill) {
+        detailAlertPill.className = `status-pill volc-alert-pill--${item.colorCode}`;
+        detailAlertPill.textContent =
+          vState.mode === "historical"
+            ? t("alert_HISTORICAL")
+            : t(`alert_${item.colorCode}`) || `${item.colorCode} · ${item.alertLevel}`;
+      }
+      if (detailSourcePill) {
+        detailSourcePill.textContent = item.source;
+        detailSourcePill.hidden = false;
+      }
+
+      if (detailM1Label) detailM1Label.textContent = t("detail_elev");
+      if (detailM1Val) detailM1Val.textContent = item.elev != null ? `${formatInt(item.elev)} m` : "—";
+      if (detailM1Sub) detailM1Sub.textContent = t(`type_${item.type}`) || item.type;
+
+      if (detailM2Label) detailM2Label.textContent = t("detail_last_year");
+      if (detailM2Val) {
+        detailM2Val.textContent =
+          item.lastYear != null
+            ? item.lastYear < 0
+              ? `${Math.abs(item.lastYear)} BCE`
+              : String(item.lastYear)
+            : "—";
+      }
+      if (detailM2Sub) {
+        detailM2Sub.textContent =
+          item.maxVei != null
+            ? `VEI ${item.maxVei} · ${t(`vei_${Math.min(7, item.maxVei)}`)}`
+            : "—";
+      }
+
+      if (detailMetaList) {
+        detailMetaList.innerHTML = "";
+        addMetaRow(t("detail_coords"), formatCoords(item.lat, item.lon));
+        addMetaRow(t("detail_setting"), t(`setting_${item.setting}`) || item.setting);
+        addMetaRow(t("detail_obs"), item.observatory || item.source);
+
+        if (vState.quakes24h.length > 0) {
+          const nearby = vState.quakes24h.filter((q) => {
+            const [qlng, qlat] = q.geometry?.coordinates || [];
+            return Number.isFinite(qlat) && haversineKm(item.lat, item.lon, qlat, qlng) <= 150;
+          }).length;
+          addMetaRow(t("detail_nearby_quakes"), formatInt(nearby));
+        }
+      }
+
+      if (detailNoticeLink) {
+        const primaryUrl = item.noticeUrl || item.eonetUrl || item.gvpUrl;
+        if (primaryUrl) {
+          detailNoticeLink.href = primaryUrl;
+          detailNoticeLink.textContent = item.noticeUrl
+            ? t("detail_link_notice")
+            : item.eonetUrl
+              ? t("detail_link_eonet")
+              : t("detail_link_gvp");
+          detailNoticeLink.hidden = false;
+        } else {
+          detailNoticeLink.hidden = true;
+        }
+      }
+      if (detailGvpLink) {
+        if (item.gvpUrl && (item.noticeUrl || item.eonetUrl)) {
+          detailGvpLink.href = item.gvpUrl;
+          detailGvpLink.textContent = t("detail_link_gvp");
+          detailGvpLink.hidden = false;
+        } else {
+          detailGvpLink.hidden = true;
+        }
       }
     }
 
@@ -750,11 +1148,58 @@ function bootstrap() {
 
   detailClose?.addEventListener("click", () => renderDetail(null));
   detailRecenter?.addEventListener("click", () => {
-    if (vState.selected) {
+    if (!vState.selected) return;
+    if (vState.selected.bounds) {
+      map.flyToBounds(vState.selected.bounds, { padding: [36, 36], duration: 0.75 });
+    } else if (vState.selected.lat != null) {
       map.flyTo([vState.selected.lat, vState.selected.lon], Math.max(map.getZoom(), 7), {
         duration: 0.75
       });
     }
+  });
+
+  const spatialChip = document.getElementById("spatial-filter-chip");
+  function syncSpatialChip() {
+    if (!spatialChip) return;
+    if (!vState.spatialFilter) {
+      spatialChip.hidden = true;
+      spatialChip.textContent = "";
+      return;
+    }
+    spatialChip.textContent = `${vState.spatialFilter.label} ×`;
+    spatialChip.hidden = false;
+  }
+  spatialChip?.addEventListener("click", () => {
+    vState.spatialFilter = null;
+    syncSpatialChip();
+    applyFilters();
+    if (vState.selected) renderDetail(vState.selected);
+  });
+
+  detailSpatialBtn?.addEventListener("click", () => {
+    const item = vState.selected;
+    if (!item || (item.type !== "plate" && item.type !== "fault")) return;
+    const isSame = vState.spatialFilter?.type === item.type && vState.spatialFilter.id === item.id;
+    if (isSame) {
+      vState.spatialFilter = null;
+    } else if (item.type === "plate") {
+      vState.spatialFilter = {
+        type: "plate",
+        id: item.id,
+        label: translatePlateName(item.id),
+        features: item.features
+      };
+    } else {
+      vState.spatialFilter = {
+        type: "fault",
+        id: item.id,
+        label: String(item.feature?.properties?.name || item.id),
+        coords: item.feature?.geometry?.coordinates || []
+      };
+    }
+    syncSpatialChip();
+    applyFilters();
+    renderDetail(item);
   });
 
   function renderAlertChips() {
@@ -770,8 +1215,7 @@ function bootstrap() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mag-chip";
-      const active = vState.activeAlerts.has(tier.id);
-      btn.setAttribute("aria-pressed", String(active));
+      btn.setAttribute("aria-pressed", String(vState.activeAlerts.has(tier.id)));
 
       const left = document.createElement("span");
       left.className = "mag-chip-left";
@@ -853,22 +1297,38 @@ function bootstrap() {
   }
 
   function applyFilters() {
+    let base;
     if (vState.mode === "live") {
-      vState.filtered = vState.items.filter((it) => vState.activeAlerts.has(it.colorCode));
+      base = vState.items.filter((it) => vState.activeAlerts.has(it.colorCode));
     } else {
       const q = vState.histSearch.trim().toLowerCase();
-      vState.filtered = vState.items.filter((it) => {
+      base = vState.items.filter((it) => {
         if (vState.histType !== "all" && it.type !== vState.histType) return false;
         if ((it.maxVei ?? 0) < vState.histMinVei) return false;
         if (q && !`${it.name} ${it.country}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
+
+    if (vState.spatialFilter) {
+      const sf = vState.spatialFilter;
+      base = base.filter((it) =>
+        sf.type === "plate"
+          ? sf.features.some((pf) => pointInGeoJsonPolygon(it.lon, it.lat, pf.geometry))
+          : isPointNearLine(it.lon, it.lat, sf.coords, 150)
+      );
+    }
+
+    vState.filtered = base;
     const countEl = document.getElementById("count-pill-text");
     if (countEl) {
-      countEl.textContent = `${formatInt(vState.filtered.length)} / ${formatInt(vState.items.length)}`;
+      countEl.textContent =
+        vState.filtered.length === vState.items.length
+          ? formatInt(vState.items.length)
+          : `${formatInt(vState.filtered.length)} / ${formatInt(vState.items.length)}`;
     }
     renderMarkers();
+    syncObservatoryTicker();
   }
 
   function renderMarkers() {
@@ -876,7 +1336,7 @@ function bootstrap() {
     if (!vState.overlays.volcanoes.visible) return;
 
     for (const item of vState.filtered) {
-      const isSelected = vState.selected?.id === item.id;
+      const isSelected = vState.selected?.type === "volcano" && vState.selected.id === item.id;
       const marker = window.L.marker([item.lat, item.lon], {
         pane: "volcanoesPane",
         icon: createVolcanoIcon(item, isSelected)
@@ -886,10 +1346,51 @@ function bootstrap() {
         offset: [0, -8],
         className: "geo-tooltip"
       });
-      marker.on("click", () => renderDetail(item));
+      marker.on("click", () => renderDetail({ ...item, type: "volcano", rawType: item.type }));
       marker.addTo(volcanoGroup);
     }
   }
+
+  // Live Observatory Mode (60s auto-refresh + ticker)
+  const liveBtn = document.getElementById("observatory-live-btn");
+  const tickerEl = document.getElementById("observatory-ticker");
+  let liveObsMode = false;
+  let liveTimer = null;
+
+  function syncObservatoryTicker() {
+    if (!tickerEl) return;
+    if (!liveObsMode || vState.mode !== "live") {
+      tickerEl.hidden = true;
+      tickerEl.textContent = "";
+      return;
+    }
+    const elevated = vState.filtered.filter((i) => i.colorCode !== "GREEN").length;
+    tickerEl.textContent = t("obs_ticker_text", {
+      count: formatInt(vState.filtered.length),
+      elevated: formatInt(elevated)
+    });
+    tickerEl.hidden = false;
+  }
+
+  function setLiveObsMode(enabled) {
+    liveObsMode = enabled;
+    liveBtn?.setAttribute("aria-pressed", String(enabled));
+    liveBtn?.classList.toggle("is-live-active", enabled);
+    if (liveTimer) {
+      clearInterval(liveTimer);
+      liveTimer = null;
+    }
+    if (enabled) {
+      syncObservatoryTicker();
+      showToast(t("obs_live_on"), "success", 2400);
+      liveTimer = setInterval(() => {
+        if (vState.mode === "live") loadModeData("live", true);
+      }, 60000);
+    } else {
+      syncObservatoryTicker();
+    }
+  }
+  liveBtn?.addEventListener("click", () => setLiveObsMode(!liveObsMode));
 
   // Search & focus controls
   document.getElementById("volc-search-input")?.addEventListener("input", (e) => {
@@ -1015,7 +1516,7 @@ function bootstrap() {
   document.getElementById("methodology-close-btn")?.addEventListener("click", closeMethodology);
   mBackdrop?.addEventListener("click", closeMethodology);
 
-  // Spotlight Guided Tutorial (exact earthquakes tutorial positioning & dots)
+  // Spotlight Guided Tutorial
   const tutRoot = document.getElementById("tutorial-root");
   const tutSpotlight = document.getElementById("tutorial-spotlight");
   const tutCard = document.getElementById("tutorial-card");
@@ -1097,7 +1598,10 @@ function bootstrap() {
     let left;
     let top;
     if (vw < 768) {
-      top = rect.top > vh * 0.45 ? Math.max(margin + 12, rect.top - ch - 16) : Math.min(vh - ch - margin, rect.bottom + 16);
+      top =
+        rect.top > vh * 0.45
+          ? Math.max(margin + 12, rect.top - ch - 16)
+          : Math.min(vh - ch - margin, rect.bottom + 16);
       left = Math.round((vw - cw) / 2);
     } else if (rect.left > cw + margin * 2 + 12) {
       left = rect.left - cw - 16;
@@ -1254,6 +1758,8 @@ function bootstrap() {
     modeHistBtn?.setAttribute("aria-pressed", String(next === "historical"));
     if (liveFiltersWrap) liveFiltersWrap.hidden = next !== "live";
     if (histFiltersWrap) histFiltersWrap.hidden = next !== "historical";
+    if (liveBtn) liveBtn.hidden = next === "historical";
+    if (next === "historical" && liveObsMode) setLiveObsMode(false);
     if (brandSub) brandSub.textContent = t(next === "live" ? "brand_sub_live" : "brand_sub_hist");
     if (entryOverlay) entryOverlay.hidden = true;
     loadModeData(next, silent);
