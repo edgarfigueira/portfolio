@@ -29,17 +29,20 @@ import { initLayerPanelUI } from "./ui/layerPanel.js";
 import { initLegendUI } from "./ui/legend.js";
 import { initDetailPanel } from "./ui/detailPanel.js";
 import { initCrossSection } from "./ui/crossSection.js";
+import { initAlertsModal } from "./ui/alertsModal.js";
 import { initMethodologyModal } from "./ui/methodology.js";
 import { initTutorial } from "./ui/tutorial.js";
 import { initFileIO } from "./ui/fileIO.js";
 import { showToast } from "./ui/toast.js";
-import { formatCoords, translatePlateName } from "./utils/cartography.js";
+import { formatCoords, haversineKm, translatePlateName } from "./utils/cartography.js";
 import { formatInt } from "./utils/format.js";
 import {
   computeTotalRadiatedEnergy,
   detectSeismicSwarm,
-  playSeismicChime
+  playSeismicChime,
+  unlockSeismicAudio
 } from "./utils/observatory.js";
+import { alertPayloadToFeature } from "./utils/seismicAlerts.js";
 import { fetchUnifiedSeismicFeed } from "./utils/seismicFeeds.js";
 import {
   fetchHistoricalUsgsCatalog,
@@ -157,7 +160,7 @@ async function loadHistoricalArchive(map, { queryPatch = null, silent = false } 
   }
 }
 
-function initMapChrome(map, sheetController, methodology, tutorial) {
+function initMapChrome(map, sheetController, methodology, tutorial, getAlertsModal) {
   const zoomInBtn = document.getElementById("zoom-in-btn");
   const zoomOutBtn = document.getElementById("zoom-out-btn");
   const resetViewBtn = document.getElementById("reset-view-btn");
@@ -209,8 +212,11 @@ function initMapChrome(map, sheetController, methodology, tutorial) {
 
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
+    const alerts = getAlertsModal?.();
     if (tutorial.isOpen()) {
       tutorial.close({ persist: true });
+    } else if (alerts?.isOpen()) {
+      alerts.close();
     } else if (methodology.isOpen()) {
       methodology.close();
     } else if (state.selectedItem) {
@@ -504,12 +510,18 @@ function bootstrap() {
     }
   }
 
-  liveBtn?.addEventListener("click", () => setLiveMode(!liveMode));
+  let alertsModal = null;
+
+  liveBtn?.addEventListener("click", () => {
+    unlockSeismicAudio();
+    setLiveMode(!liveMode);
+  });
   soundBtn?.addEventListener("click", () => {
+    unlockSeismicAudio();
     soundEnabled = !soundEnabled;
     soundBtn.setAttribute("aria-pressed", String(soundEnabled));
     soundBtn.classList.toggle("is-live-active", soundEnabled);
-    if (soundEnabled) playSeismicChime(4.0, 15);
+    if (soundEnabled) playSeismicChime(4.2, 15);
   });
 
   subscribe("feed:loaded", () => {
@@ -518,7 +530,7 @@ function bootstrap() {
       for (const f of state.features) {
         if (f.id) knownIds.add(f.id);
       }
-      if (fresh.length > 0) {
+      if (fresh.length > 0 && !alertsModal?.isEnabled()) {
         const top = fresh[0];
         const mag = Number(top.properties?.mag ?? 0);
         const depth = top.geometry?.coordinates?.[2] ?? 10;
@@ -528,7 +540,11 @@ function bootstrap() {
             place: top.properties?.localPlace || top.properties?.place || ""
           }),
           "warn",
-          4200
+          4800,
+          {
+            actionLabel: t("alerts_toast_view_btn"),
+            onClick: () => eqLayer.selectEarthquake(top, { shouldFly: true })
+          }
         );
         if (soundEnabled) playSeismicChime(mag, depth);
       }
@@ -544,7 +560,7 @@ function bootstrap() {
     }
   });
 
-  initMapChrome(map, sheetController, methodology, tutorial);
+  initMapChrome(map, sheetController, methodology, tutorial, () => alertsModal);
 
   // Live vs Historical Mode Switcher & Entry Overlay
   const modeLiveBtn = document.getElementById("mode-live-btn");
@@ -578,6 +594,94 @@ function bootstrap() {
     document.body.classList.toggle("eq-mode-historical", isHist);
     shakeMapLayerGroup?.clearLayers();
   }
+
+  async function openAlertEpicenter(payload) {
+    if (!payload) return;
+    if (entryOverlay) entryOverlay.hidden = true;
+    alertsModal?.close();
+    methodology.close();
+    if (tutorial.isOpen()) tutorial.close({ persist: false });
+    if (window.innerWidth < 1024 && sheetController.getSnap() !== "closed") {
+      sheetController.close();
+    }
+
+    if (state.appMode !== "live") {
+      setAppMode("live");
+      syncModeUI("live");
+    }
+
+    const srcParts = String(payload.source || "")
+      .toLowerCase()
+      .split("+")
+      .map((s) => s.trim())
+      .filter((s) => ["usgs", "ipma", "emsc", "geonet"].includes(s));
+    let sourcesChanged = false;
+    const nextSources = new Set(state.activeSources);
+    for (const s of srcParts) {
+      if (!nextSources.has(s)) {
+        nextSources.add(s);
+        sourcesChanged = true;
+      }
+    }
+
+    const findMatch = () => {
+      if (!state.features.length) return null;
+      const byId = state.features.find((f) => f.id === payload.id);
+      if (byId) return byId;
+      const pLat = Number(payload.lat);
+      const pLng = Number(payload.lng);
+      const pTime = Number(payload.time || 0);
+      if (!Number.isFinite(pLat) || !Number.isFinite(pLng)) return null;
+      return (
+        state.features.find((f) => {
+          const [lng, lat] = f.geometry?.coordinates || [];
+          const dt = Math.abs((f.properties?.time || 0) - pTime);
+          return dt <= 90_000 && haversineKm(pLat, pLng, lat, lng) <= 50;
+        }) || null
+      );
+    };
+
+    const targetFeature = findMatch() || alertPayloadToFeature(payload);
+    if (targetFeature) {
+      eqLayer.selectEarthquake(targetFeature, { shouldFly: true });
+    }
+
+    if (payload.alertCount > 1) {
+      showToast(
+        t("alerts_opened_group_toast", {
+          count: payload.alertCount,
+          mag: Number(payload.mag ?? 0).toFixed(1)
+        }),
+        "info",
+        3400
+      );
+    }
+
+    if (sourcesChanged || !findMatch()) {
+      await loadSeismicFeed({
+        feedKey: state.feedKey || "day",
+        activeSources: nextSources,
+        forceRefresh: true,
+        silent: true
+      });
+      const hydrated = findMatch();
+      if (hydrated) {
+        eqLayer.selectEarthquake(hydrated, { shouldFly: false });
+      }
+    }
+  }
+
+  alertsModal = initAlertsModal({
+    map,
+    onOpenAlertEvent: openAlertEpicenter,
+    onRequestLiveRefresh: () =>
+      loadSeismicFeed({
+        feedKey: state.feedKey || "day",
+        activeSources: state.activeSources,
+        forceRefresh: true,
+        silent: true
+      })
+  });
 
   function activateMode(mode, { silent = false } = {}) {
     const next = mode === "historical" ? "historical" : "live";
