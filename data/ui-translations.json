@@ -2981,6 +2981,50 @@
     "zh": "实时制图监测聚合地震目录（全球 USGS + 葡萄牙 IPMA 本土、亚速尔与马德拉）、板块边界与活动断层（GEM/UCERF3），内置透明的古登堡-里克特辐射能量与 Wells & Coppersmith 发震潜力计算。"
   },
   {
+    "key": "eq_app_bar_aria",
+    "pt": "Aplicação móvel Android",
+    "en": "Android mobile app",
+    "es": "Aplicación móvil Android",
+    "de": "Android-Mobil-App",
+    "fr": "Application mobile Android",
+    "it": "App mobile Android",
+    "no": "Android-mobilapp",
+    "zh": "Android 移动应用"
+  },
+  {
+    "key": "eq_apk_download_aria",
+    "pt": "Descarregar aplicação Android do Atlas Sísmico Global em formato APK",
+    "en": "Download Global Seismic Atlas Android app in APK format",
+    "es": "Descargar la aplicación Android del Atlas Sísmico Global en formato APK",
+    "de": "Android-App des Globalen Erdbebenatlas im APK-Format herunterladen",
+    "fr": "Télécharger l’application Android de l’Atlas Sismique Mondial au format APK",
+    "it": "Scarica l’app Android dell’Atlante Sismico Globale in formato APK",
+    "no": "Last ned Android-appen for Globalt Jordskjelvatlas i APK-format",
+    "zh": "下载全球地震图集 Android APK 应用"
+  },
+  {
+    "key": "eq_apk_download_btn",
+    "pt": "Descarregar App Android",
+    "en": "Download Android App",
+    "es": "Descargar App Android",
+    "de": "Android-App herunterladen",
+    "fr": "Télécharger l’app Android",
+    "it": "Scarica App Android",
+    "no": "Last ned Android-app",
+    "zh": "下载 Android 应用"
+  },
+  {
+    "key": "eq_apk_download_meta",
+    "pt": "Versão móvel otimizada para toque · ~8 MB",
+    "en": "Touch-optimized mobile app · ~8 MB",
+    "es": "Versión móvil optimizada para pantalla táctil · ~8 MB",
+    "de": "Touch-optimierte Mobilversion · ~8 MB",
+    "fr": "Version mobile optimisée pour le tactile · ~8 Mo",
+    "it": "Versione mobile ottimizzata per il tocco · ~8 MB",
+    "no": "Berøringsoptimalisert mobilapp · ~8 MB",
+    "zh": "触控优化移动应用 · 约 8 MB"
+  },
+  {
     "key": "lab_footprints_badge",
     "pt": "Aplicação externa · WebGIS 3D",
     "en": "External app · 3D WebGIS",
