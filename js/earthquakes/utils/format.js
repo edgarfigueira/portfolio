@@ -68,3 +68,10 @@ export function formatRelativeTime(ts) {
 export function formatInt(n) {
   return new Intl.NumberFormat(getLocale()).format(n);
 }
+
+export function formatDistanceKm(km) {
+  if (!Number.isFinite(km) || km < 0) return "—";
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  if (km < 10) return `${km.toFixed(1)} km`;
+  return `${formatInt(Math.round(km))} km`;
+}

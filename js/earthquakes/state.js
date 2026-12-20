@@ -73,6 +73,11 @@ export const state = {
   // Custom uploaded GeoJSON/KML overlays
   customLayers: [],
 
+  // Searchable earthquake list & live user geolocation
+  userLocation: null, // null | { lat, lng, accuracy }
+  listSort: "time", // "time" | "mag" | "distance"
+  listSearch: "",
+
   // Interactive spatial & geological vector filters
   spatialFilter: null, // null | { type: "plate" | "fault", id, label, features?, coords?, radiusKm? }
   faultFilters: {
@@ -91,6 +96,11 @@ export function emit(event, payload) {
   const set = listeners.get(event);
   if (!set) return;
   for (const fn of set) fn(payload);
+}
+
+export function setUserLocation(loc) {
+  state.userLocation = loc || null;
+  emit("location:changed", state.userLocation);
 }
 
 export function setSelectedItem(item) {

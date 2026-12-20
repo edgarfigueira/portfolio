@@ -4,6 +4,7 @@
  */
 
 import { getLang, subscribe, t } from "../i18n/index.js";
+import { setUserLocation } from "../state.js";
 import { formatCoords } from "../utils/cartography.js";
 import { escapeHtml } from "../utils/format.js";
 import { showToast } from "../ui/toast.js";
@@ -67,6 +68,7 @@ export function initGeolocation(map, buttonEl) {
   async function onSuccess({ coords }) {
     const { latitude: lat, longitude: lng, heading, accuracy } = coords;
     lastCoords = { lat, lng, heading, accuracy };
+    setUserLocation({ lat, lng, accuracy });
     const ll = [lat, lng];
 
     if (!accuracyCircle) {
@@ -165,6 +167,7 @@ export function initGeolocation(map, buttonEl) {
     }
     lastCoords = null;
     hasCenteredOnce = false;
+    setUserLocation(null);
     buttonEl.classList.remove("is-active");
     buttonEl.setAttribute("aria-pressed", "false");
   }

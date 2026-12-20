@@ -27,6 +27,7 @@ import { initFiltersUI } from "./ui/filters.js";
 import { initTimelineUI } from "./ui/timeline.js";
 import { initLayerPanelUI } from "./ui/layerPanel.js";
 import { initLegendUI } from "./ui/legend.js";
+import { initQuakeList } from "./ui/quakeList.js";
 import { initDetailPanel } from "./ui/detailPanel.js";
 import { initCrossSection } from "./ui/crossSection.js";
 import { initAlertsModal } from "./ui/alertsModal.js";
@@ -42,7 +43,7 @@ import {
   playSeismicChime,
   unlockSeismicAudio
 } from "./utils/observatory.js";
-import { alertPayloadToFeature } from "./utils/seismicAlerts.js";
+import { alertPayloadToFeature, recordAlertHistory } from "./utils/seismicAlerts.js";
 import { fetchUnifiedSeismicFeed } from "./utils/seismicFeeds.js";
 import {
   fetchHistoricalUsgsCatalog,
@@ -194,9 +195,16 @@ function initMapChrome(map, sheetController, methodology, tutorial, getAlertsMod
     ro.observe(stageEl);
   }
 
+  let geoController = null;
   if (locateBtn) {
-    initGeolocation(map, locateBtn);
+    geoController = initGeolocation(map, locateBtn);
   }
+
+  const countPillBtn = document.getElementById("count-pill-btn");
+  countPillBtn?.addEventListener("click", () => {
+    sheetController.setActiveTab("list");
+    sheetController.open(window.innerWidth < 768 ? "half" : "full");
+  });
 
   if (coordsEl) {
     const updateCenter = () => {
@@ -233,6 +241,8 @@ function initMapChrome(map, sheetController, methodology, tutorial, getAlertsMod
       sheetController.close();
     }
   });
+
+  return { geoController };
 }
 
 function bootstrap() {
@@ -531,6 +541,7 @@ function bootstrap() {
         if (f.id) knownIds.add(f.id);
       }
       if (fresh.length > 0 && !alertsModal?.isEnabled()) {
+        recordAlertHistory(fresh, { isTest: false, markUnread: true });
         const top = fresh[0];
         const mag = Number(top.properties?.mag ?? 0);
         const depth = top.geometry?.coordinates?.[2] ?? 10;
@@ -540,7 +551,7 @@ function bootstrap() {
             place: top.properties?.localPlace || top.properties?.place || ""
           }),
           "warn",
-          4800,
+          10000,
           {
             actionLabel: t("alerts_toast_view_btn"),
             onClick: () => eqLayer.selectEarthquake(top, { shouldFly: true })
@@ -560,7 +571,23 @@ function bootstrap() {
     }
   });
 
-  initMapChrome(map, sheetController, methodology, tutorial, () => alertsModal);
+  const { geoController } = initMapChrome(
+    map,
+    sheetController,
+    methodology,
+    tutorial,
+    () => alertsModal
+  );
+
+  initQuakeList({
+    onSelectFeature: (feature) => {
+      eqLayer.selectEarthquake(feature, { shouldFly: true });
+      if (window.innerWidth < 1024 && sheetController.getSnap() !== "closed") {
+        sheetController.close();
+      }
+    },
+    onRequestLocation: () => geoController?.start()
+  });
 
   // Live vs Historical Mode Switcher & Entry Overlay
   const modeLiveBtn = document.getElementById("mode-live-btn");
@@ -657,14 +684,14 @@ function bootstrap() {
       );
     }
 
-    if (sourcesChanged || !findMatch()) {
+    if (!payload.isTest && (sourcesChanged || !findMatch())) {
       await loadSeismicFeed({
         feedKey: state.feedKey || "day",
         activeSources: nextSources,
         forceRefresh: true,
         silent: true
       });
-      const hydrated = findMatch();
+      const hydrated = findMatch() || targetFeature;
       if (hydrated) {
         eqLayer.selectEarthquake(hydrated, { shouldFly: false });
       }
