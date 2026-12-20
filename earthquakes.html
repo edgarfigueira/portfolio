@@ -117,10 +117,10 @@
         <button id="mode-hist-btn" type="button" class="mode-switch-btn" data-mode="historical" aria-pressed="false" data-eq-i18n="mode_hist_short">Histórico</button>
       </div>
 
-      <div class="count-pill" data-eq-i18n-title="count_pill_title" title="Sismos visíveis / total no período" aria-live="polite">
+      <button id="count-pill-btn" type="button" class="count-pill" data-eq-i18n-title="count_pill_title" title="Sismos visíveis / total no período" aria-live="polite">
         <span class="count-pill-dot" aria-hidden="true"></span>
         <span id="count-pill-text">—</span>
-      </div>
+      </button>
 
       <select id="lang-select" class="lang-select" data-eq-i18n-aria="lang_select_aria" aria-label="Selecionar idioma">
         <option value="pt">PT</option>
@@ -215,6 +215,15 @@
       </svg>
     </button>
 
+    <button id="alerts-btn" type="button" class="map-tool-btn" data-eq-i18n-title="alerts_title" data-eq-i18n-aria="alerts_title" title="Alertas sísmicos" aria-label="Alertas sísmicos" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+      <span class="alert-bell-dot" aria-hidden="true"></span>
+      <span id="alerts-unread-badge" class="alert-unread-badge" hidden>0</span>
+    </button>
+
     <button id="observatory-live-btn" type="button" class="map-tool-btn" data-eq-i18n-title="obs_live_toggle" data-eq-i18n-aria="obs_live_toggle" title="Modo Observatório em Direto (60s)" aria-label="Modo Observatório em Direto" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="2" fill="currentColor" />
@@ -259,7 +268,11 @@
     </div>
     <div class="sheet-header">
       <div class="tab-bar" role="tablist">
-        <button type="button" class="tab-btn" role="tab" data-tab="filters" data-eq-i18n="tab_filters" aria-selected="true">Filtros</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="list" aria-selected="true">
+          <span data-eq-i18n="tab_list">Lista</span>
+          <span id="list-tab-badge" class="tab-count-pill" hidden>0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" data-tab="filters" data-eq-i18n="tab_filters" aria-selected="false">Filtros</button>
         <button type="button" class="tab-btn" role="tab" data-tab="layers" data-eq-i18n="tab_layers" aria-selected="false">Camadas</button>
         <button type="button" class="tab-btn" role="tab" data-tab="legend" data-eq-i18n="tab_legend" aria-selected="false">Legenda</button>
       </div>
@@ -271,7 +284,27 @@
     </div>
 
     <div class="sheet-body">
-      <section class="tab-panel is-active" data-panel="filters" role="tabpanel">
+      <!-- TAB 1: Searchable & Sortable Recent Earthquake List -->
+      <section class="tab-panel is-active" data-panel="list" role="tabpanel">
+        <div class="list-toolbar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+            </svg>
+            <input id="quake-list-search" type="search" class="search-input" data-eq-i18n-placeholder="list_search_placeholder" placeholder="Pesquisar local ou agência…" autocomplete="off" />
+            <button id="quake-list-search-clear" type="button" class="search-clear-btn" data-eq-i18n-aria="list_clear_search" aria-label="Limpar pesquisa" hidden>×</button>
+          </div>
+          <div id="quake-list-sort" class="sort-pill-row" role="group">
+            <button type="button" class="sort-pill-btn" data-sort="time" aria-pressed="true" data-eq-i18n="list_sort_time">Recentes</button>
+            <button type="button" class="sort-pill-btn" data-sort="mag" aria-pressed="false" data-eq-i18n="list_sort_mag">Magnitude</button>
+            <button type="button" class="sort-pill-btn" data-sort="distance" aria-pressed="false" data-eq-i18n="list_sort_distance">Próximos</button>
+          </div>
+          <p id="quake-list-gps-hint" class="source-breakdown" data-eq-i18n="list_gps_hint" hidden>Ativa o GPS para ordenar por distância</p>
+        </div>
+        <div id="quake-list-items" class="quake-list-items"></div>
+      </section>
+
+      <section class="tab-panel" data-panel="filters" role="tabpanel">
         <div id="live-filters-wrap">
           <div class="panel-section">
             <div class="section-header">
@@ -592,7 +625,27 @@
       </svg>
     </button>
   </div>
+  <div class="alerts-tabs-bar" role="tablist">
+    <button type="button" class="alerts-tab-btn" role="tab" data-alert-tab="history" aria-selected="false">
+      <span data-eq-i18n="alerts_tab_history">Histórico</span>
+      <span id="alerts-hist-tab-badge" class="alerts-tab-badge" hidden>0</span>
+    </button>
+    <button type="button" class="alerts-tab-btn" role="tab" data-alert-tab="settings" aria-selected="true">
+      <span data-eq-i18n="alerts_tab_settings">Configurações</span>
+    </button>
+  </div>
   <div class="modal-body alerts-modal-body">
+    <!-- TAB: Recent Alert Notifications History (Traceback) -->
+    <div class="alerts-tab-panel" data-alert-panel="history" role="tabpanel" hidden>
+      <div class="alerts-history-toolbar">
+        <span id="alerts-history-summary" class="alerts-history-summary">Sem alertas registados</span>
+        <button id="alerts-history-clear-btn" type="button" class="link-btn" data-eq-i18n="alerts_hist_clear_btn" hidden>Limpar</button>
+      </div>
+      <div id="alerts-history-list" class="alerts-history-list"></div>
+    </div>
+
+    <!-- TAB: Alert Preferences & Auto-Updates -->
+    <div class="alerts-tab-panel" data-alert-panel="settings" role="tabpanel">
     <!-- Master Enable Switch -->
     <label class="alerts-switch-card" for="alerts-enable-toggle">
       <div class="alerts-switch-copy">
@@ -678,6 +731,7 @@
     <div class="alerts-meta-footer">
       <span id="alerts-last-check" class="mono alerts-last-check"></span>
       <p class="alerts-meta-note" data-eq-i18n="alerts_bg_note_web_parity">As atualizações e notificações funcionam enquanto este separador estiver aberto (mesmo em segundo plano). Para alertas com o navegador fechado, usa a app móvel.</p>
+    </div>
     </div>
   </div>
 </section>

@@ -61,6 +61,9 @@ export function applyStaticI18n() {
   document.querySelectorAll("[data-eq-i18n-title]").forEach((el) => {
     el.setAttribute("title", t(el.dataset.eqI18nTitle));
   });
+  document.querySelectorAll("[data-eq-i18n-placeholder]").forEach((el) => {
+    el.setAttribute("placeholder", t(el.dataset.eqI18nPlaceholder));
+  });
 
   const sel = document.getElementById("lang-select");
   if (sel && sel.value !== lang) sel.value = lang;

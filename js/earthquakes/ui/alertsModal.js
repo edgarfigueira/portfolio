@@ -8,8 +8,12 @@
 
 import { getLang, subscribe as subscribeI18n, t } from "../i18n/index.js";
 import { state, subscribe } from "../state.js";
-import { formatCoords } from "../utils/cartography.js";
-import { formatShortUtc } from "../utils/format.js";
+import {
+  formatCoords,
+  getMagnitudeColor,
+  shouldUseDarkText
+} from "../utils/cartography.js";
+import { formatDistanceKm, formatRelativeTime, formatShortUtc } from "../utils/format.js";
 import { playSeismicChime, unlockSeismicAudio } from "../utils/observatory.js";
 import { fetchUnifiedSeismicFeed } from "../utils/seismicFeeds.js";
 import {
@@ -17,11 +21,16 @@ import {
   ALERT_INTERVAL_PRESETS,
   ALERT_MAG_PRESETS,
   ALERT_RADIUS_PRESETS,
+  clearAlertHistory,
   dispatchWebSmartAlert,
   evaluateNewAlertMatches,
   featureToAlertPayload,
   getBrowserNotificationPermission,
+  getUnreadAlertCount,
   loadAlertConfig,
+  loadAlertHistory,
+  markAlertEntryRead,
+  markAlertHistoryRead,
   markFeaturesSeen,
   requestBrowserNotificationPermission,
   saveAlertConfig
@@ -40,6 +49,14 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
   const modal = document.getElementById("alerts-modal");
   const closeBtn = document.getElementById("alerts-close-btn");
   const triggerBtn = document.getElementById("alerts-btn");
+  const unreadBadgeEl = document.getElementById("alerts-unread-badge");
+
+  const tabBtns = Array.from(document.querySelectorAll("[data-alert-tab]"));
+  const tabPanels = Array.from(document.querySelectorAll("[data-alert-panel]"));
+  const histTabBadgeEl = document.getElementById("alerts-hist-tab-badge");
+  const historyListEl = document.getElementById("alerts-history-list");
+  const historySummaryEl = document.getElementById("alerts-history-summary");
+  const historyClearBtn = document.getElementById("alerts-history-clear-btn");
 
   const enableToggle = document.getElementById("alerts-enable-toggle");
   const soundToggle = document.getElementById("alerts-sound-toggle");
@@ -69,6 +86,8 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
   let pollTimer = null;
   let initialBaselineDone = false;
   let busyCheck = false;
+  let activeAlertTab = "settings";
+  let viewedHistoryInSession = false;
 
   async function reverseGeocodeShort(lat, lng) {
     try {
@@ -98,10 +117,152 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
     return modal?.classList.contains("is-open") || false;
   }
 
+  function setAlertTab(tabId) {
+    activeAlertTab = tabId === "history" ? "history" : "settings";
+    if (activeAlertTab === "history") viewedHistoryInSession = true;
+    for (const btn of tabBtns) {
+      btn.setAttribute("aria-selected", String(btn.dataset.alertTab === activeAlertTab));
+    }
+    for (const panel of tabPanels) {
+      panel.hidden = panel.dataset.alertPanel !== activeAlertTab;
+    }
+    if (activeAlertTab === "history") {
+      renderHistory();
+    }
+  }
+
   function syncTriggerVisual() {
-    if (!triggerBtn) return;
-    triggerBtn.classList.toggle("is-alert-enabled", Boolean(config.enabled));
-    triggerBtn.setAttribute("aria-pressed", String(isOpen()));
+    const unread = getUnreadAlertCount();
+    const total = loadAlertHistory().length;
+
+    if (triggerBtn) {
+      triggerBtn.classList.toggle("is-alert-enabled", Boolean(config.enabled));
+      triggerBtn.classList.toggle("has-unread-alerts", unread > 0);
+      triggerBtn.setAttribute("aria-pressed", String(isOpen()));
+    }
+    if (unreadBadgeEl) {
+      unreadBadgeEl.textContent = unread > 9 ? "9+" : String(unread);
+      unreadBadgeEl.hidden = unread === 0;
+    }
+    if (histTabBadgeEl) {
+      if (unread > 0) {
+        histTabBadgeEl.textContent = unread > 99 ? "99+" : String(unread);
+        histTabBadgeEl.classList.add("is-unread");
+        histTabBadgeEl.hidden = false;
+      } else if (total > 0) {
+        histTabBadgeEl.textContent = String(total);
+        histTabBadgeEl.classList.remove("is-unread");
+        histTabBadgeEl.hidden = false;
+      } else {
+        histTabBadgeEl.hidden = true;
+      }
+    }
+  }
+
+  function renderHistory() {
+    if (!historyListEl) return;
+    const history = loadAlertHistory();
+    const unread = history.reduce((acc, e) => acc + (e.unread ? 1 : 0), 0);
+
+    if (historySummaryEl) {
+      if (history.length === 0) {
+        historySummaryEl.textContent = t("alerts_hist_count_zero");
+      } else if (unread > 0) {
+        historySummaryEl.textContent = t("alerts_hist_count_unread", {
+          count: history.length,
+          unread
+        });
+      } else {
+        historySummaryEl.textContent = t("alerts_hist_count", { count: history.length });
+      }
+    }
+    if (historyClearBtn) {
+      historyClearBtn.hidden = history.length === 0;
+    }
+
+    historyListEl.innerHTML = "";
+    if (history.length === 0) {
+      const emptyBox = document.createElement("div");
+      emptyBox.className = "alerts-history-empty";
+      const title = document.createElement("strong");
+      title.textContent = t("alerts_hist_empty_title");
+      const desc = document.createElement("p");
+      desc.textContent = t("alerts_hist_empty_desc");
+      emptyBox.append(title, desc);
+      historyListEl.appendChild(emptyBox);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const item of history) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `alerts-history-item${item.unread ? " is-unread" : ""}`;
+
+      const magHex = getMagnitudeColor(item.mag, state.activeBasemap);
+      const badge = document.createElement("span");
+      badge.className = "quake-row-mag mono";
+      badge.style.backgroundColor = magHex;
+      badge.style.color = shouldUseDarkText(magHex) ? "#141923" : "#ffffff";
+      badge.textContent = Number.isFinite(item.mag) ? item.mag.toFixed(1) : "—";
+
+      const info = document.createElement("span");
+      info.className = "alerts-history-info";
+
+      const topRow = document.createElement("span");
+      topRow.className = "alerts-history-top";
+
+      const place = document.createElement("span");
+      place.className = "alerts-history-place";
+      place.textContent = item.place || t("detail_no_place");
+      topRow.appendChild(place);
+
+      if (item.unread) {
+        const newTag = document.createElement("span");
+        newTag.className = "mini-tag mini-tag--accent";
+        newTag.textContent = t("alerts_hist_new_badge");
+        topRow.appendChild(newTag);
+      }
+      if (item.isTest) {
+        const testTag = document.createElement("span");
+        testTag.className = "mini-tag mini-tag--muted";
+        testTag.textContent = t("alerts_test_prefix");
+        topRow.appendChild(testTag);
+      }
+
+      const metaParts = [formatRelativeTime(item.time)];
+      if (item.depth != null) metaParts.push(`${Math.round(item.depth)} km`);
+      if (item.distanceKm != null) metaParts.push(formatDistanceKm(item.distanceKm));
+      metaParts.push(item.source || "USGS");
+
+      const meta = document.createElement("span");
+      meta.className = "alerts-history-meta";
+      meta.textContent = metaParts.filter(Boolean).join(" · ");
+
+      const alertedLine = document.createElement("span");
+      alertedLine.className = "alerts-history-alerted mono";
+      alertedLine.textContent = t("alerts_hist_notified_at", {
+        rel: formatRelativeTime(item.alertedAt),
+        utc: formatShortUtc(item.alertedAt)
+      });
+
+      info.append(topRow, meta, alertedLine);
+
+      const action = document.createElement("span");
+      action.className = "alerts-history-go";
+      action.setAttribute("aria-hidden", "true");
+      action.innerHTML =
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
+
+      btn.append(badge, info, action);
+      btn.addEventListener("click", () => {
+        markAlertEntryRead(item.entryId);
+        onOpenAlertEvent?.(item);
+      });
+      frag.appendChild(btn);
+    }
+
+    historyListEl.appendChild(frag);
   }
 
   function restartAutoPolling() {
@@ -477,11 +638,28 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
     });
   });
 
+  for (const btn of tabBtns) {
+    btn.addEventListener("click", () => {
+      setAlertTab(btn.dataset.alertTab);
+    });
+  }
+
+  historyClearBtn?.addEventListener("click", () => {
+    clearAlertHistory();
+    renderHistory();
+    syncTriggerVisual();
+    showToast(t("alerts_hist_cleared_toast"), "info", 2000);
+  });
+
   /* ---------- Modal Open / Close ---------- */
 
-  function open() {
+  function open(preferredTab = null) {
     if (!modal || !backdrop) return;
+    viewedHistoryInSession = false;
+    const defaultTab =
+      preferredTab || (getUnreadAlertCount() > 0 ? "history" : "settings");
     renderControls();
+    setAlertTab(defaultTab);
     backdrop.classList.add("is-open");
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
@@ -496,6 +674,10 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     backdrop.setAttribute("aria-hidden", "true");
+    if (viewedHistoryInSession) {
+      viewedHistoryInSession = false;
+      markAlertHistoryRead();
+    }
     syncTriggerVisual();
   }
 
@@ -507,6 +689,17 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
   backdrop?.addEventListener("click", close);
 
   /* ---------- Foreground Feed Hook & Smart Tab-Resume / Online Refresh ---------- */
+
+  subscribe("alerts:historyChanged", () => {
+    syncTriggerVisual();
+    if (isOpen() && activeAlertTab === "history") {
+      renderHistory();
+    }
+  });
+
+  subscribe("basemap:changed", () => {
+    if (isOpen() && activeAlertTab === "history") renderHistory();
+  });
 
   subscribe("feed:loaded", () => {
     if (state.appMode !== "live") return;
@@ -533,7 +726,10 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
   });
 
   subscribeI18n("lang:changed", () => {
-    if (isOpen()) renderControls();
+    if (isOpen()) {
+      renderControls();
+      if (activeAlertTab === "history") renderHistory();
+    }
   });
 
   // Auto-refresh when returning to a stale tab (> 3 min) or reconnecting online
@@ -558,6 +754,8 @@ export function initAlertsModal({ map, onOpenAlertEvent, onRequestLiveRefresh })
     restartAutoPolling();
   }
   renderControls();
+  renderHistory();
+  setAlertTab("settings");
 
   return {
     open,
