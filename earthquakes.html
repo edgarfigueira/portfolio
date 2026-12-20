@@ -578,6 +578,110 @@
   <div id="methodology-body" class="modal-body"></div>
 </section>
 
+<!-- Seismic Alerts, Auto-Updates & Notification Sound Modal -->
+<div id="alerts-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+<section id="alerts-modal" class="modal-dialog alerts-modal" role="dialog" aria-modal="true" aria-labelledby="alerts-modal-title" aria-hidden="true">
+  <div class="modal-header">
+    <div>
+      <h2 id="alerts-modal-title" class="modal-title" data-eq-i18n="alerts_title">Alertas sísmicos</h2>
+      <p class="alerts-modal-sub" data-eq-i18n="alerts_subtitle">Notificações inteligentes com resumo agrupado, som e atualizações automáticas</p>
+    </div>
+    <button id="alerts-close-btn" type="button" class="detail-close-btn" data-eq-i18n-aria="close_panel" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+  <div class="modal-body alerts-modal-body">
+    <!-- Master Enable Switch -->
+    <label class="alerts-switch-card" for="alerts-enable-toggle">
+      <div class="alerts-switch-copy">
+        <div class="alerts-switch-title-row">
+          <strong data-eq-i18n="alerts_enable_label">Notificações de novos sismos</strong>
+          <span id="alerts-status-pill" class="status-pill">Inativo</span>
+        </div>
+        <span class="alerts-switch-sub" data-eq-i18n="alerts_enable_sub">Agrupa vários sismos numa só notificação e abre o epicentro ao clicar.</span>
+      </div>
+      <span class="alerts-toggle-wrap">
+        <input id="alerts-enable-toggle" type="checkbox" class="alerts-toggle-input" />
+        <span class="alerts-toggle-track" aria-hidden="true"></span>
+      </span>
+    </label>
+
+    <!-- Sound Switch + Preview -->
+    <div class="alerts-sound-card">
+      <label class="alerts-sound-label" for="alerts-sound-toggle">
+        <strong data-eq-i18n="alerts_sound_label">Som de notificação</strong>
+        <span class="alerts-switch-sub" data-eq-i18n="alerts_sound_sub">Toque harmónico escalado pela magnitude e profundidade do sismo.</span>
+      </label>
+      <div class="alerts-sound-controls">
+        <button id="alerts-sound-test-btn" type="button" class="btn-secondary alerts-sound-preview" data-eq-i18n="alerts_sound_preview_btn">Ouvir</button>
+        <label class="alerts-toggle-wrap" for="alerts-sound-toggle">
+          <input id="alerts-sound-toggle" type="checkbox" class="alerts-toggle-input" checked />
+          <span class="alerts-toggle-track" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Browser Permission Banner -->
+    <div id="alerts-perm-banner" class="alerts-perm-banner" hidden>
+      <span data-eq-i18n="alerts_perm_banner_web">As notificações do sistema estão bloqueadas no navegador — continuas a receber alertas visuais e som na página.</span>
+      <button id="alerts-perm-btn" type="button" class="btn-secondary alerts-perm-btn" data-eq-i18n="alerts_perm_open_settings" hidden>Ativar notificações</button>
+    </div>
+
+    <!-- 1. Minimum Magnitude -->
+    <div class="alerts-section">
+      <span class="alerts-label" data-eq-i18n="alerts_min_mag_heading">Magnitude mínima</span>
+      <div id="alerts-mag-group" class="alerts-chip-grid" role="group" data-eq-i18n-aria="alerts_min_mag_heading" aria-label="Magnitude mínima"></div>
+      <p id="alerts-allmag-hint" class="alerts-hint" hidden data-eq-i18n="alerts_allmag_hint">Com «Todos» em modo global podem ocorrer muitos registos; serão agrupados num resumo.</p>
+    </div>
+
+    <!-- 2. Providers -->
+    <div class="alerts-section">
+      <span class="alerts-label" data-eq-i18n="alerts_sources_heading">Fornecedores</span>
+      <div id="alerts-source-group" class="alerts-source-group" role="group" data-eq-i18n-aria="alerts_sources_heading" aria-label="Fornecedores"></div>
+    </div>
+
+    <!-- 3. Monitoring Zone (Global vs Local Radius) -->
+    <div class="alerts-section">
+      <span class="alerts-label" data-eq-i18n="alerts_zone_heading">Zona de monitorização</span>
+      <div id="alerts-zone-mode-group" class="alerts-seg-group" role="group" data-eq-i18n-aria="alerts_zone_heading" aria-label="Zona de monitorização">
+        <button type="button" class="alerts-pill-btn" data-alert-zone="global" aria-pressed="true" data-eq-i18n="alerts_zone_global">Global</button>
+        <button type="button" class="alerts-pill-btn" data-alert-zone="radius" aria-pressed="false" data-eq-i18n="alerts_zone_radius">Raio local</button>
+      </div>
+
+      <div id="alerts-radius-box" class="alerts-zone-card" hidden>
+        <div id="alerts-radius-group" class="alerts-chip-grid alerts-chip-grid--4" role="group" data-eq-i18n-aria="alerts_radius_aria" aria-label="Raio em quilómetros"></div>
+        <div class="alerts-zone-ref">
+          <span class="alerts-zone-ref-label" data-eq-i18n="alerts_zone_ref_label">Ponto de referência</span>
+          <span id="alerts-zone-location-text" class="mono alerts-zone-coords">—</span>
+        </div>
+        <div class="alerts-zone-actions">
+          <button id="alerts-zone-gps-btn" type="button" class="btn-secondary alerts-zone-btn" data-eq-i18n="alerts_zone_use_gps">Usar o meu GPS</button>
+          <button id="alerts-zone-center-btn" type="button" class="btn-secondary alerts-zone-btn" data-eq-i18n="alerts_zone_use_map">Usar centro do mapa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Auto-Update Interval -->
+    <div class="alerts-section">
+      <span class="alerts-label" data-eq-i18n="alerts_interval_heading">Atualização automática</span>
+      <div id="alerts-interval-group" class="alerts-seg-group" role="group" data-eq-i18n-aria="alerts_interval_heading" aria-label="Atualização automática"></div>
+    </div>
+
+    <!-- Check Now & Test Actions -->
+    <div class="alerts-footer-actions">
+      <button id="alerts-check-now-btn" type="button" class="btn-secondary" data-eq-i18n="alerts_check_now_btn">Verificar agora</button>
+      <button id="alerts-test-btn" type="button" class="btn-primary-eq" data-eq-i18n="alerts_test_btn">Enviar teste</button>
+    </div>
+
+    <div class="alerts-meta-footer">
+      <span id="alerts-last-check" class="mono alerts-last-check"></span>
+      <p class="alerts-meta-note" data-eq-i18n="alerts_bg_note_web_parity">As atualizações e notificações funcionam enquanto este separador estiver aberto (mesmo em segundo plano). Para alertas com o navegador fechado, usa a app móvel.</p>
+    </div>
+  </div>
+</section>
+
 <!-- Interactive Guided Tutorial Overlay -->
 <div id="tutorial-root" class="tutorial-root" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-hidden="true" hidden>
   <div id="tutorial-spotlight" class="tutorial-spotlight" hidden></div>
