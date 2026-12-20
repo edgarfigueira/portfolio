@@ -2982,14 +2982,14 @@
   },
   {
     "key": "eq_app_bar_aria",
-    "pt": "Aplicação móvel Android",
-    "en": "Android mobile app",
-    "es": "Aplicación móvil Android",
-    "de": "Android-Mobil-App",
-    "fr": "Application mobile Android",
-    "it": "App mobile Android",
-    "no": "Android-mobilapp",
-    "zh": "Android 移动应用"
+    "pt": "Aplicações móveis Android e iOS",
+    "en": "Android and iOS mobile apps",
+    "es": "Aplicaciones móviles Android e iOS",
+    "de": "Android- und iOS-Mobil-Apps",
+    "fr": "Applications mobiles Android et iOS",
+    "it": "App mobile Android e iOS",
+    "no": "Android- og iOS-mobilapper",
+    "zh": "Android 与 iOS 移动应用"
   },
   {
     "key": "eq_apk_download_aria",
@@ -3014,15 +3014,37 @@
     "zh": "下载 Android 应用"
   },
   {
+    "key": "eq_ios_download_aria",
+    "pt": "Instalar aplicação iOS do Atlas Sísmico Global via TestFlight",
+    "en": "Install Global Seismic Atlas iOS app via TestFlight",
+    "es": "Instalar la aplicación iOS del Atlas Sísmico Global mediante TestFlight",
+    "de": "iOS-App des Globalen Erdbebenatlas über TestFlight installieren",
+    "fr": "Installer l’application iOS de l’Atlas Sismique Mondial via TestFlight",
+    "it": "Installa l’app iOS dell’Atlante Sismico Globale tramite TestFlight",
+    "no": "Installer iOS-appen for Globalt Jordskjelvatlas via TestFlight",
+    "zh": "通过 TestFlight 安装全球地震图集 iOS 应用"
+  },
+  {
+    "key": "eq_ios_download_btn",
+    "pt": "App iPhone / iPad",
+    "en": "iPhone / iPad App",
+    "es": "App iPhone / iPad",
+    "de": "iPhone- / iPad-App",
+    "fr": "App iPhone / iPad",
+    "it": "App iPhone / iPad",
+    "no": "iPhone- / iPad-app",
+    "zh": "iPhone / iPad 应用"
+  },
+  {
     "key": "eq_apk_download_meta",
-    "pt": "Versão móvel otimizada para toque · ~8 MB",
-    "en": "Touch-optimized mobile app · ~8 MB",
-    "es": "Versión móvil optimizada para pantalla táctil · ~8 MB",
-    "de": "Touch-optimierte Mobilversion · ~8 MB",
-    "fr": "Version mobile optimisée pour le tactile · ~8 Mo",
-    "it": "Versione mobile ottimizzata per il tocco · ~8 MB",
-    "no": "Berøringsoptimalisert mobilapp · ~8 MB",
-    "zh": "触控优化移动应用 · 约 8 MB"
+    "pt": "Versão móvel otimizada para toque · Android & iOS",
+    "en": "Touch-optimized mobile app · Android & iOS",
+    "es": "Versión móvil optimizada para pantalla táctil · Android e iOS",
+    "de": "Touch-optimierte Mobilversion · Android & iOS",
+    "fr": "Version mobile optimisée pour le tactile · Android & iOS",
+    "it": "Versione mobile ottimizzata per il tocco · Android e iOS",
+    "no": "Berøringsoptimalisert mobilapp · Android og iOS",
+    "zh": "触控优化移动应用 · Android 与 iOS"
   },
   {
     "key": "lab_footprints_badge",

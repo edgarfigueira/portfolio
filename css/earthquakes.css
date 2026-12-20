@@ -136,6 +136,13 @@ html[data-theme="dark"] .eq-scope {
   margin-top: 18px;
 }
 
+.eq-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 .eq-apk-btn {
   display: inline-flex;
   align-items: center;
@@ -152,7 +159,7 @@ html[data-theme="dark"] .eq-scope {
   line-height: 1;
   letter-spacing: -0.005em;
   touch-action: manipulation;
-  transition: opacity 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+  transition: opacity 0.16s ease, transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .eq-apk-btn:hover {
@@ -170,6 +177,18 @@ html[data-theme="dark"] .eq-scope {
   outline-offset: 2px;
 }
 
+.eq-ios-btn {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line2);
+}
+
+.eq-ios-btn:hover {
+  opacity: 1;
+  border-color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
 .eq-apk-btn-icon {
   flex: 0 0 auto;
 }
@@ -185,6 +204,11 @@ html[data-theme="dark"] .eq-scope {
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
+}
+
+.eq-ios-badge {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
 }
 
 .eq-app-meta {
