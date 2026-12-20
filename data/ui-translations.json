@@ -3015,14 +3015,14 @@
   },
   {
     "key": "eq_ios_download_aria",
-    "pt": "Instalar aplicação iOS do Atlas Sísmico Global via TestFlight",
-    "en": "Install Global Seismic Atlas iOS app via TestFlight",
-    "es": "Instalar la aplicación iOS del Atlas Sísmico Global mediante TestFlight",
-    "de": "iOS-App des Globalen Erdbebenatlas über TestFlight installieren",
-    "fr": "Installer l’application iOS de l’Atlas Sismique Mondial via TestFlight",
-    "it": "Installa l’app iOS dell’Atlante Sismico Globale tramite TestFlight",
-    "no": "Installer iOS-appen for Globalt Jordskjelvatlas via TestFlight",
-    "zh": "通过 TestFlight 安装全球地震图集 iOS 应用"
+    "pt": "Abrir e instalar aplicação do Atlas Sísmico Global no iPhone ou iPad",
+    "en": "Open and install the Global Seismic Atlas app on iPhone or iPad",
+    "es": "Abrir e instalar la aplicación del Atlas Sísmico Global en iPhone o iPad",
+    "de": "Globaler Erdbebenatlas-App auf iPhone oder iPad öffnen und installieren",
+    "fr": "Ouvrir et installer l’application Atlas Sismique Mondial sur iPhone ou iPad",
+    "it": "Apri e installa l’app Atlante Sismico Globale su iPhone o iPad",
+    "no": "Åpne og installer Globalt Jordskjelvatlas-appen på iPhone eller iPad",
+    "zh": "在 iPhone 或 iPad 上打开并安装全球地震图集应用"
   },
   {
     "key": "eq_ios_download_btn",
