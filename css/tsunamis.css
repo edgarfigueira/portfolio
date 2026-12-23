@@ -1,0 +1,432 @@
+/* Tsunami Observatory extensions on top of css/earthquakes.css
+ * Shares 1:1 visual tokens, orange active filter chips, 4-tab Lista panel,
+ * Layer switches/swatches/opacity sliders, Legend cards/preview/ramp,
+ * Bell unread badge, and Alert Traceback modal directly from css/earthquakes.css.
+ */
+
+#eq-stage .tsu-marker-wrap {
+  background: transparent;
+  border: 0;
+}
+
+#eq-stage .tsu-marker-svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  transition: transform 150ms ease;
+}
+
+#eq-stage .tsu-marker-wrap:hover .tsu-marker-svg,
+#eq-stage .tsu-marker-wrap.is-selected .tsu-marker-svg {
+  transform: scale(1.24);
+}
+
+#eq-stage .tsu-pulse-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  border: 2px solid #dc2626;
+  animation: eqPulseRing 2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+#eq-stage .tsu-dart-wrap {
+  background: transparent;
+  border: 0;
+}
+
+#eq-stage .tsu-dart-svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  transition: transform 140ms ease;
+}
+
+#eq-stage .tsu-dart-wrap:hover .tsu-dart-svg {
+  transform: scale(1.28);
+}
+
+#eq-stage .tsu-alert-pill--WARNING {
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
+}
+
+#eq-stage .tsu-alert-pill--WATCH {
+  background: rgba(234, 88, 12, 0.14);
+  color: #ea580c;
+}
+
+#eq-stage .tsu-alert-pill--ADVISORY {
+  background: var(--status-warn-soft);
+  color: var(--status-warn);
+}
+
+#eq-stage .tsu-alert-pill--STATEMENT,
+#eq-stage .tsu-alert-pill--INFO {
+  background: var(--status-info-soft);
+  color: var(--status-info);
+}
+
+#eq-stage .tsu-alert-pill--HISTORICAL {
+  background: rgba(14, 116, 144, 0.14);
+  color: #0e7490;
+}
+
+html[data-theme="dark"] #eq-stage .tsu-alert-pill--HISTORICAL {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+/* Tsunami badge inside shared .quake-row-mag list & history cards */
+.eq-scope .tsu-row-badge {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1;
+}
+
+.eq-scope .tsu-row-badge-top {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+.eq-scope .tsu-row-badge-val {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Legend swatches for Tsunami alert tiers, Soloviev–Imamura & DART® diamonds */
+.eq-scope .tsu-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.eq-scope .tsu-swatch--diamond {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.eq-scope .tsu-scale-label {
+  min-width: 50px;
+  font-size: 11px;
+  color: var(--ink-primary);
+  flex-shrink: 0;
+}
+
+/* Single-column full-width alert tier chips: zero horizontal overflow in all 8 languages */
+.eq-scope #tsu-alert-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.eq-scope #tsu-alert-grid .mag-chip {
+  min-height: 40px;
+  padding: 7px 11px;
+}
+
+/* Clean symmetrical responsive grids for Live & Historical tsunami filters */
+.eq-scope #tsu-source-group,
+.eq-scope #tsu-cause-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #tsu-source-group .period-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 8px;
+}
+
+.eq-scope .tsu-source-sub {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.78;
+  font-family: var(--font-mono);
+}
+
+.eq-scope #tsu-cause-group .period-btn:first-child {
+  grid-column: 1 / -1;
+  min-height: 36px;
+}
+
+.eq-scope #tsu-hist-source-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #tsu-hist-source-group .period-btn,
+.eq-scope #tsu-cause-group .period-btn {
+  padding: 7px 6px;
+  font-size: 12px;
+}
+
+.eq-scope #tsu-height-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #tsu-height-group .period-btn {
+  padding: 8px 6px;
+  font-size: 12px;
+}
+
+/* 4-column sort pill row on Lista tab */
+.eq-scope #tsu-list-sort {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.eq-scope #tsu-list-sort .sort-pill-btn {
+  padding: 6px 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Interactive Travel-Time & Green's Law Shoaling Simulator box */
+.eq-scope .tsu-calc-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.eq-scope .tsu-calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eq-scope .tsu-calc-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.eq-scope .tsu-depth-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.eq-scope .tsu-depth-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel-solid);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 5px 2px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.eq-scope .tsu-depth-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.eq-scope .tsu-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.eq-scope .tsu-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.eq-scope .tsu-slider-label strong {
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+}
+
+.eq-scope .tsu-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  touch-action: pan-x;
+}
+
+.eq-scope .tsu-physics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope .tsu-physics-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-panel-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.eq-scope .tsu-physics-stat span {
+  font-size: 10px;
+  color: var(--ink-tertiary);
+}
+
+.eq-scope .tsu-physics-stat strong {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--ink-primary);
+}
+
+.eq-scope .tsu-eta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.eq-scope .tsu-eta-head {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+  margin-bottom: 2px;
+}
+
+.eq-scope .tsu-eta-row {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: var(--surface-panel-solid);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.eq-scope .tsu-eta-row:hover,
+.eq-scope .tsu-eta-row.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink-primary);
+}
+
+.eq-scope .tsu-eta-row strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.eq-scope .tsu-dart-nearest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  background: rgba(2, 132, 199, 0.08);
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.eq-scope .tsu-dart-nearest:hover {
+  border-color: #0284c7;
+  background: rgba(2, 132, 199, 0.14);
+}
+
+.eq-scope .tsu-dart-nearest strong {
+  font-family: var(--font-mono);
+  color: #0284c7;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .eq-scope .tsu-dart-nearest strong {
+  color: #38bdf8;
+}
+
+/* Isochrone label pill on map (strict pass-through so pan/zoom never blocks) */
+#eq-stage .tsu-iso-label {
+  background: rgba(2, 132, 199, 0.88);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+#eq-stage .tsu-iso-marker {
+  background: transparent;
+  border: 0;
+  pointer-events: none !important;
+}
+
+#eq-stage .leaflet-simPane-pane,
+#eq-stage .leaflet-simPane-pane *,
+#eq-stage .leaflet-rayPane-pane,
+#eq-stage .leaflet-rayPane-pane * {
+  pointer-events: none !important;
+}
+
+@media (max-width: 400px) {
+  .eq-scope #tsu-hist-source-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eq-scope #tsu-hist-source-group .period-btn:first-child {
+    grid-column: 1 / -1;
+    min-height: 36px;
+  }
+  .eq-scope #tsu-height-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eq-scope .tsu-depth-presets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
