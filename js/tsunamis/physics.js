@@ -4,10 +4,11 @@
  * - Wavelength: lambda = c * T
  * - Green's Law shoaling: Hc = H0 * (h0 / hc)^(1/4)
  * - Soloviev–Imamura tsunami intensity: I = 0.5 + log2(H)
+ * - Nearest DART® buoy detection ETA & coastal station ETAs
  */
 
 import { haversineKm } from "../earthquakes/utils/cartography.js";
-import { COASTAL_STATIONS } from "./config.js";
+import { COASTAL_STATIONS, DART_BUOYS } from "./config.js";
 
 const GRAVITY = 9.80665;
 
@@ -43,6 +44,17 @@ export function solovievIntensity(runupM) {
   return 0.5 + Math.log2(h);
 }
 
+/** Proportional marker/legend radius (px) scaled logarithmically by run-up height (m). */
+export function getRunupRadius(heightM) {
+  const h = Number(heightM);
+  if (!Number.isFinite(h) || h <= 0) return 6;
+  if (h >= 15) return 18;
+  if (h >= 6) return 14;
+  if (h >= 2) return 10;
+  if (h >= 0.5) return 7;
+  return 5.5;
+}
+
 /** Travel time in hours for great-circle distance (km) and effective ocean depth (m). */
 export function travelTimeHours(distanceKm, depthM = 4000) {
   const cKmh = waveCelerityKmh(depthM);
@@ -72,13 +84,15 @@ export function computeNearestEtas(lat, lon, depthM = 4000, userLocation = null,
     };
   });
 
-  if (userLocation && Number.isFinite(userLocation.lat) && Number.isFinite(userLocation.lon)) {
-    const distKm = haversineKm(lat, lon, userLocation.lat, userLocation.lon);
+  const uLat = userLocation?.lat;
+  const uLon = userLocation?.lng ?? userLocation?.lon;
+  if (Number.isFinite(uLat) && Number.isFinite(uLon)) {
+    const distKm = haversineKm(lat, lon, uLat, uLon);
     list.push({
       id: "user",
       name: "GPS",
-      lat: userLocation.lat,
-      lon: userLocation.lon,
+      lat: uLat,
+      lon: uLon,
       distKm,
       etaHours: travelTimeHours(distKm, depthM),
       isUser: true
@@ -92,6 +106,22 @@ export function computeNearestEtas(lat, lon, depthM = 4000, userLocation = null,
     nearest.push(userEntry);
   }
   return nearest;
+}
+
+/** Find nearest NOAA DART® deep-ocean buoy for early tsunami confirmation ETA. */
+export function findNearestDartBuoy(lat, lon, depthM = 4000) {
+  let best = null;
+  for (const buoy of DART_BUOYS) {
+    const distKm = haversineKm(lat, lon, buoy.lat, buoy.lon);
+    if (!best || distKm < best.distKm) {
+      best = {
+        ...buoy,
+        distKm,
+        etaHours: travelTimeHours(distKm, depthM)
+      };
+    }
+  }
+  return best;
 }
 
 /** Radius in meters of the tsunami wave front after elapsedHours at depthM. */

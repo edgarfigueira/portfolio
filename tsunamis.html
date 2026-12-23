@@ -447,8 +447,9 @@
           <input id="tsu-period-slider" type="range" min="5" max="60" step="1" value="15" />
         </div>
         <div id="tsu-physics-grid" class="tsu-physics-grid"></div>
+        <div id="tsu-dart-nearest-wrap"></div>
         <div id="tsu-eta-list" class="tsu-eta-list"></div>
-        <p class="detail-tsunami-note" data-t-i18n="sim_note">Cálculo idealizado em água pouco profunda c = √(g·h). A batimetria real e a refração costeira alteram os tempos de chegada.</p>
+        <p class="detail-tsunami-note" data-t-i18n="sim_note">Cálculo idealizado c = √(g·h). Toca numa estação costeira para traçar o raio de propagação no mapa.</p>
       </div>
 
       <ul id="detail-meta-list" class="detail-meta-list"></ul>
@@ -457,6 +458,7 @@
         <button id="detail-recenter-btn" type="button" class="btn-secondary" data-t-i18n="detail_recenter">Centrar no mapa</button>
         <button id="detail-spatial-filter-btn" type="button" class="btn-secondary detail-spatial-btn" hidden></button>
         <a id="detail-source-link" class="detail-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+        <a id="detail-alt-link" class="btn-secondary detail-alt-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
       </div>
     </div>
   </article>

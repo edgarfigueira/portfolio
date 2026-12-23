@@ -3,7 +3,7 @@
  * Live sources:
  * 1. NOAA NWS / PTWC / NTWC active tsunami bulletins (api.weather.gov)
  * 2. USGS past-30-day earthquakes with tsunami flag or shallow M >= 6.0
- * 3. Unified 24h seismic feed (USGS + IPMA + EMSC + GeoNet) for shallow offshore watch events
+ * 3. Unified 24h seismic feed (IPMA + EMSC + GeoNet) for shallow offshore watch events
  *
  * Historical sources:
  * 1. NOAA NCEI Historical Tsunami Events API (merged with curated baseline)
@@ -26,7 +26,10 @@ async function fetchJsonWithTimeout(url, timeoutMs = 10000) {
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/geo+json, application/json" } });
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { Accept: "application/geo+json, application/json" }
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
@@ -99,7 +102,7 @@ export async function fetchLiveTsunamis() {
   const [noaaRes, usgsRes, unifiedRes] = await Promise.allSettled([
     fetchJsonWithTimeout(NOAA_ALERTS_URL, 9000),
     fetchJsonWithTimeout(USGS_MONTH_URL, 11000),
-    fetchUnifiedSeismicFeed("day")
+    fetchUnifiedSeismicFeed({ feedKey: "day" })
   ]);
 
   if (noaaRes.status === "fulfilled" && Array.isArray(noaaRes.value?.features)) {
@@ -121,11 +124,13 @@ export async function fetchLiveTsunamis() {
         magnitude: null,
         depthKm: null,
         maxHeightM: null,
+        depthM: 4000,
         time: p.sent ? Date.parse(p.sent) : Date.now(),
         description: p.description || p.instruction || "",
         source: "noaa",
         sourceLabel: "NOAA NWS",
-        url: p["@id"] || "https://www.tsunami.gov/"
+        url: p["@id"] || "https://www.tsunami.gov/",
+        altUrl: "https://www.tsunami.gov/"
       });
     }
   } else {
@@ -140,7 +145,8 @@ export async function fetchLiveTsunamis() {
       const mag = Number(p.mag);
       const depthKm = Number(coords[2]);
       const flagged = Number(p.tsunami) === 1;
-      const shallowMajor = Number.isFinite(mag) && mag >= 6.0 && (!Number.isFinite(depthKm) || depthKm <= 70);
+      const shallowMajor =
+        Number.isFinite(mag) && mag >= 6.0 && (!Number.isFinite(depthKm) || depthKm <= 70);
       if (!flagged && !shallowMajor) continue;
       const tier = flagged
         ? mag >= 7.8
@@ -164,6 +170,7 @@ export async function fetchLiveTsunamis() {
         magnitude: Number.isFinite(mag) ? mag : null,
         depthKm: Number.isFinite(depthKm) ? depthKm : null,
         maxHeightM: null,
+        depthM: 4000,
         tsunamiFlag: flagged,
         time: p.time || Date.now(),
         description: flagged
@@ -171,48 +178,59 @@ export async function fetchLiveTsunamis() {
           : "Shallow major earthquake monitored for potential tsunamigenic displacement.",
         source: "usgs",
         sourceLabel: "USGS",
-        url: p.url || "https://www.tsunami.gov/"
+        url: p.url || "https://www.tsunami.gov/",
+        altUrl: "https://www.tsunami.gov/"
       });
     }
   } else {
     partialWarning = true;
   }
 
-  if (unifiedRes.status === "fulfilled" && Array.isArray(unifiedRes.value?.features)) {
-    for (const f of unifiedRes.value.features) {
-      const p = f.properties || {};
-      const coords = f.geometry?.coordinates;
-      if (!coords || coords.length < 2) continue;
-      const src = String(p.source || "").toLowerCase();
-      if (src === "usgs") continue;
-      const mag = Number(p.mag);
-      const depthKm = Number(coords[2]);
-      if (!Number.isFinite(mag) || mag < 5.0 || (Number.isFinite(depthKm) && depthKm > 60)) continue;
-      const lat = coords[1];
-      const lon = coords[0];
-      const dup = items.some((ex) => haversineKm(ex.lat, ex.lon, lat, lon) < 35 && Math.abs((ex.time || 0) - (p.time || 0)) < 1800000);
-      if (dup) continue;
-      regionalCount++;
-      items.push({
-        id: `reg-${f.id || `${src}-${lat}-${lon}`}`,
-        name: p.place || `M ${mag.toFixed(1)}`,
-        country: p.place || "Regional",
-        region: `${String(src || "EMSC").toUpperCase()} · Watch`,
-        lat,
-        lon,
-        colorCode: mag >= 6.5 ? "ADVISORY" : "STATEMENT",
-        cause: "earthquake",
-        magnitude: mag,
-        depthKm: Number.isFinite(depthKm) ? depthKm : null,
-        maxHeightM: null,
-        tsunamiFlag: false,
-        time: p.time || Date.now(),
-        description: `Shallow regional event (${String(src).toUpperCase()}) monitored for NEAMTWS/local tsunami risk.`,
-        source: "regional",
-        sourceLabel: String(src || "EMSC").toUpperCase(),
-        url: p.url || "https://www.emsc-csem.org/"
-      });
-    }
+  const unifiedFeatures =
+    unifiedRes.status === "fulfilled"
+      ? unifiedRes.value?.geojson?.features || unifiedRes.value?.features || []
+      : [];
+
+  for (const f of unifiedFeatures) {
+    const p = f.properties || {};
+    const coords = f.geometry?.coordinates;
+    if (!coords || coords.length < 2) continue;
+    const src = String(p.source || p.agency || "").toLowerCase();
+    if (src === "usgs") continue;
+    const mag = Number(p.mag);
+    const depthKm = Number(coords[2]);
+    if (!Number.isFinite(mag) || mag < 5.0 || (Number.isFinite(depthKm) && depthKm > 60)) continue;
+    const lat = coords[1];
+    const lon = coords[0];
+    const dup = items.some(
+      (ex) =>
+        haversineKm(ex.lat, ex.lon, lat, lon) < 35 &&
+        Math.abs((ex.time || 0) - (p.time || 0)) < 1800000
+    );
+    if (dup) continue;
+    regionalCount++;
+    const label = String(src || "EMSC").toUpperCase();
+    items.push({
+      id: `reg-${f.id || `${src}-${lat}-${lon}`}`,
+      name: p.place || `M ${mag.toFixed(1)}`,
+      country: p.place || "Regional",
+      region: `${label} · Watch`,
+      lat,
+      lon,
+      colorCode: mag >= 6.5 ? "ADVISORY" : "STATEMENT",
+      cause: "earthquake",
+      magnitude: mag,
+      depthKm: Number.isFinite(depthKm) ? depthKm : null,
+      maxHeightM: null,
+      depthM: 3200,
+      tsunamiFlag: false,
+      time: p.time || Date.now(),
+      description: `Shallow regional event (${label}) monitored for NEAMTWS/local tsunami risk.`,
+      source: "regional",
+      sourceLabel: label,
+      url: p.url || "https://www.emsc-csem.org/",
+      altUrl: "https://www.tsunami.gov/"
+    });
   }
 
   items.sort((a, b) => (b.time || 0) - (a.time || 0));
@@ -233,7 +251,8 @@ export async function fetchHistoricalTsunamis() {
   const merged = HISTORICAL_TSUNAMIS.map((it) => ({
     ...it,
     colorCode: "HISTORICAL",
-    time: it.year > 0 ? Date.UTC(it.year, 0, 1) : null
+    time: it.year > 0 ? Date.UTC(it.year, 0, 1) : null,
+    altUrl: "https://www.ngdc.noaa.gov/hazard/tsu_db.shtml"
   }));
   let nceiLiveCount = 0;
 
@@ -274,7 +293,8 @@ export async function fetchHistoricalTsunamis() {
         sourceLabel: "NOAA NCEI",
         url: row.id
           ? `https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/${row.id}`
-          : "https://www.ngdc.noaa.gov/hazard/tsu_db.shtml"
+          : "https://www.ngdc.noaa.gov/hazard/tsu_db.shtml",
+        altUrl: "https://www.ngdc.noaa.gov/hazard/tsu_db.shtml"
       });
     }
   } catch {
