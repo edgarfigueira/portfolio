@@ -267,6 +267,8 @@ html[data-theme="dark"] .eq-scope {
 /* ---------- Contained & Fullscreen Stage ---------- */
 #eq-stage {
   position: relative;
+  isolation: isolate;
+  z-index: 1;
   width: 100%;
   height: clamp(540px, 76dvh, 820px);
   border: 1px solid var(--line);
@@ -746,6 +748,15 @@ body:not(.eq-expanded) #eq-stage #theme-toggle-btn,
   }
   #eq-stage {
     height: clamp(500px, 75dvh, 680px);
+  }
+}
+
+@media (min-width: 768px) and (max-height: 760px) {
+  .eq-scope {
+    --touch-fab: 36px;
+  }
+  #eq-stage .map-tools {
+    gap: 5px;
   }
 }
 
