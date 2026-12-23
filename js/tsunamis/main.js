@@ -219,7 +219,6 @@ function bootstrap() {
     zoomControl: false,
     attributionControl: false,
     worldCopyJump: true,
-    preferCanvas: true,
     maxBounds: [[-85, -220], [85, 220]],
     maxBoundsViscosity: 0.65
   });
@@ -241,21 +240,27 @@ function bootstrap() {
   const scaleSlot = document.getElementById("scale-slot");
   if (scaleSlot && scaleCtrl.getContainer?.()) scaleSlot.appendChild(scaleCtrl.getContainer());
 
-  map.createPane("platesPane");
-  map.getPane("platesPane").style.zIndex = 310;
-  map.createPane("faultsPane");
-  map.getPane("faultsPane").style.zIndex = 330;
-  map.createPane("quakesPane");
-  map.getPane("quakesPane").style.zIndex = 350;
-  map.createPane("simPane");
-  map.getPane("simPane").style.zIndex = 365;
-  map.createPane("dartPane");
-  map.getPane("dartPane").style.zIndex = 385;
-  map.createPane("tsunamiPane");
-  map.getPane("tsunamiPane").style.zIndex = 410;
+  const paneZ = [
+    ["platesPane", 310],
+    ["faultsPane", 330],
+    ["quakesPane", 350],
+    ["simPane", 365],
+    ["rayPane", 370],
+    ["dartPane", 385],
+    ["tsunamiPane", 410]
+  ];
+  for (const [name, z] of paneZ) {
+    const p = map.createPane(name);
+    if (p) p.style.zIndex = String(z);
+  }
+  const simPaneEl = map.getPane("simPane");
+  if (simPaneEl) simPaneEl.style.pointerEvents = "none";
+  const rayPaneEl = map.getPane("rayPane");
+  if (rayPaneEl) rayPaneEl.style.pointerEvents = "none";
 
-  const platesRenderer = window.L.canvas({ padding: 0.5, tolerance: 12 });
-  const faultsRenderer = window.L.canvas({ padding: 0.5, tolerance: 12 });
+  const platesRenderer = window.L.svg({ pane: "platesPane", padding: 0.5 });
+  const faultsRenderer = window.L.canvas({ pane: "faultsPane", padding: 0.5, tolerance: 12 });
+  const simRenderer = window.L.svg({ pane: "simPane", padding: 0.5 });
 
   // Cached basemap groups (base + optional reference labels)
   const basemapCache = new Map();
@@ -287,6 +292,7 @@ function bootstrap() {
   const rayGroup = window.L.layerGroup().addTo(map);
   const tsunamiGroup = window.L.layerGroup().addTo(map);
 
+  const markerById = new Map();
   const plateGroupsByName = new Map();
   const faultLayersById = new Map();
   const faultCatalogs = new Set();
@@ -296,8 +302,10 @@ function bootstrap() {
   let hoveredFaultId = null;
   let lastLiveItems = [];
   let lastFeedStats = null;
-  let simTimer = null;
-  let simElapsedH = 0;
+  let simRafId = null;
+  let simWaveCircle = null;
+  let simIsoRings = [];
+  let simActiveItem = null;
   let liveObsMode = false;
   let liveObsTimer = null;
   let obsSoundEnabled = false;
@@ -443,18 +451,20 @@ function bootstrap() {
   });
 
   // Interactive Tectonic Plates (exact polyline architecture from earthquakes & volcanoes)
-  function selectPlateByName(plateName) {
+  function selectPlateByName(plateName, { fly = false } = {}) {
     const entry = plateGroupsByName.get(plateName);
     if (!entry) return;
     const areaKm2 = entry.features.reduce((sum, f) => sum + computeGeometryAreaKm2(f.geometry), 0);
     const bounds = window.L.featureGroup(entry.layers).getBounds();
-    renderDetail({
+    const sel = {
       type: "plate",
       id: plateName,
       features: entry.features,
       bounds,
       areaKm2
-    });
+    };
+    renderDetail(sel);
+    if (fly) flyToItem(sel);
   }
 
   function extractBoundaryLatLngs(geometry) {
@@ -629,8 +639,9 @@ function bootstrap() {
         className: "geo-tooltip",
         direction: "top"
       });
-      m.on("click", () => {
-        renderDetail({
+      m.on("click", (e) => {
+        window.L.DomEvent?.stopPropagation?.(e);
+        const sel = {
           type: "dart",
           id: buoy.id,
           name: buoy.name,
@@ -639,7 +650,9 @@ function bootstrap() {
           lon: buoy.lon,
           url: `https://www.ndbc.noaa.gov/station_page.php?station=${buoy.id}`,
           altUrl: "https://www.ndbc.noaa.gov/dart.shtml"
-        });
+        };
+        renderDetail(sel);
+        flyToItem(sel, { minZoom: 5.5 });
       });
       m.addTo(dartGroup);
     }
@@ -936,7 +949,7 @@ function bootstrap() {
               plateSel.appendChild(o);
             }
             plateSel.addEventListener("change", (e) => {
-              if (e.target.value) selectPlateByName(e.target.value);
+              if (e.target.value) selectPlateByName(e.target.value, { fly: true });
             });
             plateRow.appendChild(plateSel);
             item.appendChild(plateRow);
@@ -1303,8 +1316,51 @@ function bootstrap() {
     renderList();
   }
 
+  function flyToItem(item, { minZoom = 6, forceZoom = null } = {}) {
+    if (!item) return;
+    map.stop?.();
+    if (item.bounds?.isValid?.()) {
+      map.fitBounds(item.bounds, { padding: [60, 60], maxZoom: 6 });
+      return;
+    }
+    const lat = Number(item.lat);
+    const lon = Number(item.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+    const currentZoom = typeof map.getZoom === "function" ? map.getZoom() : initialZoom;
+    const targetZoom = Math.min(
+      INITIAL_VIEW.maxZoom,
+      forceZoom != null ? forceZoom : Math.max(currentZoom, minZoom)
+    );
+
+    if (typeof map.project === "function" && typeof map.unproject === "function" && window.L.latLng) {
+      const ll = window.L.latLng(lat, lon);
+      const pt = map.project(ll, targetZoom);
+      if (window.innerWidth < 768) {
+        pt.y += Math.round(window.innerHeight * 0.16);
+      } else if (document.body.classList.contains("detail-open") && !document.body.classList.contains("panel-open")) {
+        pt.x -= 64;
+      }
+      map.flyTo(map.unproject(pt, targetZoom), targetZoom, { duration: 0.65, easeLinearity: 0.25 });
+    } else {
+      map.flyTo([lat, lon], targetZoom, { duration: 0.65 });
+    }
+  }
+
+  function syncSelectedMarkers(prevId, nextId) {
+    if (prevId && markerById.has(prevId)) {
+      const entry = markerById.get(prevId);
+      entry.marker.setIcon?.(createTsunamiIcon(entry.item, false));
+    }
+    if (nextId && markerById.has(nextId)) {
+      const entry = markerById.get(nextId);
+      entry.marker.setIcon?.(createTsunamiIcon(entry.item, true));
+    }
+  }
+
   function renderMarkers() {
     tsunamiGroup.clearLayers();
+    markerById.clear();
     if (!tState.overlays.tsunamis.visible) return;
     for (const item of tState.filtered) {
       const isSel = tState.selected?.type === "tsunami" && tState.selected.id === item.id;
@@ -1316,10 +1372,14 @@ function bootstrap() {
         `${escapeHtml(item.name)}${item.maxHeightM ? ` · ${item.maxHeightM} m` : item.magnitude ? ` · M ${item.magnitude.toFixed(1)}` : ""}`,
         { className: "geo-tooltip", direction: "top" }
       );
-      m.on("click", () => {
-        renderDetail({ ...item, type: "tsunami" });
+      m.on("click", (e) => {
+        window.L.DomEvent?.stopPropagation?.(e);
+        const sel = { ...item, type: "tsunami" };
+        renderDetail(sel);
+        flyToItem(sel, { minZoom: 5.5 });
       });
       m.addTo(tsunamiGroup);
+      markerById.set(item.id, { marker: m, item });
     }
   }
 
@@ -1360,7 +1420,7 @@ function bootstrap() {
             ? heightColor(it.maxHeightM)
             : ALERT_COLOR_MAP[it.colorCode] || "#0284c7";
         const fg = shouldUseDarkText(bg) ? "#141923" : "#ffffff";
-        const badgeTop = tState.mode === "historical" ? "H max" : (it.sourceLabel || "NOAA").slice(0, 5);
+        const badgeTop = tState.mode === "historical" ? "Hmax" : (it.sourceLabel || "NOAA").slice(0, 5);
         const badgeVal =
           tState.mode === "historical"
             ? it.maxHeightM != null
@@ -1371,32 +1431,43 @@ function bootstrap() {
               : it.colorCode.slice(0, 4);
         const sub =
           tState.mode === "historical"
-            ? `${it.dateStr || it.year || "—"} · ${t(`cause_${it.cause || "earthquake"}`)}`
+            ? `${it.dateStr || it.year || "—"} · ${t(`cause_${it.cause || "earthquake"}`)}${it.magnitude != null ? ` · Mw ${it.magnitude.toFixed(1)}` : ""}`
             : `${it.region || it.sourceLabel || ""} · ${it.time ? formatRelativeTime(it.time) : ""}`;
         const dist =
           Number.isFinite(uLat) && Number.isFinite(uLon)
             ? ` · ${formatDistanceKm(haversineKm(uLat, uLon, it.lat, it.lon))}`
             : "";
+
+        let tagHtml = "";
+        if (tState.mode === "live" && (it.colorCode === "WARNING" || it.colorCode === "WATCH")) {
+          const cls = it.colorCode === "WARNING" ? "mini-tag--danger" : "mini-tag--warn";
+          tagHtml = `<span class="quake-row-tags"><span class="mini-tag ${cls}">${escapeHtml(it.colorCode)}</span></span>`;
+        } else if (tState.mode === "historical" && Number.isFinite(it.soloviev) && it.soloviev >= 4) {
+          tagHtml = `<span class="quake-row-tags"><span class="mini-tag mini-tag--danger">I ${it.soloviev.toFixed(1)}</span></span>`;
+        }
+
         return `
-          <button type="button" class="quake-row${tState.selected?.id === it.id ? " is-selected" : ""}" data-id="${escapeHtml(it.id)}">
-            <span class="quake-row-mag tsu-row-badge" style="background:${bg};color:${fg};">
+          <button type="button" class="quake-row-btn${tState.selected?.id === it.id ? " is-selected" : ""}" data-id="${escapeHtml(it.id)}">
+            <span class="quake-row-mag tsu-row-badge mono" style="background:${bg};color:${fg};">
               <span class="tsu-row-badge-top">${escapeHtml(badgeTop)}</span>
               <span class="tsu-row-badge-val">${escapeHtml(badgeVal)}</span>
             </span>
-            <span class="quake-row-copy">
+            <span class="quake-row-info">
               <span class="quake-row-place">${escapeHtml(it.name)}</span>
               <span class="quake-row-meta">${escapeHtml(sub + dist)}</span>
             </span>
+            ${tagHtml}
           </button>`;
       })
       .join("");
 
-    container.querySelectorAll(".quake-row").forEach((btn) => {
+    container.querySelectorAll(".quake-row-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const it = tState.items.find((x) => x.id === btn.dataset.id);
         if (it) {
-          map.flyTo([it.lat, it.lon], Math.max(map.getZoom(), 5.5), { duration: 0.65 });
-          renderDetail({ ...it, type: "tsunami" });
+          const sel = { ...it, type: "tsunami" };
+          renderDetail(sel);
+          flyToItem(sel, { minZoom: 6 });
         }
       });
     });
@@ -1417,110 +1488,152 @@ function bootstrap() {
       [station.lat, station.lon]
     ];
     window.L.polyline(pts, {
-      pane: "simPane",
+      pane: "rayPane",
+      renderer: simRenderer,
       color: "#ea580c",
       weight: 2.5,
       dashArray: "7 5",
-      opacity: 0.92
-    })
-      .bindTooltip?.(
-        `${escapeHtml(station.name)} · ${formatInt(Math.round(station.distKm))} km · ETA ${formatEta(station.etaHours)}`,
-        { className: "geo-tooltip", sticky: true }
-      )
-      ?.addTo(rayGroup);
+      opacity: 0.92,
+      interactive: false
+    }).addTo(rayGroup);
 
     window.L.circleMarker([station.lat, station.lon], {
-      pane: "simPane",
+      pane: "rayPane",
+      renderer: simRenderer,
       radius: 6,
       color: "#ffffff",
       weight: 2,
       fillColor: "#ea580c",
-      fillOpacity: 1
-    })
-      .bindTooltip?.(`${escapeHtml(station.name)} (${formatEta(station.etaHours)})`, {
-        className: "geo-tooltip",
-        permanent: false
-      })
-      ?.addTo(rayGroup);
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(rayGroup);
 
+    map.stop?.();
     map.fitBounds(window.L.latLngBounds(pts), { padding: [70, 70], maxZoom: 7 });
   }
 
   function stopSimulation() {
-    if (simTimer) window.clearInterval(simTimer);
-    simTimer = null;
-    simElapsedH = 0;
+    if (simRafId) {
+      window.cancelAnimationFrame(simRafId);
+      simRafId = null;
+    }
+    simWaveCircle = null;
+    simIsoRings = [];
+    simActiveItem = null;
     simGroup.clearLayers();
     const btn = document.getElementById("detail-sim-btn");
     const clk = document.getElementById("detail-sim-clock");
-    if (btn) btn.textContent = t("sim_start");
+    if (btn) {
+      btn.classList.remove("is-active");
+      btn.textContent = t("sim_start");
+    }
     if (clk) clk.textContent = "";
   }
 
-  function drawIsochrones(item, activeH = 0) {
-    simGroup.clearLayers();
-    const rings = [1, 2, 4, 6];
-    for (const hr of rings) {
-      const r = waveFrontRadiusMeters(hr, tState.simDepthM);
-      window.L.circle([item.lat, item.lon], {
+  let isMapZooming = false;
+  map.on("zoomstart", () => { isMapZooming = true; });
+  map.on("zoomend", () => { isMapZooming = false; });
+
+  const MAX_SIM_RADIUS_M = 3200000;
+  const ISO_HOURS = [0.5, 1, 2, 4];
+
+  function updateStaticIsochrones() {
+    if (!simActiveItem || !simIsoRings.length) return;
+    for (const entry of simIsoRings) {
+      const r = Math.min(MAX_SIM_RADIUS_M, waveFrontRadiusMeters(entry.hr, tState.simDepthM));
+      entry.circle.setRadius?.(r);
+      const labelLat = Math.min(80, simActiveItem.lat + r / 111320);
+      entry.label.setLatLng?.([labelLat, simActiveItem.lon]);
+    }
+  }
+
+  function startSimulation(item) {
+    stopSimulation();
+    if (!item || !Number.isFinite(item.lat) || !Number.isFinite(item.lon)) return;
+    simActiveItem = item;
+    const btn = document.getElementById("detail-sim-btn");
+    const clk = document.getElementById("detail-sim-clock");
+    if (btn) {
+      btn.classList.add("is-active");
+      btn.textContent = t("sim_stop");
+    }
+
+    const ll = [item.lat, item.lon];
+    simIsoRings = [];
+    for (const hr of ISO_HOURS) {
+      const r = Math.min(MAX_SIM_RADIUS_M, waveFrontRadiusMeters(hr, tState.simDepthM));
+      const circle = window.L.circle(ll, {
         pane: "simPane",
+        renderer: simRenderer,
         radius: r,
         color: "#0284c7",
-        weight: 1.2,
+        weight: hr === 1 || hr === 4 ? 1.5 : 1.1,
         dashArray: "5 5",
-        opacity: 0.62,
+        opacity: 0.65,
         fill: false,
         interactive: false
       }).addTo(simGroup);
 
-      // North-point isochrone hour pill
-      const latOffset = r / 111320;
-      const labelLat = Math.min(82, item.lat + latOffset);
-      window.L.marker([labelLat, item.lon], {
+      const labelLat = Math.min(80, item.lat + r / 111320);
+      const labelTxt = hr < 1 ? `+${Math.round(hr * 60)}m` : `+${hr}h`;
+      const label = window.L.marker([labelLat, item.lon], {
         pane: "simPane",
         interactive: false,
         icon: window.L.divIcon({
-          className: "tsu-marker-wrap",
-          iconSize: [28, 16],
-          iconAnchor: [14, 8],
-          html: `<span class="tsu-iso-label">${hr}h</span>`
+          className: "tsu-iso-marker",
+          iconSize: [34, 16],
+          iconAnchor: [17, 8],
+          html: `<span class="tsu-iso-label">${labelTxt}</span>`
         })
       }).addTo(simGroup);
+      simIsoRings.push({ hr, circle, label });
     }
-    if (activeH > 0) {
-      const rNow = waveFrontRadiusMeters(activeH, tState.simDepthM);
-      window.L.circle([item.lat, item.lon], {
-        pane: "simPane",
-        radius: rNow,
-        color: "#0ea5e9",
-        weight: 2.6,
-        opacity: 0.94,
-        fillColor: "#0ea5e9",
-        fillOpacity: 0.1,
-        interactive: false
-      }).addTo(simGroup);
+
+    // Single persistent expanding wave front updated smoothly via setRadius()
+    simWaveCircle = window.L.circle(ll, {
+      pane: "simPane",
+      renderer: simRenderer,
+      radius: 1000,
+      color: "#0ea5e9",
+      weight: 2.5,
+      opacity: 0.94,
+      fillColor: "#38bdf8",
+      fillOpacity: 0.14,
+      interactive: false
+    }).addTo(simGroup);
+
+    const maxHours = 4;
+    const durationMs = 9500;
+    let startTs = null;
+    let lastClockTs = 0;
+
+    function frame(ts) {
+      if (!simWaveCircle) return;
+      if (!startTs) startTs = ts;
+      const progress = ((ts - startTs) % durationMs) / durationMs;
+      const elapsedH = Math.max(0.02, progress * maxHours);
+      const rMeters = Math.min(MAX_SIM_RADIUS_M, Math.max(1000, waveFrontRadiusMeters(elapsedH, tState.simDepthM)));
+      if (!isMapZooming) {
+        simWaveCircle.setRadius?.(rMeters);
+      }
+      if (clk && ts - lastClockTs > 120) {
+        lastClockTs = ts;
+        clk.textContent = `T+${formatEta(elapsedH)} · ${formatInt(Math.round(rMeters / 1000))} km`;
+      }
+      simRafId = window.requestAnimationFrame(frame);
     }
+
+    simRafId = window.requestAnimationFrame(frame);
   }
 
   function toggleSimulation() {
     const item = tState.selected;
     if (!item || item.type !== "tsunami") return;
-    if (simTimer) {
+    if (simRafId) {
       stopSimulation();
-      return;
+    } else {
+      startSimulation(item);
     }
-    const btn = document.getElementById("detail-sim-btn");
-    const clk = document.getElementById("detail-sim-clock");
-    if (btn) btn.textContent = t("sim_stop");
-    simElapsedH = 0.08;
-    drawIsochrones(item, simElapsedH);
-    simTimer = window.setInterval(() => {
-      simElapsedH += 0.12;
-      if (simElapsedH > 12) simElapsedH = 0.12;
-      drawIsochrones(item, simElapsedH);
-      const rKm = Math.round(waveFrontRadiusMeters(simElapsedH, tState.simDepthM) / 1000);
-      if (clk) clk.textContent = `T+${formatEta(simElapsedH)} · ${formatInt(rKm)} km`;
-    }, 110);
   }
 
   function renderSimCalc(item) {
@@ -1535,7 +1648,7 @@ function bootstrap() {
           const sl = document.getElementById("tsu-depth-slider");
           if (sl) sl.value = String(tState.simDepthM);
           renderSimCalc(item);
-          if (simTimer) drawIsochrones(item, simElapsedH);
+          updateStaticIsochrones();
         });
       });
     }
@@ -1617,7 +1730,7 @@ function bootstrap() {
     tState.simDepthM = Number(e.target.value);
     if (tState.selected?.type === "tsunami") {
       renderSimCalc(tState.selected);
-      if (simTimer) drawIsochrones(tState.selected, simElapsedH);
+      updateStaticIsochrones();
     }
   });
   document.getElementById("tsu-wave-slider")?.addEventListener("input", (e) => {
@@ -1651,12 +1764,15 @@ function bootstrap() {
   spatialChip?.addEventListener("click", () => setSpatialFilter(null));
 
   function renderDetail(item) {
+    const prevSelId = tState.selected?.type === "tsunami" ? tState.selected.id : null;
+    const prevWasDart = tState.selected?.type === "dart";
     stopSimulation();
     clearEtaRay();
     tState.selected = item || null;
+    const nextSelId = item?.type === "tsunami" ? item.id : null;
     restyleVectorLayers();
-    renderMarkers();
-    renderDartLayer();
+    syncSelectedMarkers(prevSelId, nextSelId);
+    if (prevWasDart || item?.type === "dart") renderDartLayer();
     renderList();
 
     if (!detailCard) return;
@@ -1916,11 +2032,7 @@ function bootstrap() {
   document.getElementById("detail-recenter-btn")?.addEventListener("click", () => {
     const sel = tState.selected;
     if (!sel) return;
-    if (sel.bounds?.isValid?.()) {
-      map.fitBounds(sel.bounds, { padding: [50, 50], maxZoom: 6 });
-    } else if (Number.isFinite(sel.lat) && Number.isFinite(sel.lon)) {
-      map.flyTo([sel.lat, sel.lon], Math.max(map.getZoom(), 6), { duration: 0.6 });
-    }
+    flyToItem(sel, { minZoom: 7 });
   });
 
   // Methodology Modal
@@ -2300,10 +2412,9 @@ function bootstrap() {
     onOpenAlertEvent: (payload) => {
       if (entryOverlay) entryOverlay.hidden = true;
       if (tState.mode !== "live") activateMode("live", true);
-      if (Number.isFinite(payload.lat) && Number.isFinite(payload.lon)) {
-        map.flyTo([payload.lat, payload.lon], Math.max(map.getZoom(), 6), { duration: 0.7 });
-      }
-      renderDetail({ ...payload, type: "tsunami" });
+      const sel = { ...payload, type: "tsunami" };
+      renderDetail(sel);
+      flyToItem(sel, { minZoom: 6.5 });
     },
     onRequestLiveRefresh: () => loadModeData("live", true, { preserveSelection: true })
   });

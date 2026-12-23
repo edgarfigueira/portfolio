@@ -387,7 +387,7 @@ html[data-theme="dark"] .eq-scope .tsu-dart-nearest strong {
   color: #38bdf8;
 }
 
-/* Isochrone label pill on map */
+/* Isochrone label pill on map (strict pass-through so pan/zoom never blocks) */
 #eq-stage .tsu-iso-label {
   background: rgba(2, 132, 199, 0.88);
   color: #ffffff;
@@ -399,6 +399,20 @@ html[data-theme="dark"] .eq-scope .tsu-dart-nearest strong {
   border: 1px solid rgba(255, 255, 255, 0.8);
   white-space: nowrap;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+#eq-stage .tsu-iso-marker {
+  background: transparent;
+  border: 0;
+  pointer-events: none !important;
+}
+
+#eq-stage .leaflet-simPane-pane,
+#eq-stage .leaflet-simPane-pane *,
+#eq-stage .leaflet-rayPane-pane,
+#eq-stage .leaflet-rayPane-pane * {
+  pointer-events: none !important;
 }
 
 @media (max-width: 400px) {

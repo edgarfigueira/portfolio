@@ -257,14 +257,18 @@ export function initTsunamiAlerts({ map, getLiveItems, onOpenAlertEvent, onReque
         const rel = formatRelativeTime(item.notifiedAt);
         return `
           <button type="button" class="alerts-history-item" data-hist-idx="${idx}">
-            <span class="quake-row-mag tsu-row-badge" style="background:${color};color:#fff;">
+            <span class="quake-row-mag tsu-row-badge mono" style="background:${color};color:#fff;">
               <span class="tsu-row-badge-top">${escapeHtml(item.sourceLabel || "NOAA")}</span>
               <span class="tsu-row-badge-val">${escapeHtml((item.colorCode || "INFO").slice(0, 4))}</span>
             </span>
-            <span class="alerts-history-copy">
-              <strong>${escapeHtml(item.name)}${item.isTest ? ` <em>(${escapeHtml(t("alerts_hist_test_tag"))})</em>` : ""}</strong>
-              <span>${escapeHtml(t("alerts_hist_notified_at", { rel, utc }))}</span>
+            <span class="alerts-history-info">
+              <span class="alerts-history-top">
+                <span class="alerts-history-place">${escapeHtml(item.name)}</span>
+                ${item.isTest ? `<span class="mini-tag mini-tag--warn">${escapeHtml(t("alerts_hist_test_tag"))}</span>` : ""}
+              </span>
+              <span class="alerts-history-alerted mono">${escapeHtml(t("alerts_hist_notified_at", { rel, utc }))}</span>
             </span>
+            <span class="alerts-history-go" aria-hidden="true">→</span>
           </button>`;
       })
       .join("");
