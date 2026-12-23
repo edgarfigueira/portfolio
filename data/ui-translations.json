@@ -3166,5 +3166,93 @@
     "it": "Atlante Vulcanico Globale in tempo reale (USGS HANS + NASA EONET) e catalogo dell’Olocene (Smithsonian GVP) — codici aviazione, scala VEI e correlazione sismica 24h.",
     "no": "Globalt sanntids vulkanatlas (USGS HANS + NASA EONET) og holocen-katalog (Smithsonian GVP) — luftfartskoder, VEI-skala og 24t seismisk korrelasjon.",
     "zh": "全球实时火山构造图集（USGS HANS + NASA EONET）与全新世目录（Smithsonian GVP）——航空色标、VEI 指数与 24 小时地震相关性。"
+  },
+  {
+    "key": "nav_tsunamis",
+    "pt": "Atlas de Tsunamis",
+    "en": "Tsunami Atlas",
+    "es": "Atlas de Tsunamis",
+    "de": "Tsunami-Atlas",
+    "fr": "Atlas des Tsunamis",
+    "it": "Atlante Tsunami",
+    "no": "Tsunamiatlas",
+    "zh": "海啸图集"
+  },
+  {
+    "key": "lab_tsu_badge",
+    "pt": "Tempo real · NOAA + USGS + NCEI",
+    "en": "Real-time · NOAA + USGS + NCEI",
+    "es": "Tiempo real · NOAA + USGS + NCEI",
+    "de": "Echtzeit · NOAA + USGS + NCEI",
+    "fr": "Temps réel · NOAA + USGS + NCEI",
+    "it": "Tempo reale · NOAA + USGS + NCEI",
+    "no": "Sanntid · NOAA + USGS + NCEI",
+    "zh": "实时监测 · NOAA + USGS + NCEI"
+  },
+  {
+    "key": "lab_tsu_title",
+    "pt": "Atlas Global de Tsunamis",
+    "en": "Global Tsunami Atlas",
+    "es": "Atlas Global de Tsunamis",
+    "de": "Globaler Tsunami-Atlas",
+    "fr": "Atlas Mondial des Tsunamis",
+    "it": "Atlante Globale degli Tsunami",
+    "no": "Globalt Tsunamiatlas",
+    "zh": "全球海啸图集"
+  },
+  {
+    "key": "lab_tsu_desc",
+    "pt": "Observatório WebGIS de alertas de tsunami em tempo real (NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet) e arquivo histórico global (NOAA NCEI + Atlântico Norte), com bóias DART®, simulador de frente de onda (TTT), Lei de Green e escala Soloviev–Imamura.",
+    "en": "Real-time WebGIS tsunami observatory (NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet) and global historical archive (NOAA NCEI + North Atlantic), with DART® buoys, Travel-Time Simulator (TTT), Green's Law, and Soloviev–Imamura scale.",
+    "es": "Observatorio WebGIS de tsunamis en tiempo real (NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet) y archivo histórico global (NOAA NCEI + Atlántico Norte), con boyas DART®, simulador TTT, Ley de Green y escala Soloviev–Imamura.",
+    "de": "Echtzeit-WebGIS-Tsunami-Observatorium (NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet) und historisches Archiv (NOAA NCEI + Nordatlantik) mit DART®-Bojen, Laufzeitsimulator (TTT), Green’schem Gesetz und Soloviev–Imamura-Skala.",
+    "fr": "Observatoire WebSIG des tsunamis en temps réel (NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet) et archives historiques (NOAA NCEI + Atlantique Nord), avec bouées DART®, simulateur TTT, Loi de Green et échelle Soloviev–Imamura.",
+    "it": "Osservatorio WebGIS degli tsunami in tempo reale (NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet) e archivio storico (NOAA NCEI + Atlantico Nord), con boe DART®, simulatore TTT, Legge di Green e scala Soloviev–Imamura.",
+    "no": "Sanntids WebGIS-tsunamiobservatorium (NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet) og historisk arkiv (NOAA NCEI + Nord-Atlanteren), med DART®-bøyer, TTT-simulator, Greens lov og Soloviev–Imamura-skala.",
+    "zh": "全球实时海啸 WebGIS 观测站（NOAA NWS/PTWC/NTWC + USGS + EMSC/IPMA/GeoNet）与历史档案（NOAA NCEI + 北大西洋），配备 DART® 浮标、传播模拟器 (TTT)、格林定律及索洛维耶夫-今村烈度。"
+  },
+  {
+    "key": "tsu_kicker",
+    "pt": "Oceanografia · Neotectónica · Cartografia WebGIS",
+    "en": "Oceanography · Neotectonics · WebGIS Cartography",
+    "es": "Oceanografía · Neotectónica · Cartografía WebGIS",
+    "de": "Ozeanographie · Neotektonik · WebGIS-Kartographie",
+    "fr": "Océanographie · Néotectonique · Cartographie WebSIG",
+    "it": "Oceanografia · Neotettonica · Cartografia WebGIS",
+    "no": "Oseanografi · Neotektonikk · WebGIS-kartografi",
+    "zh": "海洋学 · 新构造学 · WebGIS 制图"
+  },
+  {
+    "key": "tsu_intro",
+    "pt": "Monitorização cartográfica em tempo real de alertas de tsunami (NOAA NWS/PTWC/NTWC), sismos tsunamigénicos (USGS + EMSC/IPMA/GeoNet) e arquivo histórico global (NOAA NCEI + Atlântico Norte e Mediterrâneo), com bóias DART®, simulador de propagação (TTT) e Lei de Green.",
+    "en": "Real-time cartographic monitoring of tsunami alerts (NOAA NWS/PTWC/NTWC), tsunamigenic earthquakes (USGS + EMSC/IPMA/GeoNet), and global historical archive (NOAA NCEI + North Atlantic & Mediterranean), featuring DART® buoys, Travel-Time Simulator (TTT), and Green's Law.",
+    "es": "Monitorización cartográfica en tiempo real de alertas de tsunami (NOAA NWS/PTWC/NTWC), sismos tsunamigénicos (USGS + EMSC/IPMA/GeoNet) y archivo histórico global (NOAA NCEI + Atlántico Norte y Mediterráneo), con boyas DART®, simulador TTT y Ley de Green.",
+    "de": "Kartographische Echtzeit-Überwachung von Tsunami-Warnungen (NOAA NWS/PTWC/NTWC), tsunamigenen Erdbeben (USGS + EMSC/IPMA/GeoNet) und historischem Archiv (NOAA NCEI + Nordatlantik & Mittelmeer) mit DART®-Bojen, TTT-Simulator und Green’schem Gesetz.",
+    "fr": "Surveillance cartographique en temps réel des alertes tsunami (NOAA NWS/PTWC/NTWC), séismes tsunamigènes (USGS + EMSC/IPMA/GeoNet) et archives historiques (NOAA NCEI + Atlantique Nord et Méditerranée), avec bouées DART®, simulateur TTT et Loi de Green.",
+    "it": "Monitoraggio cartografico in tempo reale di allerte tsunami (NOAA NWS/PTWC/NTWC), terremoti tsunamigenici (USGS + EMSC/IPMA/GeoNet) e archivio storico (NOAA NCEI + Atlantico Nord e Mediterraneo), con boe DART®, simulatore TTT e Legge di Green.",
+    "no": "Sanntids kartografisk overvåking av tsunamivarsler (NOAA NWS/PTWC/NTWC), tsunamigene jordskjelv (USGS + EMSC/IPMA/GeoNet) og historisk arkiv (NOAA NCEI + Nord-Atlanteren og Middelhavet) med DART®-bøyer, TTT-simulator og Greens lov.",
+    "zh": "实时监测海啸预警（NOAA NWS/PTWC/NTWC）、海啸地震（USGS + EMSC/IPMA/GeoNet）及全球历史海啸档案（NOAA NCEI + 北大西洋与地中海），集成 DART® 深海浮标、传播模拟器 (TTT) 与格林定律。"
+  },
+  {
+    "key": "tsu_meta_title",
+    "pt": "Atlas Global de Tsunamis (NOAA + USGS + NCEI) · Edgar Figueira",
+    "en": "Global Tsunami Atlas (NOAA + USGS + NCEI) · Edgar Figueira",
+    "es": "Atlas Global de Tsunamis (NOAA + USGS + NCEI) · Edgar Figueira",
+    "de": "Globaler Tsunami-Atlas (NOAA + USGS + NCEI) · Edgar Figueira",
+    "fr": "Atlas Mondial des Tsunamis (NOAA + USGS + NCEI) · Edgar Figueira",
+    "it": "Atlante Globale degli Tsunami (NOAA + USGS + NCEI) · Edgar Figueira",
+    "no": "Globalt Tsunamiatlas (NOAA + USGS + NCEI) · Edgar Figueira",
+    "zh": "全球海啸图集 (NOAA + USGS + NCEI) · Edgar Figueira"
+  },
+  {
+    "key": "tsu_meta_description",
+    "pt": "Atlas Global de Tsunamis em tempo real (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) e arquivo histórico (NOAA NCEI + Atlântico Norte) — simulador TTT, Lei de Green, bóias DART® e placas tectónicas.",
+    "en": "Real-time Global Tsunami Atlas (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) and historical archive (NOAA NCEI + North Atlantic) — TTT simulator, Green's Law, DART® buoys, and tectonic plates.",
+    "es": "Atlas Global de Tsunamis en tiempo real (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) y archivo histórico (NOAA NCEI + Atlántico Norte) — simulador TTT, Ley de Green y boyas DART®.",
+    "de": "Globaler Echtzeit-Tsunami-Atlas (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) und historisches Archiv (NOAA NCEI + Nordatlantik) — TTT-Simulator, Green’sches Gesetz und DART®-Bojen.",
+    "fr": "Atlas Mondial des Tsunamis en temps réel (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) et archives historiques (NOAA NCEI + Atlantique Nord) — simulateur TTT, Loi de Green et bouées DART®.",
+    "it": "Atlante Globale degli Tsunami in tempo reale (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) e archivio storico (NOAA NCEI + Atlantico Nord) — simulatore TTT, Legge di Green e boe DART®.",
+    "no": "Globalt sanntids tsunamiatlas (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) og historisk arkiv (NOAA NCEI + Nord-Atlanteren) — TTT-simulator, Greens lov og DART®-bøyer.",
+    "zh": "全球实时海啸图集（NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet）与历史档案（NOAA NCEI + 北大西洋）——TTT 传播模拟、格林定律、DART® 浮标与板块构造。"
   }
 ]
