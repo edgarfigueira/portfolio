@@ -7,6 +7,7 @@
  * - Live Observatory 60s auto-refresh + ticker, 24h seismic correlation, and spotlight tutorial
  */
 
+import { initVolcanoAlerts } from "./alerts.js";
 import {
   ALERT_TIERS,
   BASEMAPS,
@@ -16,9 +17,10 @@ import {
   VEI_SCALE
 } from "./config.js";
 import { fetchHistoricalCatalog, fetchLiveVolcanoes } from "./feeds.js";
-import { initVolcanoI18n, subscribeLang, t } from "./i18n.js";
+import { initVolcanoI18n, subscribeLang, t, translateCountry } from "./i18n.js";
 import { DATA_URLS, LAYER_SWATCHES } from "../earthquakes/config.js";
 import { initGeolocation } from "../earthquakes/map/geolocation.js";
+import { state as eqState, subscribe as subscribeEqState } from "../earthquakes/state.js";
 import { initSheetController } from "../earthquakes/ui/sheetController.js";
 import { showToast } from "../earthquakes/ui/toast.js";
 import {
@@ -34,12 +36,24 @@ import {
   haversineKm,
   isPointNearLine,
   pointInGeoJsonPolygon,
+  shouldUseDarkText,
   translatePlateName
 } from "../earthquakes/utils/cartography.js";
-import { escapeHtml, formatInt } from "../earthquakes/utils/format.js";
+import {
+  escapeHtml,
+  formatDistanceKm,
+  formatInt,
+  formatRelativeTime
+} from "../earthquakes/utils/format.js";
+import { playSeismicChime, unlockSeismicAudio } from "../earthquakes/utils/observatory.js";
 import { fetchUnifiedSeismicFeed } from "../earthquakes/utils/seismicFeeds.js";
 
 const ALERT_COLOR_MAP = Object.fromEntries(ALERT_TIERS.map((a) => [a.id, a.color]));
+const ALERT_RANK_MAP = Object.fromEntries(ALERT_TIERS.map((a) => [a.id, a.rank]));
+const LIVE_SOURCE_KEYS = ["usgs", "eonet", "macaronesia"];
+const HIST_SOURCE_KEYS = ["all", "gvp", "eonet"];
+const SETTING_KEYS = ["all", "subduction", "rift", "hotspot"];
+const LIST_PAGE_SIZE = 80;
 const THEME_STORAGE_KEY = "site-theme";
 const MOON_ICON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const SUN_ICON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
@@ -52,10 +66,15 @@ const vState = {
   items: [],
   filtered: [],
   selected: null, // null | { type: "volcano" | "plate" | "fault", id, ... }
+  activeSources: new Set(LIVE_SOURCE_KEYS),
   activeAlerts: new Set(["RED", "ORANGE", "YELLOW", "GREEN"]),
-  histSearch: "",
+  histSource: "all",
+  histSetting: "all",
   histType: "all",
   histMinVei: 0,
+  listSort: "alert", // "alert" | "vei" | "distance"
+  listSearch: "",
+  userLocation: eqState.userLocation || null,
   overlays: {
     volcanoes: { visible: true, opacity: 0.95 },
     plates: { visible: true, opacity: 0.85, loaded: false, loading: false },
@@ -604,9 +623,14 @@ function bootstrap() {
     ro.observe(stageEl);
   }
 
-  // Geolocation button
+  // Geolocation button & live GPS sharing with Lista tab
   const locateBtn = document.getElementById("locate-me-button");
-  if (locateBtn) initGeolocation(map, locateBtn);
+  const geoController = locateBtn ? initGeolocation(map, locateBtn) : null;
+
+  document.getElementById("count-pill-btn")?.addEventListener("click", () => {
+    sheetController.setActiveTab("list");
+    sheetController.open(window.innerWidth < 768 ? "half" : "full");
+  });
 
   // Basemap Gallery UI (exact .basemap-card + .basemap-thumb design)
   function renderBasemaps() {
@@ -920,7 +944,7 @@ function bootstrap() {
     const alertRows = ALERT_TIERS.map(
       (tier) => `
         <div class="legend-depth-row">
-          <span class="volc-swatch" style="background:${tier.color}"></span>
+          <span class="volc-swatch volc-swatch--tri" style="background:${tier.color}" aria-hidden="true"></span>
           <span>${escapeHtml(t(`alert_${tier.id}`))}</span>
         </div>`
     ).join("");
@@ -932,8 +956,8 @@ function bootstrap() {
     const veiRows = VEI_SCALE.map(
       (row) => `
         <div class="legend-depth-row">
-          <span class="volc-swatch" style="background:${row.color}"></span>
-          <strong class="mono" style="min-width:48px;font-size:11px;">${escapeHtml(row.label)}</strong>
+          <span class="volc-swatch" style="background:${row.color}" aria-hidden="true"></span>
+          <strong class="mono volc-vei-label">${escapeHtml(row.label)}</strong>
           <span>${escapeHtml(t(row.descKey))}</span>
         </div>`
     ).join("");
@@ -979,7 +1003,9 @@ function bootstrap() {
             <span>${escapeHtml(t("legend_faults"))}</span>
           </div>
           <div class="legend-line-row">
-            <span class="legend-depth-dot" style="background:#6366f1;border-color:#ffffff"></span>
+            <span class="legend-swatch-chip" style="background:${palette.previewBg}">
+              <span class="legend-depth-dot" style="background:#6366f1;border-color:#ffffff"></span>
+            </span>
             <span>${escapeHtml(t("legend_quakes"))}</span>
           </div>
         </div>
@@ -1130,6 +1156,7 @@ function bootstrap() {
     stopPlumeSimulation();
     restyleVectorLayers();
     renderMarkers();
+    renderVolcanoList();
 
     if (!item) {
       if (detailPlumeBox) detailPlumeBox.hidden = true;
@@ -1226,7 +1253,7 @@ function bootstrap() {
       if (detailPrefix) detailPrefix.textContent = "VEI";
       if (detailVal) detailVal.textContent = item.maxVei != null ? String(item.maxVei) : "—";
       if (detailPlace) detailPlace.textContent = item.name;
-      if (detailTime) detailTime.textContent = item.country || "Global";
+      if (detailTime) detailTime.textContent = translateCountry(item.country || "Global");
 
       if (detailAlertPill) {
         detailAlertPill.className = `status-pill volc-alert-pill--${item.colorCode}`;
@@ -1270,6 +1297,10 @@ function bootstrap() {
       if (detailMetaList) {
         detailMetaList.innerHTML = "";
         addMetaRow(t("detail_coords"), formatCoords(item.lat, item.lon));
+        if (vState.userLocation && Number.isFinite(item.lat) && Number.isFinite(item.lon)) {
+          const dKm = haversineKm(vState.userLocation.lat, vState.userLocation.lng, item.lat, item.lon);
+          addMetaRow(t("detail_distance"), formatDistanceKm(dKm));
+        }
         addMetaRow(t("detail_setting"), t(`setting_${item.setting}`) || item.setting);
         addMetaRow(t("detail_obs"), item.observatory || item.source);
 
@@ -1380,12 +1411,103 @@ function bootstrap() {
     renderDetail(item);
   });
 
+  function matchesLiveSource(item, activeSources = vState.activeSources) {
+    if (!activeSources || activeSources.size >= LIVE_SOURCE_KEYS.length) return true;
+    const src = String(item?.source || "").toUpperCase();
+    const vnum = String(item?.vnum || "");
+    const isMac = src.includes("CIVISA") || src.includes("IGN") || /^38[234]/.test(vnum);
+    const isUsgs = src.includes("USGS");
+    const isEonet = src.includes("EONET");
+    return (
+      (activeSources.has("usgs") && isUsgs) ||
+      (activeSources.has("eonet") && isEonet) ||
+      (activeSources.has("macaronesia") && isMac)
+    );
+  }
+
+  function matchesHistSource(item, histSource = vState.histSource) {
+    if (histSource === "all") return true;
+    const src = String(item?.source || "").toUpperCase();
+    if (histSource === "gvp") return src.includes("GVP");
+    if (histSource === "eonet") return src.includes("EONET") || Boolean(item?.eonetUrl);
+    return true;
+  }
+
+  function renderSourceButtons() {
+    const group = document.getElementById("volc-source-group");
+    if (!group) return;
+    group.innerHTML = "";
+    const active = vState.activeSources;
+    const isCombined = active.size >= LIVE_SOURCE_KEYS.length;
+
+    for (const key of ["combined", ...LIVE_SOURCE_KEYS]) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "period-btn";
+      btn.dataset.source = key;
+      const isPressed = key === "combined" ? isCombined : !isCombined && active.has(key);
+      btn.setAttribute("aria-pressed", String(isPressed));
+
+      const title = document.createElement("span");
+      title.textContent = t(`source_${key}`);
+
+      const sub = document.createElement("span");
+      sub.className = "period-btn-sub";
+      sub.textContent = t(`source_${key}_sub`);
+
+      btn.append(title, sub);
+      btn.addEventListener("click", () => {
+        if (key === "combined") {
+          if (!isCombined) vState.activeSources = new Set(LIVE_SOURCE_KEYS);
+        } else if (isCombined) {
+          vState.activeSources = new Set([key]);
+        } else if (vState.activeSources.has(key)) {
+          if (vState.activeSources.size > 1) vState.activeSources.delete(key);
+        } else {
+          vState.activeSources.add(key);
+        }
+        renderSourceButtons();
+        renderSourceBreakdown();
+        renderAlertChips();
+        applyFilters();
+      });
+      group.appendChild(btn);
+    }
+  }
+
+  function renderSourceBreakdown() {
+    const el = document.getElementById("volc-source-breakdown");
+    if (!el) return;
+    if (vState.mode !== "live" || !vState.items.length) {
+      el.textContent = "";
+      return;
+    }
+    const usgsN = vState.items.filter((i) => String(i.source || "").toUpperCase().includes("USGS")).length;
+    const eonetN = vState.items.filter((i) => String(i.source || "").toUpperCase().includes("EONET")).length;
+    const macN = vState.items.filter((i) => {
+      const s = String(i.source || "").toUpperCase();
+      return s.includes("CIVISA") || s.includes("IGN") || /^38[234]/.test(String(i.vnum || ""));
+    }).length;
+
+    const parts = [];
+    if (vState.activeSources.has("usgs")) parts.push(`USGS HANS: ${formatInt(usgsN)}`);
+    if (vState.activeSources.has("eonet")) parts.push(`NASA EONET: ${formatInt(eonetN)}`);
+    if (vState.activeSources.has("macaronesia")) {
+      parts.push(`${t("source_macaronesia")}: ${formatInt(macN)}`);
+    }
+    el.textContent = parts.join(" · ");
+  }
+
   function renderAlertChips() {
     const grid = document.getElementById("volc-alert-grid");
     if (!grid) return;
     grid.innerHTML = "";
     const counts = { RED: 0, ORANGE: 0, YELLOW: 0, GREEN: 0 };
-    for (const it of vState.items) {
+    const sourceScoped =
+      vState.mode === "live"
+        ? vState.items.filter((it) => matchesLiveSource(it, vState.activeSources))
+        : vState.items;
+    for (const it of sourceScoped) {
       if (counts[it.colorCode] != null) counts[it.colorCode] += 1;
     }
 
@@ -1398,18 +1520,18 @@ function bootstrap() {
       const left = document.createElement("span");
       left.className = "mag-chip-left";
 
-      const dot = document.createElement("span");
-      dot.className = "mag-chip-dot";
-      dot.style.backgroundColor = tier.color;
+      const swatch = document.createElement("span");
+      swatch.className = "mag-swatch";
+      swatch.style.backgroundColor = tier.color;
 
       const lbl = document.createElement("span");
-      lbl.className = "mag-chip-label";
+      lbl.className = "mag-label";
       lbl.textContent = t(`alert_${tier.id}`);
 
-      left.append(dot, lbl);
+      left.append(swatch, lbl);
 
       const countSpan = document.createElement("span");
-      countSpan.className = "mag-chip-count";
+      countSpan.className = "mag-count";
       countSpan.textContent = formatInt(counts[tier.id] || 0);
 
       btn.append(left, countSpan);
@@ -1438,6 +1560,42 @@ function bootstrap() {
   });
 
   function renderHistControls() {
+    const srcWrap = document.getElementById("volc-hist-source-group");
+    if (srcWrap) {
+      srcWrap.innerHTML = "";
+      for (const sk of HIST_SOURCE_KEYS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "period-btn";
+        btn.textContent = t(`hist_source_${sk}`);
+        btn.setAttribute("aria-pressed", String(vState.histSource === sk));
+        btn.addEventListener("click", () => {
+          vState.histSource = sk;
+          renderHistControls();
+          applyFilters();
+        });
+        srcWrap.appendChild(btn);
+      }
+    }
+
+    const setWrap = document.getElementById("volc-setting-group");
+    if (setWrap) {
+      setWrap.innerHTML = "";
+      for (const st of SETTING_KEYS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "period-btn";
+        btn.textContent = t(`setting_${st}`);
+        btn.setAttribute("aria-pressed", String(vState.histSetting === st));
+        btn.addEventListener("click", () => {
+          vState.histSetting = st;
+          renderHistControls();
+          applyFilters();
+        });
+        setWrap.appendChild(btn);
+      }
+    }
+
     const typeWrap = document.getElementById("volc-type-group");
     if (typeWrap) {
       typeWrap.innerHTML = "";
@@ -1455,6 +1613,7 @@ function bootstrap() {
         typeWrap.appendChild(btn);
       }
     }
+
     const veiWrap = document.getElementById("volc-vei-group");
     if (veiWrap) {
       veiWrap.innerHTML = "";
@@ -1474,16 +1633,244 @@ function bootstrap() {
     }
   }
 
+  // Searchable & Sortable Volcano List (1:1 parity with earthquakes quakeList.js)
+  const listSearchInput = document.getElementById("volc-list-search");
+  const listSearchClear = document.getElementById("volc-list-search-clear");
+  const listSortGroup = document.getElementById("volc-list-sort");
+  const listGpsHint = document.getElementById("volc-list-gps-hint");
+  const listContainer = document.getElementById("volc-list-items");
+  const listTabBadge = document.getElementById("list-tab-badge");
+  let listVisibleLimit = LIST_PAGE_SIZE;
+
+  function getVolcanoDistanceKm(item) {
+    if (!vState.userLocation || !Number.isFinite(item?.lat) || !Number.isFinite(item?.lon)) {
+      return Infinity;
+    }
+    return haversineKm(vState.userLocation.lat, vState.userLocation.lng, item.lat, item.lon);
+  }
+
+  function getSortedVolcanoList() {
+    const q = (vState.listSearch || "").trim().toLowerCase();
+    let list = vState.filtered;
+    if (q) {
+      list = list.filter((it) => {
+        const haystack = [
+          it.name,
+          it.country,
+          translateCountry(it.country),
+          it.observatory,
+          it.source,
+          t(`alert_${it.colorCode}`)
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    const sorted = [...list];
+    if (vState.listSort === "vei") {
+      sorted.sort(
+        (a, b) =>
+          Number(b.maxVei ?? -1) - Number(a.maxVei ?? -1) ||
+          (ALERT_RANK_MAP[b.colorCode] ?? 0) - (ALERT_RANK_MAP[a.colorCode] ?? 0) ||
+          Number(b.lastYear ?? -99999) - Number(a.lastYear ?? -99999) ||
+          String(a.name || "").localeCompare(String(b.name || ""))
+      );
+    } else if (vState.listSort === "distance" && vState.userLocation) {
+      sorted.sort((a, b) => getVolcanoDistanceKm(a) - getVolcanoDistanceKm(b));
+    } else {
+      sorted.sort(
+        (a, b) =>
+          (ALERT_RANK_MAP[b.colorCode] ?? 0) - (ALERT_RANK_MAP[a.colorCode] ?? 0) ||
+          Number(b.maxVei ?? -1) - Number(a.maxVei ?? -1) ||
+          Number(b.lastYear ?? -99999) - Number(a.lastYear ?? -99999) ||
+          String(a.name || "").localeCompare(String(b.name || ""))
+      );
+    }
+    return sorted;
+  }
+
+  function syncListSortButtons() {
+    if (listSortGroup) {
+      for (const btn of listSortGroup.querySelectorAll("[data-sort]")) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.sort === vState.listSort));
+      }
+    }
+    if (listGpsHint) {
+      listGpsHint.hidden = !(vState.listSort === "distance" && !vState.userLocation);
+    }
+  }
+
+  function renderVolcanoList() {
+    if (listTabBadge) {
+      const n = vState.filtered.length;
+      listTabBadge.textContent = n > 999 ? "999+" : String(n);
+      listTabBadge.hidden = n === 0;
+    }
+    if (!listContainer) return;
+
+    syncListSortButtons();
+    const list = getSortedVolcanoList();
+    listContainer.innerHTML = "";
+
+    if (list.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "list-empty-state";
+      empty.textContent = t("list_empty");
+      listContainer.appendChild(empty);
+      return;
+    }
+
+    const selectedId = vState.selected?.type === "volcano" ? vState.selected.id : null;
+    const slice = list.slice(0, listVisibleLimit);
+    const frag = document.createDocumentFragment();
+
+    for (const item of slice) {
+      const hex = ALERT_COLOR_MAP[item.colorCode] || "#ea580c";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quake-row-btn";
+      if (selectedId && item.id === selectedId) {
+        btn.classList.add("is-selected");
+      }
+
+      const badge = document.createElement("span");
+      badge.className = "quake-row-mag volc-row-badge mono";
+      badge.style.backgroundColor = hex;
+      badge.style.color = shouldUseDarkText(hex) ? "#141923" : "#ffffff";
+      badge.innerHTML = `<span class="volc-row-badge-top">VEI</span><span class="volc-row-badge-val">${
+        item.maxVei != null ? escapeHtml(String(item.maxVei)) : "▲"
+      }</span>`;
+
+      const info = document.createElement("span");
+      info.className = "quake-row-info";
+
+      const place = document.createElement("span");
+      place.className = "quake-row-place";
+      place.textContent = item.name;
+
+      const metaParts = [translateCountry(item.country || "Global")];
+      if (item.elev != null && Number.isFinite(item.elev)) {
+        metaParts.push(`${formatInt(item.elev)} m`);
+      } else if (item.lastYear != null) {
+        metaParts.push(item.lastYear < 0 ? `${Math.abs(item.lastYear)} BCE` : String(item.lastYear));
+      }
+      if (vState.userLocation && Number.isFinite(item.lat) && Number.isFinite(item.lon)) {
+        metaParts.push(formatDistanceKm(getVolcanoDistanceKm(item)));
+      } else if (vState.mode === "live" && item.updatedMs && item.colorCode !== "GREEN") {
+        metaParts.push(formatRelativeTime(item.updatedMs));
+      }
+      metaParts.push(item.source || "USGS");
+
+      const meta = document.createElement("span");
+      meta.className = "quake-row-meta";
+      meta.textContent = metaParts.filter(Boolean).join(" · ");
+
+      info.append(place, meta);
+
+      const tags = document.createElement("span");
+      tags.className = "quake-row-tags";
+      if (vState.mode === "live" && item.colorCode === "RED") {
+        const tag = document.createElement("span");
+        tag.className = "mini-tag mini-tag--danger";
+        tag.textContent = "RED";
+        tags.appendChild(tag);
+      } else if (vState.mode === "live" && item.colorCode === "ORANGE") {
+        const tag = document.createElement("span");
+        tag.className = "mini-tag mini-tag--accent";
+        tag.textContent = "ORANGE";
+        tags.appendChild(tag);
+      } else if (vState.mode === "live" && item.colorCode === "YELLOW") {
+        const tag = document.createElement("span");
+        tag.className = "mini-tag mini-tag--warn";
+        tag.textContent = "YELLOW";
+        tags.appendChild(tag);
+      } else if (vState.mode === "historical" && item.maxVei != null && item.maxVei >= 5) {
+        const tag = document.createElement("span");
+        tag.className = "mini-tag mini-tag--warn";
+        tag.textContent = `VEI ${item.maxVei}`;
+        tags.appendChild(tag);
+      }
+
+      btn.append(badge, info);
+      if (tags.children.length) btn.appendChild(tags);
+
+      btn.addEventListener("click", () => {
+        map.flyTo([item.lat, item.lon], Math.max(map.getZoom(), 7), { duration: 0.75 });
+        renderDetail({ ...item, type: "volcano", rawType: item.type });
+        if (window.innerWidth < 1024 && sheetController.getSnap() !== "closed") {
+          sheetController.close();
+        }
+      });
+
+      frag.appendChild(btn);
+    }
+
+    if (list.length > listVisibleLimit) {
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "btn-secondary list-more-btn";
+      moreBtn.textContent = t("list_show_more", {
+        remaining: formatInt(list.length - listVisibleLimit)
+      });
+      moreBtn.addEventListener("click", () => {
+        listVisibleLimit += LIST_PAGE_SIZE;
+        renderVolcanoList();
+      });
+      frag.appendChild(moreBtn);
+    }
+
+    listContainer.appendChild(frag);
+  }
+
+  listSearchInput?.addEventListener("input", (e) => {
+    vState.listSearch = e.target.value || "";
+    listVisibleLimit = LIST_PAGE_SIZE;
+    if (listSearchClear) listSearchClear.hidden = !vState.listSearch;
+    renderVolcanoList();
+  });
+
+  listSearchClear?.addEventListener("click", () => {
+    if (listSearchInput) listSearchInput.value = "";
+    vState.listSearch = "";
+    listSearchClear.hidden = true;
+    listVisibleLimit = LIST_PAGE_SIZE;
+    renderVolcanoList();
+  });
+
+  listSortGroup?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sort]");
+    if (!btn) return;
+    const nextSort = btn.dataset.sort;
+    vState.listSort = nextSort;
+    listVisibleLimit = LIST_PAGE_SIZE;
+    if (nextSort === "distance" && !vState.userLocation) {
+      geoController?.start();
+    }
+    renderVolcanoList();
+  });
+
+  subscribeEqState("location:changed", (loc) => {
+    vState.userLocation = loc || null;
+    renderVolcanoList();
+    if (vState.selected?.type === "volcano") renderDetail(vState.selected);
+  });
+
   function applyFilters() {
     let base;
     if (vState.mode === "live") {
-      base = vState.items.filter((it) => vState.activeAlerts.has(it.colorCode));
+      base = vState.items.filter(
+        (it) => matchesLiveSource(it, vState.activeSources) && vState.activeAlerts.has(it.colorCode)
+      );
     } else {
-      const q = vState.histSearch.trim().toLowerCase();
       base = vState.items.filter((it) => {
+        if (!matchesHistSource(it, vState.histSource)) return false;
+        if (vState.histSetting !== "all" && it.setting !== vState.histSetting) return false;
         if (vState.histType !== "all" && it.type !== vState.histType) return false;
         if ((it.maxVei ?? 0) < vState.histMinVei) return false;
-        if (q && !`${it.name} ${it.country}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -1498,14 +1885,16 @@ function bootstrap() {
     }
 
     vState.filtered = base;
+    listVisibleLimit = LIST_PAGE_SIZE;
     const countEl = document.getElementById("count-pill-text");
     if (countEl) {
       countEl.textContent =
         vState.filtered.length === vState.items.length
           ? formatInt(vState.items.length)
-          : `${formatInt(vState.filtered.length)} / ${formatInt(vState.items.length)}`;
+          : `${formatInt(vState.filtered.length)}/${formatInt(vState.items.length)}`;
     }
     renderMarkers();
+    renderVolcanoList();
     syncObservatoryTicker();
   }
 
@@ -1519,21 +1908,30 @@ function bootstrap() {
         pane: "volcanoesPane",
         icon: createVolcanoIcon(item, isSelected)
       });
-      marker.bindTooltip(`${escapeHtml(item.name)} (${escapeHtml(item.country)})`, {
-        direction: "top",
-        offset: [0, -8],
-        className: "geo-tooltip"
-      });
+      marker.bindTooltip(
+        `${escapeHtml(item.name)} (${escapeHtml(translateCountry(item.country || "Global"))})`,
+        {
+          direction: "top",
+          offset: [0, -8],
+          className: "geo-tooltip"
+        }
+      );
       marker.on("click", () => renderDetail({ ...item, type: "volcano", rawType: item.type }));
       marker.addTo(volcanoGroup);
     }
   }
 
-  // Live Observatory Mode (60s auto-refresh + ticker)
+  // Live Observatory Mode (60s auto-refresh + ticker + optional 3x chime + traceback)
   const liveBtn = document.getElementById("observatory-live-btn");
+  const obsSoundBtn = document.getElementById("observatory-sound-btn");
   const tickerEl = document.getElementById("observatory-ticker");
   let liveObsMode = false;
+  let obsSoundEnabled = false;
   let liveTimer = null;
+  let knownLiveRankById = new Map();
+  let lastLiveItems = [];
+  let lastFeedStats = null;
+  let alertsController = null;
 
   function syncObservatoryTicker() {
     if (!tickerEl) return;
@@ -1554,11 +1952,15 @@ function bootstrap() {
     liveObsMode = enabled;
     liveBtn?.setAttribute("aria-pressed", String(enabled));
     liveBtn?.classList.toggle("is-live-active", enabled);
+    if (obsSoundBtn) obsSoundBtn.hidden = !enabled;
     if (liveTimer) {
       clearInterval(liveTimer);
       liveTimer = null;
     }
     if (enabled) {
+      knownLiveRankById = new Map(
+        lastLiveItems.map((it) => [String(it.id), ALERT_RANK_MAP[it.colorCode] ?? 0])
+      );
       syncObservatoryTicker();
       showToast(t("obs_live_on"), "success", 2400);
       liveTimer = setInterval(() => {
@@ -1568,20 +1970,29 @@ function bootstrap() {
       syncObservatoryTicker();
     }
   }
-  liveBtn?.addEventListener("click", () => setLiveObsMode(!liveObsMode));
 
-  // Search & focus controls
-  document.getElementById("volc-search-input")?.addEventListener("input", (e) => {
-    vState.histSearch = e.target.value || "";
-    applyFilters();
+  liveBtn?.addEventListener("click", () => {
+    unlockSeismicAudio();
+    setLiveObsMode(!liveObsMode);
   });
 
-  document.getElementById("focus-macaronesia-btn")?.addEventListener("click", () => {
+  obsSoundBtn?.addEventListener("click", () => {
+    unlockSeismicAudio();
+    obsSoundEnabled = !obsSoundEnabled;
+    obsSoundBtn.setAttribute("aria-pressed", String(obsSoundEnabled));
+    obsSoundBtn.classList.toggle("is-live-active", obsSoundEnabled);
+    if (obsSoundEnabled) playSeismicChime(4.2, 15);
+  });
+
+  // Focus Macaronesia (Live & Historical)
+  function flyToMacaronesia() {
     map.flyToBounds(MACARONESIA_BOUNDS, { padding: [24, 24], duration: 0.85 });
     if (window.innerWidth < 768 && sheetController.getSnap() === "full") {
       sheetController.close();
     }
-  });
+  }
+  document.getElementById("focus-macaronesia-btn")?.addEventListener("click", flyToMacaronesia);
+  document.getElementById("focus-macaronesia-hist-btn")?.addEventListener("click", flyToMacaronesia);
 
   // Map toolbar
   document.getElementById("zoom-in-btn")?.addEventListener("click", () => map.zoomIn());
@@ -1595,16 +2006,23 @@ function bootstrap() {
   map.on("mousemove", (e) => {
     if (coordsEl) coordsEl.textContent = formatCoords(e.latlng.lat, e.latlng.lng);
   });
+  map.on("click", () => {
+    if (window.innerWidth < 768 && sheetController.getSnap() === "full") {
+      sheetController.close();
+    }
+  });
 
   // Fullscreen toggle
   const fsBtn = document.getElementById("eq-fullscreen-btn");
-  fsBtn?.addEventListener("click", () => {
-    const exp = !document.body.classList.contains("eq-expanded");
+  function setExpanded(exp) {
     document.body.classList.toggle("eq-expanded", exp);
     document.querySelector(".eq-scope")?.classList.toggle("is-expanded", exp);
-    fsBtn.setAttribute("aria-pressed", String(exp));
+    fsBtn?.setAttribute("aria-pressed", String(exp));
     window.setTimeout(() => map.invalidateSize({ pan: false }), 80);
     window.setTimeout(() => map.invalidateSize({ pan: false }), 280);
+  }
+  fsBtn?.addEventListener("click", () => {
+    setExpanded(!document.body.classList.contains("eq-expanded"));
   });
 
   // Share view
@@ -1694,7 +2112,7 @@ function bootstrap() {
   document.getElementById("methodology-close-btn")?.addEventListener("click", closeMethodology);
   mBackdrop?.addEventListener("click", closeMethodology);
 
-  // Spotlight Guided Tutorial
+  // Spotlight Guided Tutorial (contextualized Live vs Historical + viewport-safe Step 4)
   const tutRoot = document.getElementById("tutorial-root");
   const tutSpotlight = document.getElementById("tutorial-spotlight");
   const tutCard = document.getElementById("tutorial-card");
@@ -1711,25 +2129,25 @@ function bootstrap() {
     const isHist = vState.mode === "historical";
     return [
       {
-        title: "tut_1_title",
-        body: "tut_1_body",
+        title: isHist ? "tut_hist_1_title" : "tut_live_1_title",
+        body: isHist ? "tut_hist_1_body" : "tut_live_1_body",
         selector: ".mode-switcher",
         prepare: () => {
           if (window.innerWidth < 1024) sheetController.close();
         }
       },
       {
-        title: isHist ? "tut_hist_2_title" : "tut_2_title",
-        body: isHist ? "tut_hist_2_body" : "tut_2_body",
-        selector: isHist ? "#volc-search-input" : "#volc-alert-grid",
+        title: isHist ? "tut_hist_2_title" : "tut_live_2_title",
+        body: isHist ? "tut_hist_2_body" : "tut_live_2_body",
+        selector: isHist ? "#volc-type-group" : "#volc-alert-grid",
         prepare: () => {
           sheetController.setActiveTab("filters");
           sheetController.open(window.innerWidth < 768 ? "half" : "full");
         }
       },
       {
-        title: "tut_3_title",
-        body: "tut_3_body",
+        title: isHist ? "tut_hist_3_title" : "tut_live_3_title",
+        body: isHist ? "tut_hist_3_body" : "tut_live_3_body",
         selector: "#basemap-grid",
         prepare: () => {
           sheetController.setActiveTab("layers");
@@ -1737,8 +2155,8 @@ function bootstrap() {
         }
       },
       {
-        title: "tut_4_title",
-        body: "tut_4_body",
+        title: isHist ? "tut_hist_4_title" : "tut_live_4_title",
+        body: isHist ? "tut_hist_4_body" : "tut_live_4_body",
         selector: "#open-methodology-btn",
         prepare: () => {
           sheetController.setActiveTab("legend");
@@ -1753,50 +2171,62 @@ function bootstrap() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const target = selector ? document.querySelector(selector) : null;
-    const cw = Math.min(340, vw - 24);
-    tutCard.style.width = `${cw}px`;
-    const ch = tutCard.offsetHeight || 190;
-    const margin = 12;
 
-    if (!target || target.offsetParent === null) {
-      tutSpotlight.hidden = true;
-      const mapEl = document.getElementById("map");
-      const mRect = mapEl?.getBoundingClientRect();
-      const cx = mRect && mRect.width > 0 ? mRect.left + mRect.width / 2 : vw / 2;
-      const cy = mRect && mRect.height > 0 ? mRect.top + mRect.height / 2 : vh / 2;
-      tutCard.style.left = `${Math.max(margin, Math.min(vw - cw - margin, Math.round(cx - cw / 2)))}px`;
-      tutCard.style.top = `${Math.max(margin, Math.min(vh - ch - margin, Math.round(cy - ch / 2)))}px`;
-      return;
+    if (target) {
+      target.scrollIntoView({ behavior: "instant", block: "nearest" });
     }
 
-    const rect = target.getBoundingClientRect();
-    const pad = 6;
-    tutSpotlight.hidden = false;
-    tutSpotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
-    tutSpotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
-    tutSpotlight.style.width = `${Math.min(vw - 8, rect.width + pad * 2)}px`;
-    tutSpotlight.style.height = `${Math.min(vh - 8, rect.height + pad * 2)}px`;
+    const rect = target && target.offsetParent !== null ? target.getBoundingClientRect() : null;
+    const validRect =
+      rect &&
+      rect.width > 4 &&
+      rect.height > 4 &&
+      rect.bottom > 0 &&
+      rect.top < vh &&
+      rect.right > 0 &&
+      rect.left < vw;
 
-    let left;
-    let top;
-    if (vw < 768) {
-      top =
-        rect.top > vh * 0.45
-          ? Math.max(margin + 12, rect.top - ch - 16)
-          : Math.min(vh - ch - margin, rect.bottom + 16);
-      left = Math.round((vw - cw) / 2);
-    } else if (rect.left > cw + margin * 2 + 12) {
-      left = rect.left - cw - 16;
-      top = rect.top;
-    } else if (vw - rect.right > cw + margin * 2 + 12) {
-      left = rect.right + 16;
-      top = rect.top;
-    } else if (rect.top > ch + margin * 2 + 12) {
-      left = rect.left + (rect.width - cw) / 2;
-      top = rect.top - ch - 16;
+    const pad = 6;
+    if (validRect) {
+      tutSpotlight.hidden = false;
+      tutSpotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
+      tutSpotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
+      tutSpotlight.style.width = `${Math.min(vw - 8, rect.width + pad * 2)}px`;
+      tutSpotlight.style.height = `${Math.min(vh - 8, rect.height + pad * 2)}px`;
     } else {
-      left = rect.left + (rect.width - cw) / 2;
-      top = rect.bottom + 16;
+      tutSpotlight.hidden = true;
+    }
+
+    tutCard.style.left = "0px";
+    tutCard.style.top = "0px";
+    const cardRect = tutCard.getBoundingClientRect();
+    const cw = cardRect.width || Math.min(340, vw - 24);
+    const ch = cardRect.height || 200;
+    const margin = 14;
+
+    let left = Math.round((vw - cw) / 2);
+    let top = Math.round((vh - ch) / 2);
+
+    if (validRect) {
+      if (vw < 768) {
+        top =
+          rect.top > vh * 0.45
+            ? Math.max(margin + 60, rect.top - ch - 14)
+            : Math.min(vh - ch - margin, rect.bottom + 14);
+        left = Math.round((vw - cw) / 2);
+      } else if (rect.left > cw + margin * 2 + 12) {
+        left = rect.left - cw - 16;
+        top = rect.top;
+      } else if (vw - rect.right > cw + margin * 2 + 12) {
+        left = rect.right + 16;
+        top = rect.top;
+      } else if (rect.top > ch + margin * 2 + 12) {
+        left = rect.left + (rect.width - cw) / 2;
+        top = rect.top - ch - 16;
+      } else {
+        left = rect.left + (rect.width - cw) / 2;
+        top = rect.bottom + 16;
+      }
     }
 
     left = Math.max(margin, Math.min(vw - cw - margin, Math.round(left)));
@@ -1851,6 +2281,9 @@ function bootstrap() {
 
   function closeTutorial(persist = true) {
     if (!tutRoot) return;
+    if (document.activeElement && tutRoot.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     tutIdx = -1;
     tutRoot.classList.remove("is-active");
     tutRoot.setAttribute("aria-hidden", "true");
@@ -1889,32 +2322,95 @@ function bootstrap() {
   });
   document.getElementById("tutorial-restart-btn")?.addEventListener("click", startTutorial);
 
+  // Global Escape handler (matches earthquakes priority)
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    if (tutIdx >= 0) {
+      closeTutorial(true);
+    } else if (alertsController?.isOpen()) {
+      alertsController.close();
+    } else if (mModal?.classList.contains("is-open")) {
+      closeMethodology();
+    } else if (vState.selected) {
+      renderDetail(null);
+    } else if (window.innerWidth < 1024 && sheetController.getSnap() !== "closed") {
+      sheetController.close();
+    } else if (document.body.classList.contains("eq-expanded")) {
+      setExpanded(false);
+    }
+  });
+
+  function updateFeedStatusLabel() {
+    const statusEl = document.getElementById("feed-status-text");
+    if (!statusEl) return;
+    if (vState.mode === "live" && lastFeedStats) {
+      statusEl.textContent = t("feed_status_live", {
+        count: formatInt(vState.items.length),
+        usgs: lastFeedStats.usgsCount,
+        eonet: lastFeedStats.eonetCount
+      });
+    } else if (vState.mode === "historical" && vState.items.length) {
+      statusEl.textContent = t("feed_status_hist", { count: formatInt(vState.items.length) });
+    }
+  }
+
   // Data loading per mode
-  async function loadModeData(mode, silent = false) {
+  async function loadModeData(mode, silent = false, { preserveSelection = false } = {}) {
     const statusEl = document.getElementById("feed-status-text");
     if (statusEl) statusEl.textContent = t("feed_loading");
-    renderDetail(null);
+    if (!preserveSelection) renderDetail(null);
 
     try {
       if (mode === "live") {
         const res = await fetchLiveVolcanoes();
         vState.items = res.items;
-        if (statusEl) {
-          statusEl.textContent = t("feed_status_live", {
-            count: formatInt(res.items.length),
-            usgs: res.stats.usgsCount,
-            eonet: res.stats.eonetCount
-          });
-        }
+        lastLiveItems = res.items;
+        lastFeedStats = res.stats;
+        updateFeedStatusLabel();
+        renderSourceButtons();
+        renderSourceBreakdown();
         renderAlertChips();
+
+        if (liveObsMode) {
+          const fresh = res.items.filter((it) => {
+            const rank = ALERT_RANK_MAP[it.colorCode] ?? 0;
+            if (rank < 2) return false; // YELLOW, ORANGE, RED only
+            const prevRank = knownLiveRankById.get(String(it.id));
+            return prevRank == null || rank > prevRank;
+          });
+          knownLiveRankById = new Map(
+            res.items.map((it) => [String(it.id), ALERT_RANK_MAP[it.colorCode] ?? 0])
+          );
+          if (fresh.length > 0 && !alertsController?.isEnabled()) {
+            alertsController?.recordExternalAlerts(fresh);
+            const top = fresh[0];
+            showToast(
+              t("obs_new_alert", {
+                level: t(`alert_${top.colorCode}`),
+                name: top.name
+              }),
+              "warn",
+              10000,
+              {
+                actionLabel: t("alerts_toast_view_btn"),
+                onClick: () => openAlertVolcano(top)
+              }
+            );
+            if (obsSoundEnabled) {
+              const pseudoMag = top.colorCode === "RED" ? 6.5 : top.colorCode === "ORANGE" ? 5.2 : 4.2;
+              playSeismicChime(pseudoMag, 12);
+            }
+          }
+        }
+
+        alertsController?.syncLiveItems(res.items);
+
         if (res.partialWarning) showToast(t("toast_error"), "warn", 3500);
         else if (!silent) showToast(t("toast_loaded", { count: res.items.length }), "success", 2200);
       } else {
         const res = await fetchHistoricalCatalog();
         vState.items = res.items;
-        if (statusEl) {
-          statusEl.textContent = t("feed_status_hist", { count: formatInt(res.items.length) });
-        }
+        updateFeedStatusLabel();
         if (!silent) showToast(t("toast_loaded", { count: res.items.length }), "success", 2200);
       }
       applyFilters();
@@ -1933,8 +2429,7 @@ function bootstrap() {
   const entryOverlay = document.getElementById("mode-entry-overlay");
   const brandSub = document.getElementById("brand-subtitle");
 
-  function activateMode(mode, silent = false) {
-    const next = mode === "historical" ? "historical" : "live";
+  function syncModeUI(next) {
     vState.mode = next;
     modeLiveBtn?.setAttribute("aria-pressed", String(next === "live"));
     modeHistBtn?.setAttribute("aria-pressed", String(next === "historical"));
@@ -1943,6 +2438,72 @@ function bootstrap() {
     if (liveBtn) liveBtn.hidden = next === "historical";
     if (next === "historical" && liveObsMode) setLiveObsMode(false);
     if (brandSub) brandSub.textContent = t(next === "live" ? "brand_sub_live" : "brand_sub_hist");
+  }
+
+  async function openAlertVolcano(payload) {
+    if (!payload) return;
+    if (entryOverlay) entryOverlay.hidden = true;
+    alertsController?.close();
+    closeMethodology();
+    if (tutIdx >= 0) closeTutorial(false);
+    if (window.innerWidth < 1024 && sheetController.getSnap() !== "closed") {
+      sheetController.close();
+    }
+
+    const wasHistorical = vState.mode !== "live";
+    if (wasHistorical) {
+      syncModeUI("live");
+      vState.items = lastLiveItems.length ? lastLiveItems : vState.items;
+    }
+
+    if (payload.colorCode && vState.activeAlerts.size && !vState.activeAlerts.has(payload.colorCode)) {
+      vState.activeAlerts.add(payload.colorCode);
+      renderAlertChips();
+    }
+    if (!matchesLiveSource(payload, vState.activeSources)) {
+      vState.activeSources = new Set(LIVE_SOURCE_KEYS);
+      renderSourceButtons();
+      renderSourceBreakdown();
+      renderAlertChips();
+    }
+    applyFilters();
+
+    const findMatch = () =>
+      vState.items.find(
+        (it) =>
+          it.id === payload.id ||
+          (payload.vnum && it.vnum === payload.vnum) ||
+          (Number.isFinite(payload.lat) &&
+            Number.isFinite(payload.lon) &&
+            haversineKm(payload.lat, payload.lon, it.lat, it.lon) <= 15)
+      ) || null;
+
+    const target = findMatch() || payload;
+    if (Number.isFinite(Number(target.lat)) && Number.isFinite(Number(target.lon))) {
+      map.flyTo([Number(target.lat), Number(target.lon)], Math.max(map.getZoom(), 7), {
+        duration: 0.75
+      });
+    }
+    renderDetail({ ...target, type: "volcano", rawType: target.rawType || target.type || "stratovolcano" });
+
+    if (!payload.isTest && (wasHistorical || !findMatch())) {
+      await loadModeData("live", true, { preserveSelection: true });
+      const hydrated = findMatch() || target;
+      renderDetail({ ...hydrated, type: "volcano", rawType: hydrated.rawType || hydrated.type || "stratovolcano" });
+    }
+  }
+
+  alertsController = initVolcanoAlerts({
+    map,
+    getLiveItems: () => (vState.mode === "live" ? vState.items : lastLiveItems),
+    getMode: () => vState.mode,
+    onOpenAlertVolcano: openAlertVolcano,
+    onRequestLiveRefresh: () => loadModeData("live", true, { preserveSelection: true })
+  });
+
+  function activateMode(mode, silent = false) {
+    const next = mode === "historical" ? "historical" : "live";
+    syncModeUI(next);
     if (entryOverlay) entryOverlay.hidden = true;
     loadModeData(next, silent);
     maybeAutoStartTutorial(next);
@@ -1966,16 +2527,23 @@ function bootstrap() {
 
   renderBasemaps();
   renderOverlays();
+  renderSourceButtons();
+  renderSourceBreakdown();
   renderAlertChips();
   renderHistControls();
+  renderVolcanoList();
   renderLegend();
 
   subscribeLang(() => {
     renderBasemaps();
     renderOverlays();
+    renderSourceButtons();
+    renderSourceBreakdown();
     renderAlertChips();
     renderHistControls();
+    renderVolcanoList();
     renderLegend();
+    updateFeedStatusLabel();
     syncThemeButton(vState.uiTheme);
     const attrToggle = document.querySelector("#eq-stage .leaflet-control-attribution .attr-toggle");
     if (attrToggle) attrToggle.textContent = t("map_credits");
@@ -2002,6 +2570,7 @@ function bootstrap() {
   if (initialMode) {
     activateMode(initialMode, true);
   } else {
+    syncModeUI("live");
     loadModeData("live", true);
   }
 }
