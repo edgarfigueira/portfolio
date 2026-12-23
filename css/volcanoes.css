@@ -82,22 +82,68 @@
   font-weight: 700;
 }
 
-/* Allow 2-row wrapping on multi-item morphology/source .period-group bars */
-.eq-scope #volc-type-group,
+/* Legend swatches for Aviation Alert triangles & VEI scale */
+.eq-scope .volc-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.eq-scope .volc-swatch--tri {
+  width: 14px;
+  height: 13px;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 6%, 98% 94%, 2% 94%);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.eq-scope .volc-vei-label {
+  min-width: 48px;
+  font-size: 11px;
+  color: var(--ink-primary);
+  flex-shrink: 0;
+}
+
+/* Single-column full-width alert chips: full ICAO labels in all 8 languages with zero horizontal scroll */
+.eq-scope #volc-alert-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.eq-scope #volc-alert-grid .mag-chip {
+  min-height: 40px;
+  padding: 7px 11px;
+}
+
+/* Clean symmetrical responsive grids for Live & Historical volcano filters */
 .eq-scope #volc-source-group,
 .eq-scope #volc-setting-group,
-.eq-scope #volc-hist-source-group {
-  display: flex;
-  flex-wrap: wrap;
+.eq-scope #volc-type-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
-.eq-scope #volc-type-group .period-btn,
-.eq-scope #volc-source-group .period-btn,
+.eq-scope #volc-type-group .period-btn:first-child {
+  grid-column: 1 / -1;
+  min-height: 36px;
+}
+
+.eq-scope #volc-hist-source-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #volc-hist-source-group .period-btn,
 .eq-scope #volc-setting-group .period-btn,
-.eq-scope #volc-hist-source-group .period-btn {
-  flex: 1 1 calc(50% - 6px);
-  min-width: 96px;
+.eq-scope #volc-type-group .period-btn {
+  padding: 7px 6px;
+  font-size: 12px;
 }
 
 .eq-scope #volc-vei-group {
@@ -109,4 +155,17 @@
 .eq-scope #volc-vei-group .period-btn {
   padding: 8px 6px;
   font-size: 12px;
+}
+
+@media (max-width: 400px) {
+  .eq-scope #volc-hist-source-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eq-scope #volc-hist-source-group .period-btn:first-child {
+    grid-column: 1 / -1;
+    min-height: 36px;
+  }
+  .eq-scope #volc-vei-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

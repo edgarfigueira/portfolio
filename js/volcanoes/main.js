@@ -944,7 +944,7 @@ function bootstrap() {
     const alertRows = ALERT_TIERS.map(
       (tier) => `
         <div class="legend-depth-row">
-          <span class="volc-swatch" style="background:${tier.color}"></span>
+          <span class="volc-swatch volc-swatch--tri" style="background:${tier.color}" aria-hidden="true"></span>
           <span>${escapeHtml(t(`alert_${tier.id}`))}</span>
         </div>`
     ).join("");
@@ -956,8 +956,8 @@ function bootstrap() {
     const veiRows = VEI_SCALE.map(
       (row) => `
         <div class="legend-depth-row">
-          <span class="volc-swatch" style="background:${row.color}"></span>
-          <strong class="mono" style="min-width:48px;font-size:11px;">${escapeHtml(row.label)}</strong>
+          <span class="volc-swatch" style="background:${row.color}" aria-hidden="true"></span>
+          <strong class="mono volc-vei-label">${escapeHtml(row.label)}</strong>
           <span>${escapeHtml(t(row.descKey))}</span>
         </div>`
     ).join("");
@@ -1003,7 +1003,9 @@ function bootstrap() {
             <span>${escapeHtml(t("legend_faults"))}</span>
           </div>
           <div class="legend-line-row">
-            <span class="legend-depth-dot" style="background:#6366f1;border-color:#ffffff"></span>
+            <span class="legend-swatch-chip" style="background:${palette.previewBg}">
+              <span class="legend-depth-dot" style="background:#6366f1;border-color:#ffffff"></span>
+            </span>
             <span>${escapeHtml(t("legend_quakes"))}</span>
           </div>
         </div>
