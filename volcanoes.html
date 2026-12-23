@@ -97,10 +97,10 @@
         <button id="mode-hist-btn" type="button" class="mode-switch-btn" data-mode="historical" aria-pressed="false" data-v-i18n="mode_hist_short">Histórico</button>
       </div>
 
-      <div class="count-pill" data-v-i18n-title="count_pill_title" title="Vulcões visíveis / total" aria-live="polite">
+      <button id="count-pill-btn" type="button" class="count-pill" data-v-i18n-title="count_pill_title" title="Vulcões visíveis / total" aria-live="polite">
         <span class="count-pill-dot" aria-hidden="true"></span>
         <span id="count-pill-text">—</span>
-      </div>
+      </button>
 
       <select id="lang-select" class="lang-select" data-v-i18n-aria="lang_select_aria" aria-label="Selecionar idioma">
         <option value="pt">PT</option>
@@ -184,10 +184,26 @@
       </svg>
     </button>
 
+    <button id="alerts-btn" type="button" class="map-tool-btn" data-v-i18n-title="alerts_title" data-v-i18n-aria="alerts_title" title="Alertas vulcânicos" aria-label="Alertas vulcânicos" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+      <span class="alert-bell-dot" aria-hidden="true"></span>
+      <span id="alerts-unread-badge" class="alert-unread-badge" hidden>0</span>
+    </button>
+
     <button id="observatory-live-btn" type="button" class="map-tool-btn" data-v-i18n-title="obs_live_toggle" data-v-i18n-aria="obs_live_toggle" title="Modo Observatório em Direto (60s)" aria-label="Modo Observatório em Direto" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="2" fill="currentColor" />
         <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+      </svg>
+    </button>
+
+    <button id="observatory-sound-btn" type="button" class="map-tool-btn" data-v-i18n-title="obs_sound_toggle" data-v-i18n-aria="obs_sound_toggle" title="Som de alerta vulcânico" aria-label="Som de alerta vulcânico" aria-pressed="false" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
       </svg>
     </button>
 
@@ -220,7 +236,11 @@
     </div>
     <div class="sheet-header">
       <div class="tab-bar" role="tablist">
-        <button type="button" class="tab-btn" role="tab" data-tab="filters" data-v-i18n="tab_filters" aria-selected="true">Filtros</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="list" aria-selected="true">
+          <span data-v-i18n="tab_list">Lista</span>
+          <span id="list-tab-badge" class="tab-count-pill" hidden>0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" data-tab="filters" data-v-i18n="tab_filters" aria-selected="false">Filtros</button>
         <button type="button" class="tab-btn" role="tab" data-tab="layers" data-v-i18n="tab_layers" aria-selected="false">Camadas</button>
         <button type="button" class="tab-btn" role="tab" data-tab="legend" data-v-i18n="tab_legend" aria-selected="false">Legenda</button>
       </div>
@@ -232,15 +252,46 @@
     </div>
 
     <div class="sheet-body">
-      <section class="tab-panel is-active" data-panel="filters" role="tabpanel">
+      <!-- TAB 1: Searchable & Sortable Volcano List -->
+      <section class="tab-panel is-active" data-panel="list" role="tabpanel">
+        <div class="list-toolbar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+            </svg>
+            <input id="volc-list-search" type="search" class="search-input" data-v-i18n-placeholder="list_search_placeholder" placeholder="Pesquisar vulcão, país ou observatório…" autocomplete="off" />
+            <button id="volc-list-search-clear" type="button" class="search-clear-btn" data-v-i18n-aria="list_clear_search" aria-label="Limpar pesquisa" hidden>×</button>
+          </div>
+          <div id="volc-list-sort" class="sort-pill-row" role="group">
+            <button type="button" class="sort-pill-btn" data-sort="alert" aria-pressed="true" data-v-i18n="list_sort_alert">Alerta</button>
+            <button type="button" class="sort-pill-btn" data-sort="vei" aria-pressed="false" data-v-i18n="list_sort_vei">VEI</button>
+            <button type="button" class="sort-pill-btn" data-sort="distance" aria-pressed="false" data-v-i18n="list_sort_distance">Próximos</button>
+          </div>
+          <p id="volc-list-gps-hint" class="source-breakdown" data-v-i18n="list_gps_hint" hidden>Ativa o GPS para ordenar por distância</p>
+        </div>
+        <div id="volc-list-items" class="quake-list-items"></div>
+      </section>
+
+      <!-- TAB 2: Filters (1:1 Orange-Active Design with Earthquakes) -->
+      <section class="tab-panel" data-panel="filters" role="tabpanel">
         <div id="live-filters-wrap">
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-v-i18n="source_heading">Fonte vulcânica</h3>
+              <div class="section-actions">
+                <button id="focus-macaronesia-btn" type="button" class="link-btn" data-v-i18n="focus_macaronesia">Enquadrar Macaronésia</button>
+              </div>
+            </div>
+            <div id="volc-source-group" class="period-group"></div>
+            <p id="volc-source-breakdown" class="source-breakdown" aria-live="polite"></p>
+          </div>
+
           <div class="panel-section">
             <div class="section-header">
               <h3 class="section-title" data-v-i18n="alert_heading">Nível de alerta / Aviação</h3>
               <div class="section-actions">
                 <button id="alert-select-all" type="button" class="link-btn" data-v-i18n="alert_all">Todos</button>
                 <button id="alert-select-elevated" type="button" class="link-btn" data-v-i18n="alert_elevated">Elevados</button>
-                <button id="focus-macaronesia-btn" type="button" class="link-btn" data-v-i18n="focus_macaronesia">Enquadrar Macaronésia</button>
               </div>
             </div>
             <div id="volc-alert-grid" class="mag-grid"></div>
@@ -250,10 +301,26 @@
         <div id="historical-filters-wrap" hidden>
           <div class="panel-section">
             <div class="section-header">
-              <h3 class="section-title" data-v-i18n="hist_search_heading">Pesquisa e Morfologia</h3>
+              <h3 class="section-title" data-v-i18n="hist_source_heading">Fonte do arquivo</h3>
+              <div class="section-actions">
+                <button id="focus-macaronesia-hist-btn" type="button" class="link-btn" data-v-i18n="focus_macaronesia">Enquadrar Macaronésia</button>
+              </div>
             </div>
-            <input id="volc-search-input" type="search" class="volc-search-input" data-v-i18n-placeholder="hist_search_placeholder" placeholder="Pesquisar vulcão ou país…" />
-            <div id="volc-type-group" class="period-group" style="margin-top:8px;"></div>
+            <div id="volc-hist-source-group" class="period-group"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-v-i18n="hist_setting_heading">Ambiente tectónico</h3>
+            </div>
+            <div id="volc-setting-group" class="period-group"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-v-i18n="hist_type_heading">Morfologia</h3>
+            </div>
+            <div id="volc-type-group" class="period-group"></div>
           </div>
 
           <div class="panel-section">
@@ -418,6 +485,130 @@
     </button>
   </div>
   <div id="methodology-body" class="modal-body"></div>
+</section>
+
+<!-- Volcanic Alerts, Auto-Updates, Sound & Persistent Traceback History Modal -->
+<div id="alerts-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+<section id="alerts-modal" class="modal-dialog alerts-modal" role="dialog" aria-modal="true" aria-labelledby="alerts-modal-title" aria-hidden="true">
+  <div class="modal-header">
+    <div>
+      <h2 id="alerts-modal-title" class="modal-title" data-v-i18n="alerts_title">Alertas vulcânicos</h2>
+      <p class="alerts-modal-sub" data-v-i18n="alerts_subtitle">Notificações inteligentes para novos alertas ou escaladas (USGS HANS + NASA EONET), som e atualizações automáticas</p>
+    </div>
+    <button id="alerts-close-btn" type="button" class="detail-close-btn" data-v-i18n-aria="close_panel" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+  <div class="alerts-tabs-bar" role="tablist">
+    <button type="button" class="alerts-tab-btn" role="tab" data-alert-tab="history" aria-selected="false">
+      <span data-v-i18n="alerts_tab_history">Histórico</span>
+      <span id="alerts-hist-tab-badge" class="alerts-tab-badge" hidden>0</span>
+    </button>
+    <button type="button" class="alerts-tab-btn" role="tab" data-alert-tab="settings" aria-selected="true">
+      <span data-v-i18n="alerts_tab_settings">Configurações</span>
+    </button>
+  </div>
+  <div class="modal-body alerts-modal-body">
+    <!-- TAB: Recent Volcanic Alert Notifications History (Traceback) -->
+    <div class="alerts-tab-panel" data-alert-panel="history" role="tabpanel" hidden>
+      <div class="alerts-history-toolbar">
+        <span id="alerts-history-summary" class="alerts-history-summary">Sem alertas registados</span>
+        <button id="alerts-history-clear-btn" type="button" class="link-btn" data-v-i18n="alerts_hist_clear_btn" hidden>Limpar</button>
+      </div>
+      <div id="alerts-history-list" class="alerts-history-list"></div>
+    </div>
+
+    <!-- TAB: Alert Preferences & Auto-Updates -->
+    <div class="alerts-tab-panel" data-alert-panel="settings" role="tabpanel">
+      <!-- Master Enable Switch -->
+      <label class="alerts-switch-card" for="alerts-enable-toggle">
+        <div class="alerts-switch-copy">
+          <div class="alerts-switch-title-row">
+            <strong data-v-i18n="alerts_enable_label">Notificações de novos alertas vulcânicos</strong>
+            <span id="alerts-status-pill" class="status-pill">Inativo</span>
+          </div>
+          <span class="alerts-switch-sub" data-v-i18n="alerts_enable_sub">Deteta novas erupções ou escaladas de nível (Amarelo → Laranja → Vermelho) e abre o vulcão ao clicar.</span>
+        </div>
+        <span class="alerts-toggle-wrap">
+          <input id="alerts-enable-toggle" type="checkbox" class="alerts-toggle-input" />
+          <span class="alerts-toggle-track" aria-hidden="true"></span>
+        </span>
+      </label>
+
+      <!-- Sound Switch + Preview -->
+      <div class="alerts-sound-card">
+        <label class="alerts-sound-label" for="alerts-sound-toggle">
+          <strong data-v-i18n="alerts_sound_label">Som de notificação</strong>
+          <span class="alerts-switch-sub" data-v-i18n="alerts_sound_sub">Toque harmónico 3× escalado pelo nível de alerta de aviação.</span>
+        </label>
+        <div class="alerts-sound-controls">
+          <button id="alerts-sound-test-btn" type="button" class="btn-secondary alerts-sound-preview" data-v-i18n="alerts_sound_preview_btn">Ouvir</button>
+          <label class="alerts-toggle-wrap" for="alerts-sound-toggle">
+            <input id="alerts-sound-toggle" type="checkbox" class="alerts-toggle-input" checked />
+            <span class="alerts-toggle-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Browser Permission Banner -->
+      <div id="alerts-perm-banner" class="alerts-perm-banner" hidden>
+        <span data-v-i18n="alerts_perm_banner_web">As notificações do sistema estão bloqueadas no navegador — continuas a receber alertas visuais, histórico e som na página.</span>
+        <button id="alerts-perm-btn" type="button" class="btn-secondary alerts-perm-btn" data-v-i18n="alerts_perm_open_settings" hidden>Ativar notificações</button>
+      </div>
+
+      <!-- 1. Minimum Alert Tier -->
+      <div class="alerts-section">
+        <span class="alerts-label" data-v-i18n="alerts_min_level_heading">Nível de alerta mínimo</span>
+        <div id="alerts-level-group" class="alerts-chip-grid" role="group" data-v-i18n-aria="alerts_min_level_heading" aria-label="Nível de alerta mínimo"></div>
+      </div>
+
+      <!-- 2. Agencies -->
+      <div class="alerts-section">
+        <span class="alerts-label" data-v-i18n="alerts_sources_heading">Fornecedores</span>
+        <div id="alerts-source-group" class="alerts-source-group" role="group" data-v-i18n-aria="alerts_sources_heading" aria-label="Fornecedores"></div>
+      </div>
+
+      <!-- 3. Monitoring Zone (Global vs Local Radius) -->
+      <div class="alerts-section">
+        <span class="alerts-label" data-v-i18n="alerts_zone_heading">Zona de monitorização</span>
+        <div id="alerts-zone-mode-group" class="alerts-seg-group" role="group" data-v-i18n-aria="alerts_zone_heading" aria-label="Zona de monitorização">
+          <button type="button" class="alerts-pill-btn" data-alert-zone="global" aria-pressed="true" data-v-i18n="alerts_zone_global">Global</button>
+          <button type="button" class="alerts-pill-btn" data-alert-zone="radius" aria-pressed="false" data-v-i18n="alerts_zone_radius">Raio local</button>
+        </div>
+
+        <div id="alerts-radius-box" class="alerts-zone-card" hidden>
+          <div id="alerts-radius-group" class="alerts-chip-grid alerts-chip-grid--4" role="group" data-v-i18n-aria="alerts_radius_aria" aria-label="Raio em quilómetros"></div>
+          <div class="alerts-zone-ref">
+            <span class="alerts-zone-ref-label" data-v-i18n="alerts_zone_ref_label">Ponto de referência</span>
+            <span id="alerts-zone-location-text" class="mono alerts-zone-coords">—</span>
+          </div>
+          <div class="alerts-zone-actions">
+            <button id="alerts-zone-gps-btn" type="button" class="btn-secondary alerts-zone-btn" data-v-i18n="alerts_zone_use_gps">Usar o meu GPS</button>
+            <button id="alerts-zone-center-btn" type="button" class="btn-secondary alerts-zone-btn" data-v-i18n="alerts_zone_use_map">Usar centro do mapa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Auto-Update Interval -->
+      <div class="alerts-section">
+        <span class="alerts-label" data-v-i18n="alerts_interval_heading">Atualização automática</span>
+        <div id="alerts-interval-group" class="alerts-seg-group" role="group" data-v-i18n-aria="alerts_interval_heading" aria-label="Atualização automática"></div>
+      </div>
+
+      <!-- Check Now & Test Actions -->
+      <div class="alerts-footer-actions">
+        <button id="alerts-check-now-btn" type="button" class="btn-secondary" data-v-i18n="alerts_check_now_btn">Verificar agora</button>
+        <button id="alerts-test-btn" type="button" class="btn-primary-eq" data-v-i18n="alerts_test_btn">Enviar teste</button>
+      </div>
+
+      <div class="alerts-meta-footer">
+        <span id="alerts-last-check" class="mono alerts-last-check"></span>
+        <p class="alerts-meta-note" data-v-i18n="alerts_bg_note_web_parity">As atualizações e notificações funcionam enquanto este separador estiver aberto (mesmo em segundo plano) e ficam guardadas durante 7 dias no Histórico.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- Interactive Guided Tutorial Overlay (exact earthquakes.html spotlight + card structure) -->

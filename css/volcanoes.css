@@ -1,4 +1,7 @@
-/* Volcano Observatory extensions on top of css/earthquakes.css */
+/* Volcano Observatory extensions on top of css/earthquakes.css
+ * Shares 1:1 visual tokens, orange active filter chips, 4-tab Lista panel,
+ * Bell unread badge, and Alert Traceback modal directly from css/earthquakes.css.
+ */
 
 #eq-stage .volc-marker-wrap {
   background: transparent;
@@ -54,53 +57,56 @@
   color: var(--status-info);
 }
 
-#eq-stage .volc-alert-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+/* Volcano alert badge inside shared .quake-row-mag list & history cards */
+.eq-scope .volc-row-badge {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1;
 }
 
-#eq-stage .volc-alert-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 7px 9px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
-  color: var(--ink-secondary);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
+.eq-scope .volc-row-badge-top {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
 }
 
-#eq-stage .volc-alert-chip[aria-pressed="true"] {
-  border-color: var(--accent, #ea580c);
-  background: var(--surface-panel-solid);
-  color: var(--ink-primary);
+.eq-scope .volc-row-badge-val {
+  font-size: 13px;
+  font-weight: 800;
 }
 
-#eq-stage .volc-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-#eq-stage .volc-search-input {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--surface-panel-solid);
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-}
-
-#eq-stage .volc-vei-badge {
+.eq-scope .volc-vei-badge {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
+}
+
+/* Allow 2-row wrapping on multi-item morphology/source .period-group bars */
+.eq-scope #volc-type-group,
+.eq-scope #volc-source-group,
+.eq-scope #volc-setting-group,
+.eq-scope #volc-hist-source-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eq-scope #volc-type-group .period-btn,
+.eq-scope #volc-source-group .period-btn,
+.eq-scope #volc-setting-group .period-btn,
+.eq-scope #volc-hist-source-group .period-btn {
+  flex: 1 1 calc(50% - 6px);
+  min-width: 96px;
+}
+
+.eq-scope #volc-vei-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #volc-vei-group .period-btn {
+  padding: 8px 6px;
+  font-size: 12px;
 }
