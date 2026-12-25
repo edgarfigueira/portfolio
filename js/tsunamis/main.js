@@ -2153,6 +2153,7 @@ function bootstrap() {
 
   function setExpanded(expanded) {
     document.body.classList.toggle("eq-expanded", expanded);
+    document.querySelector(".eq-scope")?.classList.toggle("is-expanded", expanded);
     document.getElementById("eq-fullscreen-btn")?.setAttribute("aria-pressed", String(expanded));
     window.setTimeout(() => map.invalidateSize({ pan: false }), 220);
   }

@@ -23,7 +23,7 @@ import {
   SYNOPTIC_STATIONS
 } from "./config.js";
 import { fetchHistoricalCyclones, fetchLiveCyclones } from "./feeds.js";
-import { fetchNorthAtlanticSynoptic } from "./synoptic.js";
+import { fetchGlobalAndAtlanticSynoptic } from "./synoptic.js";
 import {
   formatTrackDate,
   getStormName,
@@ -99,7 +99,8 @@ const cState = {
   activeCpaStationId: null,
   overlays: {
     cyclones: { visible: true, opacity: 0.96 },
-    synoptic: { visible: true, opacity: 0.86, loading: false },
+    synoptic: { visible: true, opacity: 0.92, loading: false },
+    isobars: { visible: true, opacity: 0.82, loading: false },
     tracks: { visible: true, opacity: 0.88 },
     windRadii: { visible: true, opacity: 0.72 },
     corridors: { visible: true, opacity: 0.72 },
@@ -373,39 +374,50 @@ function bootstrap() {
     });
   }
 
-  function renderSynopticLayer() {
+  function renderIsobarsLayer() {
     isobarsGroup.clearLayers();
-    centersGroup.clearLayers();
-    // Scientific isolation: never overlay live today's pressure field onto historical hurricanes
-    if (cState.mode !== "live" || !cState.overlays.synoptic.visible || !cState.synopticData) return;
+    if (cState.mode !== "live" || !cState.overlays.isobars.visible || !cState.synopticData) return;
 
-    const op = cState.overlays.synoptic.opacity;
+    const op = cState.overlays.isobars.opacity;
     const isoCol = getEffectiveIsobarColor(cState.basemap, cState.layerColors.isobars);
 
     for (const contour of cState.synopticData.isobars || []) {
+      const isNatl = contour.scope === "natl";
       for (const pts of contour.polylines) {
         window.L.polyline(pts, {
           pane: "isobarsPane",
           renderer: isobarsRenderer,
           color: isoCol,
-          weight: contour.isMajor ? 1.55 : 0.95,
-          opacity: op * (contour.isMajor ? 0.78 : 0.44),
+          weight: contour.isMajor ? (isNatl ? 1.55 : 1.3) : isNatl ? 0.95 : 0.78,
+          opacity: op * (contour.isMajor ? 0.8 : isNatl ? 0.48 : 0.38),
           interactive: false
         }).addTo(isobarsGroup);
       }
-      if (contour.isMajor && contour.labelPoint) {
-        window.L.marker(contour.labelPoint, {
-          pane: "isobarsPane",
-          interactive: false,
-          icon: window.L.divIcon({
-            className: "cyc-isobar-marker",
-            iconSize: [34, 14],
-            iconAnchor: [17, 7],
-            html: `<span class="cyc-isobar-label" style="opacity:${Math.min(1, op + 0.08)};">${contour.level}</span>`
-          })
-        }).addTo(isobarsGroup);
+      const anchors = Array.isArray(contour.labelPoints)
+        ? contour.labelPoints
+        : contour.labelPoint
+          ? [contour.labelPoint]
+          : [];
+      if (contour.isMajor && anchors.length) {
+        for (const anchor of anchors) {
+          window.L.marker(anchor, {
+            pane: "isobarsPane",
+            interactive: false,
+            icon: window.L.divIcon({
+              className: "cyc-isobar-marker",
+              iconSize: [34, 14],
+              iconAnchor: [17, 7],
+              html: `<span class="cyc-isobar-label" style="opacity:${Math.min(1, op + 0.08)};">${contour.level}</span>`
+            })
+          }).addTo(isobarsGroup);
+        }
       }
     }
+  }
+
+  function renderBaroCentersLayer() {
+    centersGroup.clearLayers();
+    if (cState.mode !== "live" || !cState.overlays.synoptic.visible || !cState.synopticData) return;
 
     for (const center of cState.synopticData.centers || []) {
       const isSel = cState.selected?.type === "baro" && cState.selected.id === center.id;
@@ -428,24 +440,32 @@ function bootstrap() {
     }
   }
 
+  function renderSynopticLayer() {
+    renderIsobarsLayer();
+    renderBaroCentersLayer();
+  }
+
   async function ensureSynoptic({ force = false } = {}) {
-    if (cState.mode !== "live" || !cState.overlays.synoptic.visible) return;
+    if (cState.mode !== "live") return;
+    if (!cState.overlays.synoptic.visible && !cState.overlays.isobars.visible) return;
     if (cState.overlays.synoptic.loading) return;
     if (cState.synopticData && !force) {
       renderSynopticLayer();
       return;
     }
     cState.overlays.synoptic.loading = true;
+    cState.overlays.isobars.loading = true;
     cState.synopticError = false;
     renderOverlays();
     try {
-      cState.synopticData = await fetchNorthAtlanticSynoptic({ force });
+      cState.synopticData = await fetchGlobalAndAtlanticSynoptic({ force });
       cState.synopticError = false;
       renderSynopticLayer();
     } catch {
       cState.synopticError = true;
     } finally {
       cState.overlays.synoptic.loading = false;
+      cState.overlays.isobars.loading = false;
       renderOverlays();
     }
   }
@@ -633,10 +653,11 @@ function bootstrap() {
     if (!overlayList) return;
     overlayList.innerHTML = "";
 
-    for (const key of ["cyclones", "synoptic", "tracks", "windRadii", "corridors", "stations"]) {
+    for (const key of ["cyclones", "synoptic", "isobars", "tracks", "windRadii", "corridors", "stations"]) {
       const cfg = cState.overlays[key];
       const layerName = t(`layer_${key}`);
-      const isSynHistLocked = key === "synoptic" && cState.mode !== "live";
+      const isLiveOnlyKey = key === "synoptic" || key === "isobars";
+      const isSynHistLocked = isLiveOnlyKey && cState.mode !== "live";
 
       const item = document.createElement("div");
       item.className = "layer-item";
@@ -659,8 +680,8 @@ function bootstrap() {
       const metaEl = document.createElement("span");
       metaEl.className = "layer-meta";
       if (isSynHistLocked) metaEl.textContent = t("layer_synoptic_hist_only");
-      else if (key === "synoptic" && cfg.loading) metaEl.textContent = "…";
-      else if (key === "synoptic" && cState.synopticError && !cState.synopticData) metaEl.textContent = t("layer_synoptic_offline");
+      else if (isLiveOnlyKey && cfg.loading) metaEl.textContent = "…";
+      else if (isLiveOnlyKey && cState.synopticError && !cState.synopticData) metaEl.textContent = t("layer_synoptic_offline");
       else metaEl.textContent = t(`layer_${key}_meta`);
 
       titleStack.append(nameEl, metaEl);
@@ -681,12 +702,17 @@ function bootstrap() {
           else map.removeLayer(cyclonesGroup);
         } else if (key === "synoptic") {
           if (cfg.visible) {
-            isobarsGroup.addTo(map);
             centersGroup.addTo(map);
             ensureSynoptic();
           } else {
-            map.removeLayer(isobarsGroup);
             map.removeLayer(centersGroup);
+          }
+        } else if (key === "isobars") {
+          if (cfg.visible) {
+            isobarsGroup.addTo(map);
+            ensureSynoptic();
+          } else {
+            map.removeLayer(isobarsGroup);
           }
         } else if (key === "tracks") {
           if (cfg.visible) {
@@ -743,7 +769,8 @@ function bootstrap() {
           cfg.opacity = parseFloat(e.target.value);
           valEl.textContent = `${Math.round(cfg.opacity * 100)}%`;
           if (key === "cyclones") renderMarkers();
-          if (key === "synoptic") renderSynopticLayer();
+          if (key === "synoptic") renderBaroCentersLayer();
+          if (key === "isobars") renderIsobarsLayer();
           if (key === "tracks") renderTracksLayer();
           if (key === "windRadii") renderStaticWindField(cState.selected);
           if (key === "corridors") renderCorridorsLayer();
@@ -754,27 +781,6 @@ function bootstrap() {
         item.appendChild(row);
 
         if (key === "synoptic") {
-          item.appendChild(
-            buildLineColorControl({
-              swatches: LAYER_SWATCHES.plates,
-              currentCustom: cState.layerColors.isobars,
-              effectiveColor: getEffectiveIsobarColor(cState.basemap, cState.layerColors.isobars),
-              ariaLabel: layerName,
-              onPick: (hex) => {
-                cState.layerColors.isobars = hex;
-                renderSynopticLayer();
-                renderOverlays();
-                renderLegend();
-              },
-              onReset: () => {
-                cState.layerColors.isobars = null;
-                renderSynopticLayer();
-                renderOverlays();
-                renderLegend();
-              }
-            })
-          );
-
           const dipole = cState.synopticData?.dipole;
           if (dipole) {
             const strip = document.createElement("div");
@@ -785,6 +791,27 @@ function bootstrap() {
               <span class="cyc-dipole-badge">${escapeHtml(t(`dipole_${dipole.phase}`))}</span>`;
             item.appendChild(strip);
           }
+        } else if (key === "isobars") {
+          item.appendChild(
+            buildLineColorControl({
+              swatches: LAYER_SWATCHES.plates,
+              currentCustom: cState.layerColors.isobars,
+              effectiveColor: getEffectiveIsobarColor(cState.basemap, cState.layerColors.isobars),
+              ariaLabel: layerName,
+              onPick: (hex) => {
+                cState.layerColors.isobars = hex;
+                renderIsobarsLayer();
+                renderOverlays();
+                renderLegend();
+              },
+              onReset: () => {
+                cState.layerColors.isobars = null;
+                renderIsobarsLayer();
+                renderOverlays();
+                renderLegend();
+              }
+            })
+          );
         } else if (key === "corridors") {
           item.appendChild(
             buildLineColorControl({
@@ -1870,9 +1897,13 @@ function bootstrap() {
       if (m2S) m2S.textContent = "/ 500 km";
 
       if (metaList) {
+        const isSH = item.hemisphere === "SH" || (Number.isFinite(item.lat) && item.lat < 0);
+        const circKey = isHigh
+          ? isSH ? "baro_circ_high_sh" : "baro_circ_high_nh"
+          : isSH ? "baro_circ_low_sh" : "baro_circ_low_nh";
         const rows = [
           [t("detail_coords"), formatCoords(item.lat, item.lon)],
-          [t("baro_circ_label"), isHigh ? t("baro_circ_high_nh") : t("baro_circ_low_nh")]
+          [t("baro_circ_label"), t(circKey)]
         ];
         const dipole = cState.synopticData?.dipole;
         if (dipole) {
@@ -2176,6 +2207,7 @@ function bootstrap() {
 
   function setExpanded(expanded) {
     document.body.classList.toggle("eq-expanded", expanded);
+    document.querySelector(".eq-scope")?.classList.toggle("is-expanded", expanded);
     document.getElementById("eq-fullscreen-btn")?.setAttribute("aria-pressed", String(expanded));
     window.setTimeout(() => map.invalidateSize({ pan: false }), 220);
   }

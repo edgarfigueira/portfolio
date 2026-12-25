@@ -1,22 +1,42 @@
 /**
- * North Atlantic, Macaronesia & Western Europe Live Synoptic Pressure Engine.
- * Fetches a 5° × 5° Mean Sea-Level Pressure (MSL) grid (15°N–65°N, 65°W–10°E)
- * from Open-Meteo (no API key, native CORS) in 2 lightweight batch requests
- * cached locally for 30 minutes, then computes client-side:
- * - Smoothed 4 hPa isobars via Marching Squares + Chaikin curve smoothing
- * - High (A/H) and Low (B/L) barometric centers with sub-grid parabolic refinement
- * - Local barometric gradient (hPa / 500 km) and Coriolis circulation regime
+ * Hybrid Global (15° × 15°) + North Atlantic High-Resolution (5° × 5°)
+ * Live Synoptic Pressure Engine.
+ *
+ * Fetches real-time Mean Sea-Level Pressure (MSL, hPa) from Open-Meteo
+ * (free, no API key, native CORS) via compact parallel batch requests cached
+ * locally for 30 minutes in sessionStorage:
+ * - Global planetary grid: 15° × 15° (-60°S..75°N, -180°..+165°, wrapped seamlessly at ±180°)
+ * - North Atlantic / Macaronesia / Europe detail grid: 5° × 5° (15°N..65°N, -65°W..10°E)
+ *
+ * Computes client-side:
+ * - Seamless global + high-res North Atlantic 4 hPa isobars (Marching Squares + Chaikin smoothing)
+ *   with automatic clipping of coarse global cells inside the fine Atlantic window (zero double lines)
+ * - Global & North Atlantic High (A/H) and Low (B/L) barometric centers with sub-grid parabolic
+ *   refinement, local pressure gradient (hPa / 500 km), and hemisphere-accurate Coriolis sense
  * - Instantaneous Azores–Iceland barometric dipole (NAO proxy: Ponta Delgada − Reykjavík)
  */
 
 import { haversineKm } from "../earthquakes/utils/cartography.js";
 
-export const SYNOPTIC_GRID_LATS = [15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65];
-export const SYNOPTIC_GRID_LONS = [
+export const NATL_GRID_LATS = [15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65];
+export const NATL_GRID_LONS = [
   -65, -60, -55, -50, -45, -40, -35, -30, -25, -20, -15, -10, -5, 0, 5, 10
 ];
 
-const CACHE_KEY = "cyclone-synoptic-natl-v1";
+export const GLOBAL_GRID_LATS = [-60, -45, -30, -15, 0, 15, 30, 45, 60, 75];
+export const GLOBAL_QUERY_LONS = [
+  -180, -165, -150, -135, -120, -105, -90, -75, -60, -45, -30, -15,
+  0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165
+];
+// Wrapped longitude axis includes +180° (duplicate of -180°) for seamless antimeridian contours
+export const GLOBAL_GRID_LONS = [...GLOBAL_QUERY_LONS, 180];
+
+// Legacy exports kept for backward compatibility
+export const SYNOPTIC_GRID_LATS = NATL_GRID_LATS;
+export const SYNOPTIC_GRID_LONS = NATL_GRID_LONS;
+
+const NATL_BOUNDS = { minLat: 15, maxLat: 65, minLon: -65, maxLon: 10 };
+const CACHE_KEY = "cyclone-synoptic-hybrid-v2";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const OPEN_METEO_ENDPOINT = "https://api.open-meteo.com/v1/forecast";
 
@@ -25,9 +45,8 @@ function readCache() {
     const raw = window.sessionStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.grid) || Date.now() - (parsed.fetchedAt || 0) > CACHE_TTL_MS) {
-      return null;
-    }
+    if (!parsed || Date.now() - (parsed.fetchedAt || 0) > CACHE_TTL_MS) return null;
+    if (!Array.isArray(parsed.natlGrid) && !Array.isArray(parsed.globalGrid)) return null;
     return parsed;
   } catch {
     return null;
@@ -42,7 +61,7 @@ function writeCache(payload) {
   }
 }
 
-async function fetchJsonWithTimeout(url, timeoutMs = 11000) {
+async function fetchJsonWithTimeout(url, timeoutMs = 12000) {
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -54,20 +73,26 @@ async function fetchJsonWithTimeout(url, timeoutMs = 11000) {
   }
 }
 
-/** 1-pass binomial 3×3 filter on interior grid cells to produce smooth meteorological contours. */
-export function smoothPressureGrid(rawGrid) {
+/** 1-pass binomial 3×3 filter on interior grid cells (wrapping longitude seamlessly when global). */
+export function smoothPressureGrid(rawGrid, { wrapLon = false } = {}) {
   const rows = rawGrid.length;
   const cols = rawGrid[0]?.length || 0;
   const out = Array.from({ length: rows }, (_, r) => [...rawGrid[r]]);
+  const uniqueCols = wrapLon ? cols - 1 : cols;
+
   for (let r = 1; r < rows - 1; r++) {
-    for (let c = 1; c < cols - 1; c++) {
+    const cStart = wrapLon ? 0 : 1;
+    const cEnd = wrapLon ? uniqueCols : cols - 1;
+    for (let c = cStart; c < cEnd; c++) {
       const center = rawGrid[r][c];
       if (!Number.isFinite(center)) continue;
       let sum = 0;
       let wSum = 0;
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
-          const val = rawGrid[r + dr][c + dc];
+          let nc = c + dc;
+          if (wrapLon) nc = (nc + uniqueCols) % uniqueCols;
+          const val = rawGrid[r + dr]?.[nc];
           if (!Number.isFinite(val)) continue;
           const w = (dr === 0 ? 2 : 1) * (dc === 0 ? 2 : 1);
           sum += val * w;
@@ -76,11 +101,12 @@ export function smoothPressureGrid(rawGrid) {
       }
       if (wSum > 0) out[r][c] = sum / wSum;
     }
+    if (wrapLon && cols > 1) out[r][cols - 1] = out[r][0];
   }
   return out;
 }
 
-/** Bilinearly interpolate MSL pressure (hPa) at any (lat, lon) within the grid bounds. */
+/** Bilinearly interpolate MSL pressure (hPa) at any (lat, lon) within grid bounds. */
 export function samplePressureBilinear(grid, lats, lons, lat, lon) {
   const rows = lats.length;
   const cols = lons.length;
@@ -107,31 +133,49 @@ export function samplePressureBilinear(grid, lats, lons, lat, lon) {
 }
 
 function classifySynopticZone(lat, lon) {
+  if (lat < -46) return "southern_ocean";
+  if (lat < 0) {
+    if (lon >= -55 && lon <= 20) return "south_atlantic";
+    if (lon > 20 && lon <= 125) return "indian_ocean";
+    return "south_pacific";
+  }
   if (lat >= 56 && lon >= -36 && lon <= -6) return "iceland";
   if (lat >= 26 && lat <= 44 && lon >= -38 && lon <= -12) return "azores_madeira";
-  if (lat >= 34 && lat <= 55 && lon > -12) return "iberia_europe";
-  if (lon < -38) return "west_atlantic";
-  return "north_atlantic";
+  if (lat >= 34 && lat <= 58 && lon > -12 && lon <= 28) return "iberia_europe";
+  if (lon >= -75 && lon < -38) return "west_atlantic";
+  if (lon >= -75 && lon <= 0) return "north_atlantic";
+  if (lon > 28 && lon <= 140) return "eurasia";
+  if (lon > -135 && lon < -75) return "americas";
+  return "north_pacific";
 }
 
 /**
  * Detect High (H) and Low (L) barometric pressure centers with sub-grid parabolic
- * refinement, non-maximum suppression (~900 km), and local barometric gradient.
+ * refinement, non-maximum suppression, and local barometric gradient.
  */
-export function detectPressureCenters(grid, lats, lons) {
+export function detectPressureCenters(
+  grid,
+  lats,
+  lons,
+  { wrapLon = false, minSpacingKm = 900, maxHighs = 4, maxLows = 4, scope = "natl" } = {}
+) {
   const rows = lats.length;
   const cols = lons.length;
   if (rows < 3 || cols < 3) return [];
 
+  const uniqueCols = wrapLon ? cols - 1 : cols;
   const rawHighs = [];
   const rawLows = [];
 
   for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
+    for (let c = 0; c < uniqueCols; c++) {
       const p = grid[r][c];
       if (!Number.isFinite(p)) continue;
 
-      const isBorder = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
+      const isLatBorder = r === 0 || r === rows - 1;
+      const isLonBorder = !wrapLon && (c === 0 || c === cols - 1);
+      const isBorder = isLatBorder || isLonBorder;
+
       let isMax = true;
       let isMin = true;
       let hasStrictGt = false;
@@ -141,8 +185,11 @@ export function detectPressureCenters(grid, lats, lons) {
         for (let dc = -1; dc <= 1; dc++) {
           if (dr === 0 && dc === 0) continue;
           const nr = r + dr;
-          const nc = c + dc;
-          if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+          if (nr < 0 || nr >= rows) continue;
+          let nc = c + dc;
+          if (wrapLon) nc = (nc + uniqueCols) % uniqueCols;
+          else if (nc < 0 || nc >= cols) continue;
+
           const nv = grid[nr][nc];
           if (!Number.isFinite(nv)) continue;
           if (nv > p) isMax = false;
@@ -152,36 +199,45 @@ export function detectPressureCenters(grid, lats, lons) {
         }
       }
 
-      const qualifyHigh = isMax && hasStrictGt && p >= (isBorder ? 1022 : 1016);
-      const qualifyLow = isMin && hasStrictLt && p <= (isBorder ? 999 : 1008);
+      const highThresh = isBorder ? 1022 : scope === "global" ? 1018 : 1016;
+      const lowThresh = isBorder ? 999 : scope === "global" ? 1006 : 1008;
+      const qualifyHigh = isMax && hasStrictGt && p >= highThresh;
+      const qualifyLow = isMin && hasStrictLt && p <= lowThresh;
       if (!qualifyHigh && !qualifyLow) continue;
 
-      // Sub-grid parabolic refinement on interior nodes
       let dR = 0;
       let dC = 0;
-      if (!isBorder) {
+      if (!isLatBorder) {
         const denomR = grid[r - 1][c] - 2 * p + grid[r + 1][c];
         if (Math.abs(denomR) > 0.05) {
           dR = Math.max(-0.45, Math.min(0.45, (0.5 * (grid[r - 1][c] - grid[r + 1][c])) / denomR));
         }
-        const denomC = grid[r][c - 1] - 2 * p + grid[r][c + 1];
+      }
+      if (!isLonBorder) {
+        const cPrev = wrapLon ? (c - 1 + uniqueCols) % uniqueCols : c - 1;
+        const cNext = wrapLon ? (c + 1) % uniqueCols : c + 1;
+        const denomC = grid[r][cPrev] - 2 * p + grid[r][cNext];
         if (Math.abs(denomC) > 0.05) {
-          dC = Math.max(-0.45, Math.min(0.45, (0.5 * (grid[r][c - 1] - grid[r][c + 1])) / denomC));
+          dC = Math.max(-0.45, Math.min(0.45, (0.5 * (grid[r][cPrev] - grid[r][cNext])) / denomC));
         }
       }
 
       const latStep = lats[1] - lats[0];
       const lonStep = lons[1] - lons[0];
       const lat = +(lats[r] + dR * latStep).toFixed(2);
-      const lon = +(lons[c] + dC * lonStep).toFixed(2);
+      let lon = +(lons[c] + dC * lonStep).toFixed(2);
+      if (lon > 180) lon = +(lon - 360).toFixed(2);
+      if (lon < -180) lon = +(lon + 360).toFixed(2);
 
       // Local barometric gradient (hPa per 500 km)
       let gradSum = 0;
       let gradN = 0;
       for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
         const nr = r + dr;
-        const nc = c + dc;
-        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        if (nr < 0 || nr >= rows) continue;
+        let nc = c + dc;
+        if (wrapLon) nc = (nc + uniqueCols) % uniqueCols;
+        else if (nc < 0 || nc >= cols) continue;
         const nv = grid[nr][nc];
         if (!Number.isFinite(nv)) continue;
         const dKm = haversineKm(lats[r], lons[c], lats[nr], lons[nc]);
@@ -193,7 +249,8 @@ export function detectPressureCenters(grid, lats, lons) {
       const gradientHpaPer500Km = gradN ? +(gradSum / gradN).toFixed(1) : 0;
 
       const entry = {
-        id: `${qualifyHigh ? "high" : "low"}-${r}-${c}`,
+        id: `${scope}-${qualifyHigh ? "high" : "low"}-${r}-${c}`,
+        scope,
         kind: qualifyHigh ? "high" : "low",
         pressureHpa: Math.round(p),
         pressureExact: +p.toFixed(1),
@@ -217,13 +274,13 @@ export function detectPressureCenters(grid, lats, lons) {
     const kept = [];
     for (const cand of list) {
       if (kept.length >= limit) break;
-      const tooClose = kept.some((k) => haversineKm(k.lat, k.lon, cand.lat, cand.lon) < 900);
+      const tooClose = kept.some((k) => haversineKm(k.lat, k.lon, cand.lat, cand.lon) < minSpacingKm);
       if (!tooClose) kept.push(cand);
     }
     return kept;
   };
 
-  return [...suppress(rawHighs, 4), ...suppress(rawLows, 4)];
+  return [...suppress(rawHighs, maxHighs), ...suppress(rawLows, maxLows)];
 }
 
 function stitchSegments(segments) {
@@ -248,7 +305,6 @@ function stitchSegments(segments) {
     used[i] = 1;
     const chain = [segments[i][0], segments[i][1]];
 
-    // Extend forward
     let curKey = keyOf(chain[chain.length - 1]);
     while (true) {
       const next = (adj.get(curKey) || []).find((e) => !used[e.idx]);
@@ -258,7 +314,6 @@ function stitchSegments(segments) {
       curKey = next.otherKey;
     }
 
-    // Extend backward
     curKey = keyOf(chain[0]);
     while (true) {
       const prev = (adj.get(curKey) || []).find((e) => !used[e.idx]);
@@ -298,9 +353,16 @@ function smoothPolyline(pts) {
 
 /**
  * Generate smooth isobar polylines every `stepHpa` (default 4 hPa) via Marching Squares.
- * Returns array of `{ level, polylines, labelPoint }`.
+ * Supports optional `excludeRect` so the coarse global grid cleanly yields to the high-res
+ * North Atlantic grid with zero overlapping double contours.
  */
-export function computeIsobars(grid, lats, lons, stepHpa = 4) {
+export function computeIsobars(
+  grid,
+  lats,
+  lons,
+  stepHpa = 4,
+  { excludeRect = null, scope = "natl" } = {}
+) {
   const rows = lats.length;
   const cols = lons.length;
   let minP = Infinity;
@@ -330,8 +392,19 @@ export function computeIsobars(grid, lats, lons, stepHpa = 4) {
   for (let level = startLevel; level <= endLevel; level += stepHpa) {
     const segs = [];
     for (let r = 0; r < rows - 1; r++) {
+      const cellMidLat = (lats[r] + lats[r + 1]) / 2;
       for (let c = 0; c < cols - 1; c++) {
-        // Cell corners: bl=(r,c), br=(r,c+1), tr=(r+1,c+1), tl=(r+1,c)
+        const cellMidLon = (lons[c] + lons[c + 1]) / 2;
+        if (
+          excludeRect &&
+          cellMidLat >= excludeRect.minLat &&
+          cellMidLat <= excludeRect.maxLat &&
+          cellMidLon >= excludeRect.minLon &&
+          cellMidLon <= excludeRect.maxLon
+        ) {
+          continue;
+        }
+
         const vbl = grid[r][c];
         const vbr = grid[r][c + 1];
         const vtr = grid[r + 1][c + 1];
@@ -407,17 +480,29 @@ export function computeIsobars(grid, lats, lons, stepHpa = 4) {
       }
     }
 
-    const stitched = stitchSegments(segs).map(smoothPolyline).filter((pl) => pl.length >= 3);
+    const stitched = stitchSegments(segs)
+      .map((pl) => (scope === "global" ? smoothPolyline(smoothPolyline(pl)) : smoothPolyline(pl)))
+      .filter((pl) => pl.length >= 3);
     if (!stitched.length) continue;
 
-    // Pick label anchor on longest polyline for clean non-cluttered hPa labels
-    const longest = stitched.reduce((best, cur) => (cur.length > best.length ? cur : best), stitched[0]);
-    const midPt = longest[Math.floor(longest.length / 2)];
+    // Emit clean non-cluttered label anchors along longer contours
+    const labelPoints = [];
+    for (const pl of stitched) {
+      if (pl.length >= 7) {
+        labelPoints.push(pl[Math.floor(pl.length / 2)]);
+        if (scope === "global" && pl.length >= 26) {
+          labelPoints.push(pl[Math.floor(pl.length / 4)]);
+          labelPoints.push(pl[Math.floor((pl.length * 3) / 4)]);
+        }
+      }
+    }
+
     contours.push({
       level,
+      scope,
       isMajor: level % 8 === 0 || level === 1012 || level === 1016,
       polylines: stitched,
-      labelPoint: longest.length >= 6 ? midPt : null
+      labelPoints
     });
   }
 
@@ -439,75 +524,152 @@ export function computeNaoDipole(grid, lats, lons) {
   };
 }
 
-/** Process a raw 2D MSL pressure grid into smoothed isobars, H/L centers & NAO dipole. */
-export function analyzeSynopticGrid(rawGrid, fetchedAt = Date.now()) {
-  const grid = smoothPressureGrid(rawGrid);
-  const isobars = computeIsobars(grid, SYNOPTIC_GRID_LATS, SYNOPTIC_GRID_LONS, 4);
-  const centers = detectPressureCenters(grid, SYNOPTIC_GRID_LATS, SYNOPTIC_GRID_LONS);
-  const dipole = computeNaoDipole(grid, SYNOPTIC_GRID_LATS, SYNOPTIC_GRID_LONS);
+/**
+ * Process raw hybrid grids (North Atlantic 5° × 5° + Global 15° × 15°) into
+ * merged non-overlapping isobars, deduplicated global + Atlantic centers, and NAO dipole.
+ */
+export function analyzeHybridSynopticGrids({ natlRawGrid = null, globalRawGrid = null, fetchedAt = Date.now() }) {
+  const natlGrid = natlRawGrid ? smoothPressureGrid(natlRawGrid, { wrapLon: false }) : null;
+  const globalGrid = globalRawGrid ? smoothPressureGrid(globalRawGrid, { wrapLon: true }) : null;
+
+  const natlIsobars = natlGrid
+    ? computeIsobars(natlGrid, NATL_GRID_LATS, NATL_GRID_LONS, 4, { scope: "natl" })
+    : [];
+  const globalIsobars = globalGrid
+    ? computeIsobars(globalGrid, GLOBAL_GRID_LATS, GLOBAL_GRID_LONS, 4, {
+        excludeRect: natlGrid ? NATL_BOUNDS : null,
+        scope: "global"
+      })
+    : [];
+
+  const natlCenters = natlGrid
+    ? detectPressureCenters(natlGrid, NATL_GRID_LATS, NATL_GRID_LONS, {
+        wrapLon: false,
+        minSpacingKm: 900,
+        maxHighs: 4,
+        maxLows: 4,
+        scope: "natl"
+      })
+    : [];
+
+  const rawGlobalCenters = globalGrid
+    ? detectPressureCenters(globalGrid, GLOBAL_GRID_LATS, GLOBAL_GRID_LONS, {
+        wrapLon: true,
+        minSpacingKm: 1650,
+        maxHighs: 12,
+        maxLows: 12,
+        scope: "global"
+      })
+    : [];
+
+  // Prefer high-resolution North Atlantic centers inside & immediately adjacent to the 5° × 5° box
+  const filteredGlobalCenters = rawGlobalCenters.filter((gc) => {
+    if (!natlGrid) return true;
+    const inNatlBox =
+      gc.lat >= NATL_BOUNDS.minLat - 2 &&
+      gc.lat <= NATL_BOUNDS.maxLat + 2 &&
+      gc.lon >= NATL_BOUNDS.minLon - 2 &&
+      gc.lon <= NATL_BOUNDS.maxLon + 2;
+    if (inNatlBox) return false;
+    return !natlCenters.some((nc) => haversineKm(nc.lat, nc.lon, gc.lat, gc.lon) < 1150);
+  });
+
+  const dipole = natlGrid
+    ? computeNaoDipole(natlGrid, NATL_GRID_LATS, NATL_GRID_LONS)
+    : globalGrid
+      ? computeNaoDipole(globalGrid, GLOBAL_GRID_LATS, GLOBAL_GRID_LONS)
+      : null;
+
   return {
     fetchedAt,
-    grid,
-    isobars,
-    centers,
+    hasGlobal: Boolean(globalGrid),
+    hasNatl: Boolean(natlGrid),
+    isobars: [...globalIsobars, ...natlIsobars],
+    centers: [...natlCenters, ...filteredGlobalCenters],
     dipole
   };
 }
 
-/**
- * Fetch the North Atlantic / Macaronesia / Europe 5° × 5° live MSL pressure grid from Open-Meteo
- * (split into 2 compact parallel GET requests of 88 coordinates each, cached 30 min).
- */
-export async function fetchNorthAtlanticSynoptic({ force = false } = {}) {
-  if (!force) {
-    const cached = readCache();
-    if (cached) return analyzeSynopticGrid(cached.grid, cached.fetchedAt);
-  }
+/** Back-compat helper for single North Atlantic grid analysis. */
+export function analyzeSynopticGrid(rawGrid, fetchedAt = Date.now()) {
+  return analyzeHybridSynopticGrids({ natlRawGrid: rawGrid, globalRawGrid: null, fetchedAt });
+}
 
+async function fetchGridChunks(lats, lons, chunkCount, { wrapLastCol = false } = {}) {
   const coords = [];
-  for (let r = 0; r < SYNOPTIC_GRID_LATS.length; r++) {
-    for (let c = 0; c < SYNOPTIC_GRID_LONS.length; c++) {
-      coords.push({ r, c, lat: SYNOPTIC_GRID_LATS[r], lon: SYNOPTIC_GRID_LONS[c] });
+  for (let r = 0; r < lats.length; r++) {
+    for (let c = 0; c < lons.length; c++) {
+      coords.push({ r, c, lat: lats[r], lon: lons[c] });
     }
   }
+  const chunkSize = Math.ceil(coords.length / chunkCount);
+  const chunks = [];
+  for (let i = 0; i < coords.length; i += chunkSize) {
+    chunks.push(coords.slice(i, i + chunkSize));
+  }
 
-  const mid = Math.ceil(coords.length / 2);
-  const chunks = [coords.slice(0, mid), coords.slice(mid)];
-
-  const responses = await Promise.all(
+  const settled = await Promise.allSettled(
     chunks.map((chunk) => {
       const latParam = chunk.map((pt) => pt.lat).join(",");
       const lonParam = chunk.map((pt) => pt.lon).join(",");
       const url = `${OPEN_METEO_ENDPOINT}?latitude=${latParam}&longitude=${lonParam}&current=pressure_msl`;
-      return fetchJsonWithTimeout(url, 11000);
+      return fetchJsonWithTimeout(url, 12000);
     })
   );
 
-  const rows = SYNOPTIC_GRID_LATS.length;
-  const cols = SYNOPTIC_GRID_LONS.length;
-  const rawGrid = Array.from({ length: rows }, () => new Array(cols).fill(NaN));
+  const outCols = wrapLastCol ? lons.length + 1 : lons.length;
+  const rawGrid = Array.from({ length: lats.length }, () => new Array(outCols).fill(NaN));
+  let valid = 0;
 
-  chunks.forEach((chunk, chunkIdx) => {
-    const resp = responses[chunkIdx];
-    const arr = Array.isArray(resp) ? resp : [resp];
-    chunk.forEach((pt, idx) => {
-      const p = Number(arr[idx]?.current?.pressure_msl);
-      if (Number.isFinite(p)) rawGrid[pt.r][pt.c] = p;
+  settled.forEach((res, idx) => {
+    if (res.status !== "fulfilled") return;
+    const arr = Array.isArray(res.value) ? res.value : [res.value];
+    chunks[idx].forEach((pt, j) => {
+      const p = Number(arr[j]?.current?.pressure_msl);
+      if (Number.isFinite(p)) {
+        rawGrid[pt.r][pt.c] = p;
+        valid++;
+      }
     });
   });
 
-  // Verify at least 75% valid readings before caching/rendering
-  let validCount = 0;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (Number.isFinite(rawGrid[r][c])) validCount++;
+  if (wrapLastCol) {
+    for (let r = 0; r < lats.length; r++) {
+      rawGrid[r][outCols - 1] = rawGrid[r][0];
     }
   }
-  if (validCount < coords.length * 0.75) {
-    throw new Error("Incomplete Open-Meteo synoptic grid");
+
+  return valid >= coords.length * 0.7 ? rawGrid : null;
+}
+
+/**
+ * Fetch Global (15° × 15°) + North Atlantic Detail (5° × 5°) live MSL pressure grids
+ * concurrently from Open-Meteo (cached 30 min in sessionStorage).
+ */
+export async function fetchGlobalAndAtlanticSynoptic({ force = false } = {}) {
+  if (!force) {
+    const cached = readCache();
+    if (cached) {
+      return analyzeHybridSynopticGrids({
+        natlRawGrid: cached.natlGrid,
+        globalRawGrid: cached.globalGrid,
+        fetchedAt: cached.fetchedAt
+      });
+    }
+  }
+
+  const [natlGrid, globalGrid] = await Promise.all([
+    fetchGridChunks(NATL_GRID_LATS, NATL_GRID_LONS, 2, { wrapLastCol: false }),
+    fetchGridChunks(GLOBAL_GRID_LATS, GLOBAL_QUERY_LONS, 3, { wrapLastCol: true })
+  ]);
+
+  if (!natlGrid && !globalGrid) {
+    throw new Error("Open-Meteo synoptic grids unavailable");
   }
 
   const fetchedAt = Date.now();
-  writeCache({ fetchedAt, grid: rawGrid });
-  return analyzeSynopticGrid(rawGrid, fetchedAt);
+  writeCache({ fetchedAt, natlGrid, globalGrid });
+  return analyzeHybridSynopticGrids({ natlRawGrid: natlGrid, globalRawGrid: globalGrid, fetchedAt });
 }
+
+export const fetchNorthAtlanticSynoptic = fetchGlobalAndAtlanticSynoptic;
