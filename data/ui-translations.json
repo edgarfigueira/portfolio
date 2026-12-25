@@ -3257,14 +3257,14 @@
   },
   {
     "key": "nav_cyclones",
-    "pt": "Ciclones",
-    "en": "Cyclones",
-    "es": "Ciclones",
-    "de": "Zyklone",
-    "fr": "Cyclones",
-    "it": "Cicloni",
-    "no": "Sykloner",
-    "zh": "气旋"
+    "pt": "Atlas de Ciclones",
+    "en": "Cyclone Atlas",
+    "es": "Atlas de Ciclones",
+    "de": "Zyklon-Atlas",
+    "fr": "Atlas des Cyclones",
+    "it": "Atlante Cicloni",
+    "no": "Syklonatlas",
+    "zh": "气旋图集"
   },
   {
     "key": "lab_cyc_badge",
