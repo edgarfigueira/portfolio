@@ -445,8 +445,152 @@ html[data-theme="dark"] #eq-stage .cyc-cat-pill--CAT5 {
 #eq-stage .leaflet-rayPane-pane,
 #eq-stage .leaflet-rayPane-pane *,
 #eq-stage .leaflet-windPane-pane,
-#eq-stage .leaflet-windPane-pane * {
+#eq-stage .leaflet-windPane-pane *,
+#eq-stage .leaflet-isobarsPane-pane,
+#eq-stage .leaflet-isobarsPane-pane * {
   pointer-events: none !important;
+}
+
+/* Synoptic Barometric High/Low Centers (A/B · H/L) & 4 hPa Isobars */
+#eq-stage .cyc-isobar-marker {
+  background: transparent;
+  border: 0;
+  pointer-events: none !important;
+}
+
+#eq-stage .cyc-isobar-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.84);
+  color: #1e293b;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#eq-stage .leaflet-container.basemap-dark .cyc-isobar-label {
+  background: rgba(15, 23, 42, 0.84);
+  color: #e2e8f0;
+  border-color: rgba(226, 232, 240, 0.22);
+}
+
+#eq-stage .cyc-baro-wrap {
+  background: transparent;
+  border: 0;
+}
+
+#eq-stage .cyc-baro-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+#eq-stage .cyc-baro-wrap:hover .cyc-baro-pin,
+#eq-stage .cyc-baro-wrap.is-selected .cyc-baro-pin {
+  transform: scale(1.14);
+}
+
+#eq-stage .cyc-baro-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.36);
+  letter-spacing: -0.02em;
+}
+
+#eq-stage .cyc-baro-letter--high {
+  background: linear-gradient(145deg, #2563eb, #1d4ed8);
+}
+
+#eq-stage .cyc-baro-letter--low {
+  background: linear-gradient(145deg, #ef4444, #be123c);
+}
+
+#eq-stage .cyc-baro-wrap.is-selected .cyc-baro-letter {
+  box-shadow: 0 0 0 3px var(--accent), 0 3px 8px rgba(15, 23, 42, 0.45);
+}
+
+#eq-stage .cyc-baro-hpa {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Compact Azores–Iceland NAO Dipole summary strip inside Synoptic layer card */
+.eq-scope .cyc-dipole-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 10.5px;
+  color: var(--ink-secondary);
+}
+
+.eq-scope .cyc-dipole-strip strong {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-primary);
+}
+
+.eq-scope .cyc-dipole-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.eq-scope .cyc-legend-baro-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.eq-scope .cyc-legend-baro-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18);
 }
 
 @media (max-width: 400px) {

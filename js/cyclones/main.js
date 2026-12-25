@@ -23,6 +23,7 @@ import {
   SYNOPTIC_STATIONS
 } from "./config.js";
 import { fetchHistoricalCyclones, fetchLiveCyclones } from "./feeds.js";
+import { fetchNorthAtlanticSynoptic } from "./synoptic.js";
 import {
   formatTrackDate,
   getStormName,
@@ -90,19 +91,23 @@ const cState = {
   listSearch: "",
   userLocation: eqState.userLocation || null,
   stationReadings: {},
+  synopticData: null,
+  synopticError: false,
   simPresHpa: 960,
   simSstC: 26.5,
   simSpeedKmh: 24,
   activeCpaStationId: null,
   overlays: {
     cyclones: { visible: true, opacity: 0.96 },
+    synoptic: { visible: true, opacity: 0.86, loading: false },
     tracks: { visible: true, opacity: 0.88 },
     windRadii: { visible: true, opacity: 0.72 },
     corridors: { visible: true, opacity: 0.72 },
     stations: { visible: true, opacity: 0.88 }
   },
   layerColors: {
-    corridors: null
+    corridors: null,
+    isobars: null
   }
 };
 
@@ -110,6 +115,12 @@ function getEffectiveCorridorColor(basemapId, customHex) {
   if (customHex) return customHex;
   const isDark = BASEMAPS[basemapId]?.theme === "dark";
   return isDark ? "#38bdf8" : "#0369a1";
+}
+
+function getEffectiveIsobarColor(basemapId, customHex) {
+  if (customHex) return customHex;
+  const isDark = BASEMAPS[basemapId]?.theme === "dark";
+  return isDark ? "#cbd5e1" : "#334155";
 }
 
 function getCatColor(catId) {
@@ -236,23 +247,26 @@ function bootstrap() {
 
   const paneZ = [
     ["corridorsPane", 315],
+    ["isobarsPane", 325],
     ["tracksPane", 340],
     ["windPane", 355],
     ["simPane", 365],
     ["rayPane", 370],
     ["stationsPane", 385],
+    ["centersPane", 395],
     ["cyclonesPane", 410]
   ];
   for (const [name, z] of paneZ) {
     const p = map.createPane(name);
     if (p) p.style.zIndex = String(z);
   }
-  for (const nonBlockingPane of ["windPane", "simPane", "rayPane"]) {
+  for (const nonBlockingPane of ["isobarsPane", "windPane", "simPane", "rayPane"]) {
     const el = map.getPane(nonBlockingPane);
     if (el) el.style.pointerEvents = "none";
   }
 
   const corridorsRenderer = window.L.svg({ pane: "corridorsPane", padding: 0.5 });
+  const isobarsRenderer = window.L.svg({ pane: "isobarsPane", padding: 0.5 });
   const tracksRenderer = window.L.svg({ pane: "tracksPane", padding: 0.5 });
   const windRenderer = window.L.svg({ pane: "windPane", padding: 0.5 });
   const simRenderer = window.L.svg({ pane: "simPane", padding: 0.5 });
@@ -288,6 +302,8 @@ function bootstrap() {
   const rayGroup = window.L.layerGroup().addTo(map);
   const stationsGroup = window.L.layerGroup().addTo(map);
   const cyclonesGroup = window.L.layerGroup().addTo(map);
+  const isobarsGroup = window.L.layerGroup().addTo(map);
+  const centersGroup = window.L.layerGroup().addTo(map);
 
   const markerById = new Map();
   let lastLiveItems = [];
@@ -342,6 +358,98 @@ function bootstrap() {
     }
   }
 
+  function createBaroCenterIcon(center, isSelected) {
+    const letter = center.kind === "high" ? t("baro_high_letter") : t("baro_low_letter");
+    const op = cState.overlays.synoptic.opacity;
+    return window.L.divIcon({
+      className: `cyc-baro-wrap${isSelected ? " is-selected" : ""}`,
+      iconSize: [54, 46],
+      iconAnchor: [27, 16],
+      html: `
+        <div class="cyc-baro-pin" style="opacity:${op};">
+          <span class="cyc-baro-letter cyc-baro-letter--${center.kind}">${escapeHtml(letter)}</span>
+          <span class="cyc-baro-hpa">${center.pressureHpa} hPa</span>
+        </div>`
+    });
+  }
+
+  function renderSynopticLayer() {
+    isobarsGroup.clearLayers();
+    centersGroup.clearLayers();
+    // Scientific isolation: never overlay live today's pressure field onto historical hurricanes
+    if (cState.mode !== "live" || !cState.overlays.synoptic.visible || !cState.synopticData) return;
+
+    const op = cState.overlays.synoptic.opacity;
+    const isoCol = getEffectiveIsobarColor(cState.basemap, cState.layerColors.isobars);
+
+    for (const contour of cState.synopticData.isobars || []) {
+      for (const pts of contour.polylines) {
+        window.L.polyline(pts, {
+          pane: "isobarsPane",
+          renderer: isobarsRenderer,
+          color: isoCol,
+          weight: contour.isMajor ? 1.55 : 0.95,
+          opacity: op * (contour.isMajor ? 0.78 : 0.44),
+          interactive: false
+        }).addTo(isobarsGroup);
+      }
+      if (contour.isMajor && contour.labelPoint) {
+        window.L.marker(contour.labelPoint, {
+          pane: "isobarsPane",
+          interactive: false,
+          icon: window.L.divIcon({
+            className: "cyc-isobar-marker",
+            iconSize: [34, 14],
+            iconAnchor: [17, 7],
+            html: `<span class="cyc-isobar-label" style="opacity:${Math.min(1, op + 0.08)};">${contour.level}</span>`
+          })
+        }).addTo(isobarsGroup);
+      }
+    }
+
+    for (const center of cState.synopticData.centers || []) {
+      const isSel = cState.selected?.type === "baro" && cState.selected.id === center.id;
+      const m = window.L.marker([center.lat, center.lon], {
+        pane: "centersPane",
+        icon: createBaroCenterIcon(center, isSel)
+      });
+      const title = center.kind === "high" ? t("baro_high_title") : t("baro_low_title");
+      m.bindTooltip?.(
+        `${escapeHtml(title)} · <strong>${center.pressureExact} hPa</strong> · ${escapeHtml(t(`baro_zone_${center.zone}`))}`,
+        { className: "geo-tooltip", direction: "top" }
+      );
+      m.on("click", (e) => {
+        window.L.DomEvent?.stopPropagation?.(e);
+        const sel = { ...center, type: "baro" };
+        renderDetail(sel);
+        flyToItem(sel, { minZoom: 4.5 });
+      });
+      m.addTo(centersGroup);
+    }
+  }
+
+  async function ensureSynoptic({ force = false } = {}) {
+    if (cState.mode !== "live" || !cState.overlays.synoptic.visible) return;
+    if (cState.overlays.synoptic.loading) return;
+    if (cState.synopticData && !force) {
+      renderSynopticLayer();
+      return;
+    }
+    cState.overlays.synoptic.loading = true;
+    cState.synopticError = false;
+    renderOverlays();
+    try {
+      cState.synopticData = await fetchNorthAtlanticSynoptic({ force });
+      cState.synopticError = false;
+      renderSynopticLayer();
+    } catch {
+      cState.synopticError = true;
+    } finally {
+      cState.overlays.synoptic.loading = false;
+      renderOverlays();
+    }
+  }
+
   function setBasemap(id, { fromUser = false } = {}) {
     if (!BASEMAPS[id]) return;
     if (fromUser) cState.userPickedBasemap = true;
@@ -356,6 +464,7 @@ function bootstrap() {
     map.getContainer()?.classList.toggle("basemap-dark", isDarkBm);
 
     renderCorridorsLayer();
+    renderSynopticLayer();
     renderBasemaps();
     renderOverlays();
     renderLegend();
@@ -524,9 +633,10 @@ function bootstrap() {
     if (!overlayList) return;
     overlayList.innerHTML = "";
 
-    for (const key of ["cyclones", "tracks", "windRadii", "corridors", "stations"]) {
+    for (const key of ["cyclones", "synoptic", "tracks", "windRadii", "corridors", "stations"]) {
       const cfg = cState.overlays[key];
       const layerName = t(`layer_${key}`);
+      const isSynHistLocked = key === "synoptic" && cState.mode !== "live";
 
       const item = document.createElement("div");
       item.className = "layer-item";
@@ -548,7 +658,10 @@ function bootstrap() {
 
       const metaEl = document.createElement("span");
       metaEl.className = "layer-meta";
-      metaEl.textContent = t(`layer_${key}_meta`);
+      if (isSynHistLocked) metaEl.textContent = t("layer_synoptic_hist_only");
+      else if (key === "synoptic" && cfg.loading) metaEl.textContent = "…";
+      else if (key === "synoptic" && cState.synopticError && !cState.synopticData) metaEl.textContent = t("layer_synoptic_offline");
+      else metaEl.textContent = t(`layer_${key}_meta`);
 
       titleStack.append(nameEl, metaEl);
       labelGroup.appendChild(titleStack);
@@ -559,12 +672,22 @@ function bootstrap() {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.id = inputId;
-      checkbox.checked = cfg.visible;
+      checkbox.checked = isSynHistLocked ? false : cfg.visible;
+      checkbox.disabled = isSynHistLocked || Boolean(cfg.loading);
       checkbox.addEventListener("change", () => {
         cfg.visible = checkbox.checked;
         if (key === "cyclones") {
           if (cfg.visible) { cyclonesGroup.addTo(map); renderMarkers(); }
           else map.removeLayer(cyclonesGroup);
+        } else if (key === "synoptic") {
+          if (cfg.visible) {
+            isobarsGroup.addTo(map);
+            centersGroup.addTo(map);
+            ensureSynoptic();
+          } else {
+            map.removeLayer(isobarsGroup);
+            map.removeLayer(centersGroup);
+          }
         } else if (key === "tracks") {
           if (cfg.visible) {
             tracksGroup.addTo(map);
@@ -595,7 +718,7 @@ function bootstrap() {
       head.append(labelGroup, switchWrap);
       item.appendChild(head);
 
-      if (cfg.visible) {
+      if (cfg.visible && !isSynHistLocked && !cfg.loading) {
         const row = document.createElement("div");
         row.className = "layer-opacity-row";
 
@@ -620,6 +743,7 @@ function bootstrap() {
           cfg.opacity = parseFloat(e.target.value);
           valEl.textContent = `${Math.round(cfg.opacity * 100)}%`;
           if (key === "cyclones") renderMarkers();
+          if (key === "synoptic") renderSynopticLayer();
           if (key === "tracks") renderTracksLayer();
           if (key === "windRadii") renderStaticWindField(cState.selected);
           if (key === "corridors") renderCorridorsLayer();
@@ -629,7 +753,39 @@ function bootstrap() {
         row.append(lbl, range, valEl);
         item.appendChild(row);
 
-        if (key === "corridors") {
+        if (key === "synoptic") {
+          item.appendChild(
+            buildLineColorControl({
+              swatches: LAYER_SWATCHES.plates,
+              currentCustom: cState.layerColors.isobars,
+              effectiveColor: getEffectiveIsobarColor(cState.basemap, cState.layerColors.isobars),
+              ariaLabel: layerName,
+              onPick: (hex) => {
+                cState.layerColors.isobars = hex;
+                renderSynopticLayer();
+                renderOverlays();
+                renderLegend();
+              },
+              onReset: () => {
+                cState.layerColors.isobars = null;
+                renderSynopticLayer();
+                renderOverlays();
+                renderLegend();
+              }
+            })
+          );
+
+          const dipole = cState.synopticData?.dipole;
+          if (dipole) {
+            const strip = document.createElement("div");
+            strip.className = "cyc-dipole-strip";
+            const sign = dipole.deltaHpa >= 0 ? "+" : "";
+            strip.innerHTML = `
+              <span>${escapeHtml(t("dipole_label"))}: <strong>${dipole.azoresHpa} / ${dipole.icelandHpa} hPa (ΔP ${sign}${dipole.deltaHpa})</strong></span>
+              <span class="cyc-dipole-badge">${escapeHtml(t(`dipole_${dipole.phase}`))}</span>`;
+            item.appendChild(strip);
+          }
+        } else if (key === "corridors") {
           item.appendChild(
             buildLineColorControl({
               swatches: LAYER_SWATCHES.plates,
@@ -923,6 +1079,9 @@ function bootstrap() {
     const bmLabel = t(`basemap_${bm.id}`);
     const palette = getActivePalette(cState.basemap);
     const corrCol = getEffectiveCorridorColor(cState.basemap, cState.layerColors.corridors);
+    const isoCol = getEffectiveIsobarColor(cState.basemap, cState.layerColors.isobars);
+    const hLetter = t("baro_high_letter");
+    const lLetter = t("baro_low_letter");
 
     const orderedAsc = [...SAFFIR_SIMPSON_SCALE].reverse();
     const scaleGradient = orderedAsc
@@ -969,10 +1128,27 @@ function bootstrap() {
         <div class="legend-head-row">
           <h3 class="legend-subtitle">${escapeHtml(t("legend_layers_title"))}</h3>
           <span class="legend-context-badge">${escapeHtml(
-            cState.layerColors.corridors ? t("legend_badge_custom") : t("legend_badge_auto")
+            cState.layerColors.corridors || cState.layerColors.isobars
+              ? t("legend_badge_custom")
+              : t("legend_badge_auto")
           )}</span>
         </div>
         <div class="legend-line-list">
+          <div class="legend-line-row">
+            <span class="legend-swatch-chip" style="background:${palette.previewBg}">
+              <span class="cyc-legend-baro-pair" aria-hidden="true">
+                <span class="cyc-legend-baro-dot" style="background:#1d4ed8">${escapeHtml(hLetter)}</span>
+                <span class="cyc-legend-baro-dot" style="background:#be123c">${escapeHtml(lLetter)}</span>
+              </span>
+            </span>
+            <span>${escapeHtml(t("legend_baro_centers", { h: hLetter, l: lLetter }))}</span>
+          </div>
+          <div class="legend-line-row">
+            <span class="legend-swatch-chip" style="background:${palette.previewBg}">
+              <span class="legend-line-swatch" style="border-top:1.8px solid ${escapeHtml(isoCol)}"></span>
+            </span>
+            <span>${escapeHtml(t("legend_isobars"))}</span>
+          </div>
           <div class="legend-line-row">
             <span class="legend-swatch-chip" style="background:${palette.previewBg}">
               <span class="legend-line-swatch" style="border-top:2.8px solid #ea580c"></span>
@@ -1614,6 +1790,7 @@ function bootstrap() {
   function renderDetail(item) {
     const prevSelId = cState.selected?.type === "cyclone" ? cState.selected.id : null;
     const prevWasStation = cState.selected?.type === "station";
+    const prevWasBaro = cState.selected?.type === "baro";
     stopSimulation();
     clearCpaRay();
     cState.selected = item || null;
@@ -1623,6 +1800,7 @@ function bootstrap() {
     renderTracksLayer();
     renderStaticWindField(item);
     if (prevWasStation || item?.type === "station") renderStationsLayer();
+    if (prevWasBaro || item?.type === "baro") renderSynopticLayer();
     renderList();
 
     if (!detailCard) return;
@@ -1663,6 +1841,58 @@ function bootstrap() {
     if (simBox) simBox.hidden = true;
     if (srcLink) srcLink.hidden = true;
     if (altLink) altLink.hidden = true;
+
+    if (item.type === "baro") {
+      const isHigh = item.kind === "high";
+      const letter = isHigh ? t("baro_high_letter") : t("baro_low_letter");
+      const sign = item.anomalyHpa >= 0 ? "+" : "";
+      if (badge) {
+        badge.style.backgroundColor = isHigh ? "#1d4ed8" : "#be123c";
+        badge.style.color = "#ffffff";
+      }
+      if (prefix) prefix.textContent = letter;
+      if (val) val.textContent = String(item.pressureHpa);
+      if (place) place.textContent = isHigh ? t("baro_high_title") : t("baro_low_title");
+      if (rel) rel.textContent = t(`baro_zone_${item.zone || "north_atlantic"}`);
+      if (statusPill) {
+        statusPill.textContent = isHigh ? t("baro_pill_high") : t("baro_pill_low");
+        statusPill.className = `status-pill ${isHigh ? "status-pill--info" : "cyc-cat-pill--CAT4"}`;
+      }
+      if (srcPill) {
+        srcPill.hidden = false;
+        srcPill.textContent = "Open-Meteo · MSL";
+      }
+      if (m1L) m1L.textContent = t("detail_metric_pressure");
+      if (m1V) m1V.textContent = `${item.pressureExact} hPa`;
+      if (m1S) m1S.textContent = `${sign}${item.anomalyHpa} hPa (${t("baro_anomaly_ref")})`;
+      if (m2L) m2L.textContent = t("baro_metric_grad");
+      if (m2V) m2V.textContent = `${item.gradientHpaPer500Km} hPa`;
+      if (m2S) m2S.textContent = "/ 500 km";
+
+      if (metaList) {
+        const rows = [
+          [t("detail_coords"), formatCoords(item.lat, item.lon)],
+          [t("baro_circ_label"), isHigh ? t("baro_circ_high_nh") : t("baro_circ_low_nh")]
+        ];
+        const dipole = cState.synopticData?.dipole;
+        if (dipole) {
+          const dSign = dipole.deltaHpa >= 0 ? "+" : "";
+          rows.push([
+            t("dipole_label"),
+            `${dipole.azoresHpa} / ${dipole.icelandHpa} hPa · ΔP ${dSign}${dipole.deltaHpa} hPa (${t(`dipole_${dipole.phase}`)})`
+          ]);
+        }
+        metaList.innerHTML = rows
+          .map(([k, v]) => `<li><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></li>`)
+          .join("");
+      }
+      if (srcLink) {
+        srcLink.hidden = false;
+        srcLink.href = "https://www.ipma.pt/pt/otempo/prev.numerica/";
+        srcLink.textContent = t("detail_link_source");
+      }
+      return;
+    }
 
     if (item.type === "station") {
       const reading = cState.stationReadings[item.id] || item.reading;
@@ -2162,6 +2392,7 @@ function bootstrap() {
 
     try {
       if (mode === "live") {
+        ensureSynoptic({ force: !silent });
         const res = await fetchLiveCyclones();
         cState.items = res.items;
         cState.stationReadings = res.stationReadings || {};
@@ -2210,6 +2441,8 @@ function bootstrap() {
     if (liveBtn) liveBtn.hidden = next === "historical";
     if (next === "historical" && liveObsMode) setLiveObsMode(false);
     if (brandSub) brandSub.textContent = t(next === "live" ? "brand_sub_live" : "brand_sub_hist");
+    renderSynopticLayer();
+    renderOverlays();
   }
 
   function activateMode(mode, silent = false) {
@@ -2261,6 +2494,7 @@ function bootstrap() {
     renderTierChips();
     renderHistControls();
     renderCorridorsLayer();
+    renderSynopticLayer();
     renderStationsLayer();
     renderTracksLayer();
     renderMarkers();
