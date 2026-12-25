@@ -3342,5 +3342,93 @@
     "it": "Osservatorio Globale di Cicloni, Uragani e Tempeste Atlantiche — traiettorie animate NOAA IBTrACS (Azzorre, Madeira e Portogallo), NASA EONET, NOAA NHC, scala Saffir–Simpson e simulatore SST.",
     "no": "Globalt syklon-, orkan- og atlanterhavsstorm-observatorium — animerte NOAA IBTrACS-baner (Asorene, Madeira og Portugal), NASA EONET, NOAA NHC, Saffir–Simpson-skala og SST-simulator.",
     "zh": "全球气旋、飓风与大西洋风暴观测台——NOAA IBTrACS 动态路径（亚速尔、马德拉与葡萄牙）、NASA EONET、NOAA NHC、萨菲尔–辛普森等级与海温模拟器。"
+  },
+  {
+    "key": "nav_floods",
+    "pt": "Atlas de Inundações",
+    "en": "Flood Atlas",
+    "es": "Atlas de Inundaciones",
+    "de": "Hochwasser-Atlas",
+    "fr": "Atlas des Inondations",
+    "it": "Atlante Alluvioni",
+    "no": "Flomatlas",
+    "zh": "洪水图集"
+  },
+  {
+    "key": "lab_fld_badge",
+    "pt": "WebGIS · Tempo Real & GloFAS",
+    "en": "WebGIS · Live & GloFAS",
+    "es": "WebGIS · Tiempo Real y GloFAS",
+    "de": "WebGIS · Echtzeit & GloFAS",
+    "fr": "WebGIS · Temps Réel & GloFAS",
+    "it": "WebGIS · Tempo Reale & GloFAS",
+    "no": "WebGIS · Sanntid & GloFAS",
+    "zh": "WebGIS · 实时与 GloFAS"
+  },
+  {
+    "key": "lab_fld_title",
+    "pt": "Atlas de Inundações",
+    "en": "Flood Atlas",
+    "es": "Atlas de Inundaciones",
+    "de": "Hochwasser-Atlas",
+    "fr": "Atlas des Inondations",
+    "it": "Atlante Alluvioni",
+    "no": "Flomatlas",
+    "zh": "洪水图集"
+  },
+  {
+    "key": "lab_fld_desc",
+    "pt": "Observatório hidrológico global e ibérico em tempo real (NASA EONET, Copernicus EMS / GDACS e 22 estações fluviais GloFAS v4), isoietas de precipitação 72h, arquivo histórico de grandes cheias (Lisboa 1967, Madeira 2010, DANA Valência 2024) e simulador de escoamento e hidráulica de Manning.",
+    "en": "Global and Iberian real-time hydrological observatory (NASA EONET, Copernicus EMS / GDACS, and 22 GloFAS v4 river gauges), 72h rainfall isohyets, historical archive of landmark floods (Lisbon 1967, Madeira 2010, Valencia DANA 2024), and Rational/Manning runoff simulator.",
+    "es": "Observatorio hidrológico global e ibérico en tiempo real (NASA EONET, Copernicus EMS / GDACS y 22 estaciones fluviales GloFAS v4), isoyetas de precipitación 72h, archivo histórico de grandes crecidas (DANA Valencia 2024, Lisboa 1967, Madeira 2010) y simulador Racional/Manning.",
+    "de": "Globales und iberisches Hydrologie-Observatorium in Echtzeit (NASA EONET, Copernicus EMS / GDACS und 22 GloFAS-v4-Pegel), 72h-Niederschlagsisohyeten, historisches Flutarchiv (Ahrtal 2021, Valencia 2024, Lissabon 1967) und Rational/Manning-Abflusssimulator.",
+    "fr": "Observatoire hydrologique mondial et ibérique en temps réel (NASA EONET, Copernicus EMS / GDACS et 22 stations GloFAS v4), isohyètes 72h, archive historique des grandes crues (Lisbonne 1967, Madère 2010, DANA Valence 2024) et simulateur Rationnelle/Manning.",
+    "it": "Osservatorio idrologico globale e iberico in tempo reale (NASA EONET, Copernicus EMS / GDACS e 22 stazioni GloFAS v4), isoiète 72h, archivio storico di grandi alluvioni (Emilia-Romagna 2023, Valencia 2024, Lisbona 1967) e simulatore Razionale/Manning.",
+    "no": "Globalt og iberisk hydrologisk sanntidsobservatorium (NASA EONET, Copernicus EMS / GDACS og 22 GloFAS v4-stasjoner), 72t-nedbørsisohyeter, historisk flomarkiv (Lisboa 1967, Madeira 2010, Valencia 2024) og Rasjonal/Manning-simulator.",
+    "zh": "全球与伊比利亚实时水文观测台（NASA EONET、Copernicus EMS / GDACS 及 22 个 GloFAS v4 水文站），集成 72 小时降水等雨量线、26 起历史特大洪水档案与推理公式/曼宁水力模拟器。"
+  },
+  {
+    "key": "fld_kicker",
+    "pt": "Hidrologia · Riscos Hidrogeomorfológicos · Cartografia WebGIS",
+    "en": "Hydrology · Hydrogeomorphic Hazards · WebGIS Cartography",
+    "es": "Hidrología · Riesgos Hidrogeomorfológicos · Cartografía WebGIS",
+    "de": "Hydrologie · Hydrogeomorphologische Risiken · WebGIS-Kartografie",
+    "fr": "Hydrologie · Risques Hydrogéomorphologiques · Cartographie WebGIS",
+    "it": "Idrologia · Rischi Idrogeomorfologici · Cartografia WebGIS",
+    "no": "Hydrologi · Hydrogeomorfologiske farer · WebGIS-kartografi",
+    "zh": "水文学 · 水文地貌灾害 · WebGIS 制图"
+  },
+  {
+    "key": "fld_intro",
+    "pt": "Observatório hidrológico global e ibérico que integra alertas em tempo real (NASA EONET, Copernicus EMS / GDACS e estações fluviais GloFAS v4), isoietas de precipitação acumulada 72h, arquivo histórico de grandes cheias (Lisboa 1967, Madeira 2010, DANA Valência 2024, Tejo, Douro) e simulador de escoamento e hidráulica de Manning.",
+    "en": "Global and Iberian hydrological observatory integrating live flood alerts (NASA EONET, Copernicus EMS / GDACS, and GloFAS v4 river gauges), 72h accumulated rainfall isohyets, a curated historical flood archive (Lisbon 1967, Madeira 2010, Valencia DANA 2024, Tagus, Douro), and a Rational/Manning runoff simulator.",
+    "es": "Observatorio hidrológico global e ibérico que integra alertas en tiempo real (NASA EONET, Copernicus EMS / GDACS y estaciones fluviales GloFAS v4), isoyetas de precipitación acumulada 72h, archivo histórico de grandes crecidas (Lisboa 1967, Madeira 2010, DANA Valencia 2024, Tajo, Duero) y simulador de escorrentía e hidráulica de Manning.",
+    "de": "Globales und iberisches Hydrologie-Observatorium mit Echtzeit-Flutwarnungen (NASA EONET, Copernicus EMS / GDACS und GloFAS-v4-Flusspegeln), 72h-Niederschlagsisohyeten, historischem Flutarchiv (Ahrtal 2021, Valencia 2024, Lissabon 1967, Madeira 2010) sowie Rational-/Manning-Abflusssimulator.",
+    "fr": "Observatoire hydrologique mondial et ibérique intégrant les alertes en temps réel (NASA EONET, Copernicus EMS / GDACS et stations GloFAS v4), les isohyètes cumulées 72h, une archive historique des grandes crues (Lisbonne 1967, Madère 2010, DANA Valence 2024, Tage, Seine) et un simulateur Rationnelle/Manning.",
+    "it": "Osservatorio idrologico globale e iberico che integra allerte in tempo reale (NASA EONET, Copernicus EMS / GDACS e stazioni GloFAS v4), isoiète di pioggia cumulata 72h, archivio storico di grandi piene (Emilia-Romagna 2023, Valencia 2024, Lisbona 1967, Madeira 2010) e simulatore Razionale/Manning.",
+    "no": "Globalt og iberisk hydrologisk observatorium med sanntidsvarsler (NASA EONET, Copernicus EMS / GDACS og GloFAS v4-elvestasjoner), 72t akkumulerte nedbørsisohyeter, historisk flomarkiv (Lisboa 1967, Madeira 2010, Valencia 2024, Tejo, Douro) og Rasjonal/Manning-simulator.",
+    "zh": "全球与伊比利亚水文观测台，汇聚实时洪水警报（NASA EONET、Copernicus EMS / GDACS 与 GloFAS v4 水文站）、72 小时累计降水等雨量线、历史重大洪水档案（1967 里斯本、2010 马德拉、2024 瓦伦西亚、1998 长江等）以及推理公式/曼宁水力模拟器。"
+  },
+  {
+    "key": "fld_meta_title",
+    "pt": "Atlas de Inundações (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira",
+    "en": "Flood Atlas (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira",
+    "es": "Atlas de Inundaciones (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira",
+    "de": "Hochwasser-Atlas (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira",
+    "fr": "Atlas des Inondations (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira",
+    "it": "Atlante Alluvioni (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira",
+    "no": "Flomatlas (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira",
+    "zh": "洪水图集 (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira"
+  },
+  {
+    "key": "fld_meta_description",
+    "pt": "Atlas de Inundações — monitorização hidrológica global e ibérica em tempo real (NASA EONET, Copernicus EMS / GDACS e caudais GloFAS v4), isoietas de precipitação 72h, hidrogramas e simulador de escoamento e hidráulica de Manning.",
+    "en": "Flood Atlas — global and Iberian real-time hydrological monitoring (NASA EONET, Copernicus EMS / GDACS, and GloFAS v4 river discharges), 72h rainfall isohyets, hydrographs, and Rational/Manning hydraulics simulator.",
+    "es": "Atlas de Inundaciones — monitorización hidrológica global e ibérica en tiempo real (NASA EONET, Copernicus EMS / GDACS y caudales GloFAS v4), isoyetas de precipitación 72h, hidrogramas y simulador de escorrentía y Manning.",
+    "de": "Hochwasser-Atlas — globale und iberische Hydrologie-Überwachung in Echtzeit (NASA EONET, Copernicus EMS / GDACS und GloFAS-v4-Abflüsse), 72h-Isohyeten, Ganglinien und Rational/Manning-Simulator.",
+    "fr": "Atlas des Inondations — surveillance hydrologique mondiale et ibérique en temps réel (NASA EONET, Copernicus EMS / GDACS et débits GloFAS v4), isohyètes 72h, hydrogrammes et simulateur hydraulique de Manning.",
+    "it": "Atlante Alluvioni — monitoraggio idrologico globale e iberico in tempo reale (NASA EONET, Copernicus EMS / GDACS e portate GloFAS v4), isoiète 72h, idrogrammi e simulatore idraulico di Manning.",
+    "no": "Flomatlas — global og iberisk hydrologisk sanntidsovervåking (NASA EONET, Copernicus EMS / GDACS og GloFAS v4-vannføring), 72t-isohyeter, hydrogrammer og Rasjonal/Manning-simulator.",
+    "zh": "洪水图集——全球与伊比利亚实时水文监测（NASA EONET、Copernicus EMS / GDACS 与 GloFAS v4 流量）、72 小时降水等雨量线、流量过程线与曼宁水力模拟器。"
   }
 ]

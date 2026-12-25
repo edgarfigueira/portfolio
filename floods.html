@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="styles.css" rel="stylesheet"/>
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+<link href="css/earthquakes.css" rel="stylesheet"/>
+<link href="css/floods.css" rel="stylesheet"/>
+<meta content="Atlas de Inundações — monitorização hidrológica global e ibérica em tempo real (NASA EONET, Copernicus EMS / GDACS e caudais GloFAS v4), isoietas de precipitação 72h, hidrogramas e simulador de escoamento e hidráulica de Manning." data-i18n-content="fld_meta_description" name="description"/>
+<title data-i18n="fld_meta_title">Atlas de Inundações (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira</title>
+<link data-site-favicon="1" href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<!-- SEO & social metadata -->
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
+<meta name="author" content="Edgar Figueira"/>
+<link rel="canonical" href="https://edgarfigueira.github.io/portfolio/floods.html" data-seo-canonical="1"/>
+<meta property="og:type" content="website" data-seo-og-type="1"/>
+<meta property="og:site_name" content="Edgar Figueira · Scientific Portfolio" data-seo-site-name="1"/>
+<meta property="og:title" content="Atlas de Inundações (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira" data-seo-title="1"/>
+<meta property="og:description" content="Atlas de Inundações — monitorização hidrológica global e ibérica em tempo real (NASA EONET, Copernicus EMS / GDACS e caudais GloFAS v4), isoietas de precipitação 72h, hidrogramas e simulador de escoamento e hidráulica de Manning." data-seo-description="1"/>
+<meta property="og:url" content="https://edgarfigueira.github.io/portfolio/floods.html" data-seo-url="1"/>
+<meta property="og:locale" content="pt_PT" data-seo-locale="1"/>
+<meta property="og:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-image="1"/>
+<meta property="og:image:alt" content="Edgar Figueira" data-seo-image-alt="1"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Atlas de Inundações (Copernicus EMS + GloFAS v4 + EONET) · Edgar Figueira" data-seo-twitter-title="1"/>
+<meta name="twitter:description" content="Atlas de Inundações — monitorização hidrológica global e ibérica em tempo real (NASA EONET, Copernicus EMS / GDACS e caudais GloFAS v4), isoietas de precipitação 72h, hidrogramas e simulador de escoamento e hidráulica de Manning." data-seo-twitter-description="1"/>
+<meta name="twitter:image" content="https://edgarfigueira.github.io/portfolio/assets/me.jpeg" data-seo-twitter-image="1"/>
+<!-- End SEO & social metadata -->
+</head>
+<body>
+<a class="skip-link" data-i18n="skip" href="#main"></a>
+<header class="site-header">
+<nav aria-label="Navegação principal" class="navbar" data-i18n-aria="nav_primary">
+<a class="brand" href="index.html"><span class="brand-mark" data-profile-mark="1">EF</span><span data-profile-name="1">Edgar Figueira</span></a>
+<div class="nav-links" id="navLinks">
+<a data-i18n="nav_home" href="index.html"></a><a data-i18n="nav_works" href="works.html"></a><a data-i18n="nav_research" href="research.html"></a><a aria-current="page" data-i18n="nav_lab" href="lab.html"></a><a data-i18n="nav_atlas" href="atlas.html"></a><a data-i18n="nav_mobility" href="mobility.html"></a><a data-i18n="nav_training" href="training.html"></a><a data-i18n="nav_cv" href="cv.html"></a><a data-i18n="nav_contact" href="contact.html"></a>
+</div>
+<div class="nav-actions">
+<select aria-label="Selecionar idioma" class="lang-select" data-i18n-aria="language_select" id="languageSelect">
+<option value="pt">PT</option>
+<option value="es">ES</option>
+<option value="en">EN</option>
+<option value="de">DE</option>
+<option value="fr">FR</option>
+<option value="it">IT</option>
+<option value="no">NO</option>
+<option value="zh">中文</option></select><button class="icon-btn" data-i18n-aria="theme" id="themeToggle">◐</button><button aria-expanded="false" class="icon-btn menu-btn" data-i18n-aria="menu" id="menuToggle">☰</button>
+</div>
+</nav>
+</header>
+<main id="main">
+<section class="page-hero">
+<div class="shell eq-shell">
+<nav aria-label="Lab" class="lab-subnav">
+<a class="lab-subnav-back" href="lab.html">← <span data-i18n="nav_lab">Lab</span></a>
+<span aria-hidden="true" class="lab-subnav-sep">/</span>
+<div class="lab-subnav-tabs">
+<a data-i18n="nav_terms" href="terminology.html"></a>
+<a data-i18n="nav_ptable" href="periodic-table.html"></a>
+<a data-i18n="nav_earthquakes" href="earthquakes.html"></a>
+<a data-i18n="nav_volcanoes" href="volcanoes.html"></a>
+<a data-i18n="nav_tsunamis" href="tsunamis.html"></a>
+<a data-i18n="nav_cyclones" href="cyclones.html"></a>
+<a aria-current="page" data-i18n="nav_floods" href="floods.html"></a>
+</div>
+</nav>
+<div class="kicker" data-i18n="fld_kicker">Hidrologia · Riscos Hidrogeomorfológicos · Cartografia WebGIS</div>
+<h1 data-i18n="lab_fld_title">Atlas de Inundações</h1>
+<p data-i18n="fld_intro">Observatório hidrológico global e ibérico que integra alertas em tempo real (NASA EONET, Copernicus EMS / GDACS e estações fluviais GloFAS v4), isoietas de precipitação acumulada 72h, arquivo histórico de grandes cheias (Lisboa 1967, Madeira 2010, DANA Valência 2024, Tejo, Douro) e simulador de escoamento e hidráulica de Manning.</p>
+</div>
+</section>
+
+<section class="section eq-page-section">
+<div class="shell eq-shell">
+<div class="eq-scope">
+<div id="eq-stage">
+  <div id="map" role="application" aria-label="Mapa interativo do Atlas de Inundações e monitorização hidrológica global"></div>
+
+  <!-- Floating Compact Masthead inside #eq-stage -->
+  <header class="masthead">
+    <div class="brand-group">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.8C9 7.2 6.5 10.2 6.5 13.5a5.5 5.5 0 0 0 11 0c0-3.3-2.5-6.3-5.5-10.7z" />
+          <path d="M3 19.5c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h2 class="brand-title" data-f-i18n="brand_title">Atlas de Inundações</h2>
+        <span id="brand-subtitle" class="brand-subtitle" data-f-i18n="brand_sub_live">NASA EONET + Copernicus EMS + GloFAS v4 · Tempo real</span>
+      </div>
+    </div>
+
+    <div class="masthead-actions">
+      <div class="mode-switcher" role="group" data-f-i18n-aria="mode_switcher_aria" aria-label="Modo de exploração">
+        <button id="mode-live-btn" type="button" class="mode-switch-btn" data-mode="live" aria-pressed="true" data-f-i18n="mode_live_short">Atual</button>
+        <button id="mode-hist-btn" type="button" class="mode-switch-btn" data-mode="historical" aria-pressed="false" data-f-i18n="mode_hist_short">Histórico</button>
+      </div>
+
+      <button id="count-pill-btn" type="button" class="count-pill" data-f-i18n-title="count_pill_title" title="Eventos visíveis / total" aria-live="polite">
+        <span class="count-pill-dot" aria-hidden="true"></span>
+        <span id="count-pill-text">—</span>
+      </button>
+
+      <select id="lang-select" class="lang-select" data-f-i18n-aria="lang_select_aria" aria-label="Selecionar idioma">
+        <option value="pt">PT</option>
+        <option value="es">ES</option>
+        <option value="en">EN</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="it">IT</option>
+        <option value="no">NO</option>
+        <option value="zh">中文</option>
+      </select>
+
+      <button id="theme-toggle-btn" type="button" class="btn-icon-header" title="Modo escuro" aria-label="Mudar para modo escuro" aria-pressed="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
+      <button id="eq-fullscreen-btn" type="button" class="btn-icon-header" data-f-i18n-title="fullscreen_toggle" data-f-i18n-aria="fullscreen_toggle" title="Ecrã inteiro / Vista enquadrada" aria-label="Alternar ecrã inteiro" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+
+      <button id="panel-toggle-btn" type="button" class="btn-panel-toggle" aria-controls="control-sheet" aria-expanded="false" data-f-i18n-aria="controls_aria" aria-label="Abrir ou fechar painel de controlos">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="14" y2="17" />
+        </svg>
+        <span class="btn-panel-toggle-label" data-f-i18n="controls_label">Controlos</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Cartographic HUD -->
+  <div class="carto-hud">
+    <div class="north-badge" data-f-i18n-title="north_title" data-f-i18n-aria="north_title" title="Norte geográfico" aria-label="Norte geográfico">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2L16.5 13L12 10.6L7.5 13L12 2Z" fill="#ea580c" />
+        <path d="M12 22L7.5 13L12 15.2L16.5 13L12 22Z" fill="#94a3b8" opacity="0.6" />
+      </svg>
+    </div>
+    <div id="scale-slot"></div>
+    <div id="coords-readout" class="coords-readout" data-f-i18n-aria="coords_aria" aria-label="Coordenadas WGS 84">32.00° N, 8.00° W</div>
+    <div id="observatory-ticker" class="observatory-ticker" hidden></div>
+  </div>
+
+  <!-- Floating Map Toolbar -->
+  <nav class="map-tools">
+    <div class="map-tools-group map-tools-zoom">
+      <button id="zoom-in-btn" type="button" class="map-tool-btn" data-f-i18n-title="zoom_in" data-f-i18n-aria="zoom_in" title="Aproximar" aria-label="Aproximar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+      <button id="zoom-out-btn" type="button" class="map-tool-btn" data-f-i18n-title="zoom_out" data-f-i18n-aria="zoom_out" title="Afastar" aria-label="Afastar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+    </div>
+
+    <button id="reset-view-btn" type="button" class="map-tool-btn" data-f-i18n-title="reset_view" data-f-i18n-aria="reset_view" title="Repor vista global" aria-label="Repor vista global">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3.6 9h16.8M3.6 15h16.8" />
+        <path d="M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18" />
+      </svg>
+    </button>
+
+    <button id="locate-me-button" type="button" class="map-tool-btn" data-f-i18n-title="geolocation_toggle" data-f-i18n-aria="geolocation" title="Geolocalização" aria-label="Geolocalização" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        <circle cx="12" cy="12" r="7" />
+      </svg>
+    </button>
+
+    <button id="alerts-btn" type="button" class="map-tool-btn" data-f-i18n-title="alerts_title" data-f-i18n-aria="alerts_title" title="Alertas de cheias" aria-label="Alertas de cheias" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+      <span class="alert-bell-dot" aria-hidden="true"></span>
+      <span id="alerts-unread-badge" class="alert-unread-badge" hidden>0</span>
+    </button>
+
+    <button id="observatory-live-btn" type="button" class="map-tool-btn" data-f-i18n-title="obs_live_toggle" data-f-i18n-aria="obs_live_toggle" title="Modo Observatório em Direto (60s)" aria-label="Modo Observatório em Direto" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+        <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+      </svg>
+    </button>
+
+    <button id="observatory-sound-btn" type="button" class="map-tool-btn" data-f-i18n-title="obs_sound_toggle" data-f-i18n-aria="obs_sound_toggle" title="Som de alerta hidrológico" aria-label="Som de alerta hidrológico" aria-pressed="false" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      </svg>
+    </button>
+
+    <button id="share-view-btn" type="button" class="map-tool-btn" data-f-i18n-title="share_view" data-f-i18n-aria="share_view" title="Copiar link da vista" aria-label="Copiar link da vista">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </svg>
+    </button>
+
+    <button id="tutorial-restart-btn" type="button" class="map-tool-btn" data-f-i18n-title="tutorial_start_aria" data-f-i18n-aria="tutorial_start_aria" title="Iniciar ou reiniciar tutorial guiado" aria-label="Iniciar ou reiniciar tutorial guiado">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+        <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Backdrop Scrim -->
+  <div id="sheet-scrim" class="sheet-scrim" aria-hidden="true"></div>
+
+  <!-- Unified Responsive Control Panel -->
+  <aside id="control-sheet" class="control-sheet" data-snap="closed">
+    <div id="sheet-handle" class="sheet-handle-zone" aria-hidden="true">
+      <span class="sheet-handle-bar"></span>
+    </div>
+    <div class="sheet-header">
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn" role="tab" data-tab="list" aria-selected="true">
+          <span data-f-i18n="tab_list">Lista</span>
+          <span id="list-tab-badge" class="tab-count-pill" hidden>0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" data-tab="filters" data-f-i18n="tab_filters" aria-selected="false">Filtros</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="layers" data-f-i18n="tab_layers" aria-selected="false">Camadas</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="legend" data-f-i18n="tab_legend" aria-selected="false">Legenda</button>
+      </div>
+      <button id="sheet-close-btn" type="button" class="sheet-close-btn" data-f-i18n-aria="close_panel" aria-label="Fechar painel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- TAB 1: Searchable & Sortable Flood List -->
+      <section class="tab-panel is-active" data-panel="list" role="tabpanel">
+        <div class="list-toolbar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+            </svg>
+            <input id="fld-list-search" type="search" class="search-input" data-f-i18n-placeholder="list_search_placeholder" placeholder="Pesquisar cheia, bacia, EMSR ou ano…" autocomplete="off" />
+            <button id="fld-list-search-clear" type="button" class="search-clear-btn" data-f-i18n-aria="list_clear_search" aria-label="Limpar pesquisa" hidden>×</button>
+          </div>
+          <div id="fld-list-sort" class="sort-pill-row" role="group">
+            <button type="button" class="sort-pill-btn" data-sort="severity" aria-pressed="true" data-f-i18n="list_sort_severity">Severidade</button>
+            <button type="button" class="sort-pill-btn" data-sort="discharge" aria-pressed="false" data-f-i18n="list_sort_discharge">Caudal</button>
+            <button type="button" class="sort-pill-btn" data-sort="recent" aria-pressed="false" data-f-i18n="list_sort_recent">Recentes</button>
+            <button type="button" class="sort-pill-btn" data-sort="distance" aria-pressed="false" data-f-i18n="list_sort_distance">Próximos</button>
+          </div>
+          <p id="fld-list-gps-hint" class="source-breakdown" data-f-i18n="list_gps_hint" hidden>Ativa o GPS para ordenar por distância e calcular propagação para estações próximas.</p>
+        </div>
+        <div id="fld-list-items" class="quake-list-items"></div>
+      </section>
+
+      <!-- TAB 2: Filters (1:1 Orange-Active Design) -->
+      <section class="tab-panel" data-panel="filters" role="tabpanel">
+        <div id="live-filters-wrap">
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-f-i18n="source_heading">Fonte de dados</h3>
+              <div class="section-actions">
+                <button id="focus-iberia-btn" type="button" class="link-btn" data-f-i18n="focus_iberia">Enquadrar Portugal / Ibéria</button>
+              </div>
+            </div>
+            <div id="fld-source-group" class="period-group"></div>
+            <p id="fld-source-breakdown" class="source-breakdown" aria-live="polite"></p>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-f-i18n="tier_heading">Período de retorno (GloFAS / EMS)</h3>
+              <div class="section-actions">
+                <button id="tier-select-all" type="button" class="link-btn" data-f-i18n="tier_all">Todos</button>
+                <button id="tier-select-severe" type="button" class="link-btn" data-f-i18n="tier_severe">Severas (RP 20y+)</button>
+              </div>
+            </div>
+            <div id="fld-tier-grid" class="mag-grid"></div>
+          </div>
+        </div>
+
+        <div id="historical-filters-wrap" hidden>
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-f-i18n="hist_source_heading">Fonte do arquivo</h3>
+              <div class="section-actions">
+                <button id="focus-iberia-hist-btn" type="button" class="link-btn" data-f-i18n="focus_iberia">Enquadrar Portugal / Ibéria</button>
+              </div>
+            </div>
+            <div id="fld-hist-source-group" class="period-group"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-f-i18n="hist_region_heading">Região hidrográfica</h3>
+            </div>
+            <div id="fld-region-group" class="period-group"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <h3 class="section-title" data-f-i18n="hist_cause_heading">Mecanismo de cheia</h3>
+            </div>
+            <div id="fld-cause-group" class="period-group"></div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="feed-status-row">
+            <span id="feed-status-text" data-f-i18n="feed_loading">A carregar dados hidrológicos…</span>
+            <button id="refresh-feed-btn" type="button" class="btn-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" /><polyline points="21 3 21 8 16 8" />
+              </svg>
+              <span data-f-i18n="feed_refresh">Atualizar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Basemaps & Thematic Layers -->
+      <section class="tab-panel" data-panel="layers" role="tabpanel">
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-f-i18n="basemap_heading">Mapa base</h3>
+          </div>
+          <div id="basemap-grid" class="basemap-grid"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-f-i18n="overlays_heading">Camadas temáticas</h3>
+          </div>
+          <div id="overlay-list" class="layer-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Legend & Export -->
+      <section class="tab-panel" data-panel="legend" role="tabpanel">
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-f-i18n="legend_heading">Simbologia cartográfica</h3>
+          </div>
+          <div id="carto-legend-container" class="panel-section"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h3 class="section-title" data-f-i18n="io_heading">Exportar dados visíveis</h3>
+          </div>
+          <div class="io-grid">
+            <button id="export-geojson-btn" type="button" class="io-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-f-i18n="export_geojson">GeoJSON</span>
+            </button>
+            <button id="export-csv-btn" type="button" class="io-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-f-i18n="export_csv">CSV</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Unified Dismissible Feature Detail Card with Hydrograph, Flood-Wave Animation & Runoff / Manning Simulator -->
+  <article id="detail-card" class="detail-card" aria-hidden="true">
+    <div class="detail-header">
+      <div id="detail-mag-badge" class="detail-mag-badge">
+        <span id="detail-mag-prefix" class="detail-mag-prefix">RP</span>
+        <span id="detail-mag-value" class="detail-mag-value">—</span>
+      </div>
+      <div class="detail-title-wrap">
+        <h3 id="detail-place" class="detail-place">—</h3>
+        <div id="detail-time-rel" class="detail-time-rel">—</div>
+      </div>
+      <button id="detail-close-btn" type="button" class="detail-close-btn" data-f-i18n-aria="close_details" aria-label="Fechar detalhes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="detail-card-body">
+      <div class="detail-pills-row">
+        <div id="detail-status-pill" class="status-pill">—</div>
+        <span id="detail-source-pill" class="status-pill status-pill--info" hidden>GloFAS</span>
+      </div>
+      <div class="detail-metrics">
+        <div class="metric-box">
+          <span id="detail-metric1-label" class="metric-label">Caudal de ponta</span>
+          <span id="detail-metric1-val" class="metric-val">—</span>
+          <span id="detail-metric1-sub" class="metric-sub">—</span>
+        </div>
+        <div class="metric-box">
+          <span id="detail-metric2-label" class="metric-label">Precipitação / Área</span>
+          <span id="detail-metric2-val" class="metric-val">—</span>
+          <span id="detail-metric2-sub" class="metric-sub">—</span>
+        </div>
+      </div>
+
+      <!-- GloFAS 28-Day Observed+Forecast Hydrograph for River Gauge Details -->
+      <div id="detail-gauge-hydro" class="fld-hydro-wrap" hidden></div>
+
+      <!-- Hydrograph, Animated Flood Wave & Catchment Runoff / Manning Hydraulics Simulator -->
+      <div id="detail-sim-box" class="fld-calc-box" hidden>
+        <div class="fld-calc-head">
+          <span class="fld-calc-title" data-f-i18n="sim_title">Hidrograma e simulador de cheia (Racional + Manning)</span>
+        </div>
+        <div class="detail-tsunami-controls">
+          <button id="detail-sim-btn" type="button" class="btn-secondary detail-tsunami-btn" data-f-i18n="sim_start">Animar onda de cheia</button>
+          <span id="detail-sim-clock" class="mono detail-tsunami-clock"></span>
+        </div>
+        <div id="fld-hydro-wrap" class="fld-hydro-wrap" hidden></div>
+        <div id="fld-presets" class="fld-presets" role="group"></div>
+        <div class="fld-slider-row">
+          <label class="fld-slider-label" for="fld-rain-slider"><span data-f-i18n="calc_rain">Intensidade de chuva (I)</span><strong id="fld-rain-val">45 mm/h</strong></label>
+          <input id="fld-rain-slider" type="range" min="10" max="150" step="5" value="45" />
+        </div>
+        <div class="fld-slider-row">
+          <label class="fld-slider-label" for="fld-area-slider"><span data-f-i18n="calc_area">Área da bacia (A)</span><strong id="fld-area-val">180 km²</strong></label>
+          <input id="fld-area-slider" type="range" min="10" max="2500" step="10" value="180" />
+        </div>
+        <div class="fld-slider-row">
+          <label class="fld-slider-label" for="fld-slope-slider"><span data-f-i18n="calc_slope">Declive do canal (S)</span><strong id="fld-slope-val">1.2 %</strong></label>
+          <input id="fld-slope-slider" type="range" min="0.1" max="8.0" step="0.1" value="1.2" />
+        </div>
+        <div id="fld-physics-grid" class="fld-physics-grid"></div>
+        <div id="fld-gauge-list" class="fld-gauge-list"></div>
+        <p class="detail-tsunami-note" data-f-i18n="sim_note">Modelo hidrológico parametrizado (Fórmula Racional, Manning e Kirpich). Toca numa estação fluvial para traçar a propagação cinemática no mapa.</p>
+      </div>
+
+      <ul id="detail-meta-list" class="detail-meta-list"></ul>
+      <button id="detail-methodology-btn" type="button" class="detail-method-link" data-f-i18n="detail_how_calc">Como funciona? Ver metodologia, equações e fontes →</button>
+      <div id="detail-actions" class="detail-actions">
+        <button id="detail-recenter-btn" type="button" class="btn-secondary" data-f-i18n="detail_recenter">Centrar evento</button>
+        <a id="detail-source-link" class="detail-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+        <a id="detail-alt-link" class="btn-secondary detail-alt-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+    </div>
+  </article>
+
+  <!-- Non-blocking ARIA Live Toast Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Entry Mode Selector (Live vs Historical) -->
+  <div id="mode-entry-overlay" class="mode-entry-overlay" role="dialog" aria-modal="true" aria-labelledby="mode-entry-title">
+    <div class="mode-entry-dialog">
+      <div class="mode-entry-header">
+        <h2 id="mode-entry-title" data-f-i18n="mode_entry_title">Escolher modo do Atlas de Inundações</h2>
+        <p data-f-i18n="mode_entry_sub">Alterna entre vigilância hidrológica global em tempo real (EONET, Copernicus EMS, GloFAS v4 e isoietas 72h) e o arquivo histórico de grandes cheias ibéricas e mundiais. Podes mudar a qualquer momento.</p>
+      </div>
+      <div class="mode-entry-grid">
+        <button id="entry-choose-live" type="button" class="mode-entry-card">
+          <span class="mode-entry-badge mode-entry-badge--live" data-f-i18n="mode_live_badge">TEMPO REAL</span>
+          <strong class="mode-entry-name" data-f-i18n="mode_live_title">Monitorização Atual</strong>
+          <span class="mode-entry-desc" data-f-i18n="mode_live_desc">Eventos ativos NASA EONET (floods), ativações Copernicus EMS / GDACS, estações fluviais GloFAS v4 (hidrograma 28 dias) e isoietas de chuva 72h.</span>
+        </button>
+        <button id="entry-choose-hist" type="button" class="mode-entry-card">
+          <span class="mode-entry-badge mode-entry-badge--hist" data-f-i18n="mode_hist_badge">ARQUIVO EMS · IBÉRIA</span>
+          <strong class="mode-entry-name" data-f-i18n="mode_hist_title">Exploração Histórica</strong>
+          <span class="mode-entry-desc" data-f-i18n="mode_hist_desc">26 cheias emblemáticas e ativações de satélite (Lisboa 1967, Madeira 2010, DANA Valência 2024, Tejo 1979, Douro 1909, Ahr 2021, Rio Grande do Sul 2024) + arquivo EONET.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scientific Methodology, Hydrology Equations & Sources Modal -->
+<div id="methodology-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+<section id="methodology-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="methodology-title" aria-hidden="true">
+  <div class="modal-header">
+    <h2 id="methodology-title" class="modal-title" data-f-i18n="method_title">Metodologia hidrológica, equações e fontes</h2>
+    <button id="methodology-close-btn" type="button" class="detail-close-btn" data-f-i18n-aria="close_panel" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+  <div id="methodology-body" class="modal-body"></div>
+</section>
+
+<!-- Flood Alerts, Auto-Updates, Sound & 7-Day Traceback History Modal -->
+<div id="alerts-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+<section id="alerts-modal" class="modal-dialog alerts-modal" role="dialog" aria-modal="true" aria-labelledby="alerts-modal-title" aria-hidden="true">
+  <div class="modal-header">
+    <div>
+      <h2 id="alerts-modal-title" class="modal-title" data-f-i18n="alerts_title">Alertas de cheias</h2>
+      <p class="alerts-modal-sub" data-f-i18n="alerts_subtitle">Notificações para cheias NASA EONET, ativações Copernicus EMS / GDACS e anomalias fluviais GloFAS v4, som 3× e histórico de 7 dias</p>
+    </div>
+    <button id="alerts-close-btn" type="button" class="detail-close-btn" data-f-i18n-aria="close_panel" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+  <div class="alerts-tabs-bar" role="tablist">
+    <button type="button" class="alerts-tab-btn" role="tab" data-alert-tab="history" aria-selected="false">
+      <span data-f-i18n="alerts_tab_history">Histórico</span>
+      <span id="alerts-hist-tab-badge" class="alerts-tab-badge" hidden>0</span>
+    </button>
+    <button type="button" class="alerts-tab-btn" role="tab" data-alert-tab="settings" aria-selected="true">
+      <span data-f-i18n="alerts_tab_settings">Configurações</span>
+    </button>
+  </div>
+  <div class="modal-body alerts-modal-body">
+    <div class="alerts-tab-panel" data-alert-panel="history" role="tabpanel" hidden>
+      <div class="alerts-history-toolbar">
+        <span id="alerts-history-summary" class="alerts-history-summary">Sem alertas registados</span>
+        <button id="alerts-history-clear-btn" type="button" class="link-btn" data-f-i18n="alerts_hist_clear_btn" hidden>Limpar</button>
+      </div>
+      <div id="alerts-history-list" class="alerts-history-list"></div>
+    </div>
+
+    <div class="alerts-tab-panel" data-alert-panel="settings" role="tabpanel">
+      <label class="alerts-switch-card" for="alerts-enable-toggle">
+        <div class="alerts-switch-copy">
+          <div class="alerts-switch-title-row">
+            <strong data-f-i18n="alerts_enable_label">Notificações de cheias e anomalias fluviais</strong>
+            <span id="alerts-status-pill" class="status-pill">Inativo</span>
+          </div>
+          <span class="alerts-switch-sub" data-f-i18n="alerts_enable_sub">Deteta novas inundações EONET, ativações Copernicus EMS e caudais GloFAS acima do período de retorno.</span>
+        </div>
+        <span class="alerts-toggle-wrap">
+          <input id="alerts-enable-toggle" type="checkbox" class="alerts-toggle-input" />
+          <span class="alerts-toggle-track" aria-hidden="true"></span>
+        </span>
+      </label>
+
+      <div class="alerts-sound-card">
+        <label class="alerts-sound-label" for="alerts-sound-toggle">
+          <strong data-f-i18n="alerts_sound_label">Som de notificação</strong>
+          <span class="alerts-switch-sub" data-f-i18n="alerts_sound_sub">Toque harmónico 3× escalado pelo período de retorno hidrológico.</span>
+        </label>
+        <div class="alerts-sound-controls">
+          <button id="alerts-sound-test-btn" type="button" class="btn-secondary alerts-sound-preview" data-f-i18n="alerts_sound_preview_btn">Ouvir</button>
+          <label class="alerts-toggle-wrap" for="alerts-sound-toggle">
+            <input id="alerts-sound-toggle" type="checkbox" class="alerts-toggle-input" checked />
+            <span class="alerts-toggle-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="alerts-perm-banner" class="alerts-perm-banner" hidden>
+        <span data-f-i18n="alerts_perm_banner_web">As notificações do sistema estão bloqueadas no navegador — continuas a receber alertas visuais, histórico e som na página.</span>
+        <button id="alerts-perm-btn" type="button" class="btn-secondary alerts-perm-btn" data-f-i18n="alerts_perm_open_settings" hidden>Ativar notificações</button>
+      </div>
+
+      <div class="alerts-section">
+        <span class="alerts-label" data-f-i18n="alerts_min_level_heading">Severidade mínima</span>
+        <div id="alerts-level-group" class="alerts-chip-grid" role="group" data-f-i18n-aria="alerts_min_level_heading" aria-label="Severidade mínima"></div>
+      </div>
+
+      <div class="alerts-section">
+        <span class="alerts-label" data-f-i18n="alerts_sources_heading">Fornecedores</span>
+        <div id="alerts-source-group" class="alerts-source-group" role="group" data-f-i18n-aria="alerts_sources_heading" aria-label="Fornecedores"></div>
+      </div>
+
+      <div class="alerts-section">
+        <span class="alerts-label" data-f-i18n="alerts_zone_heading">Zona de monitorização</span>
+        <div id="alerts-zone-mode-group" class="alerts-seg-group" role="group" data-f-i18n-aria="alerts_zone_heading" aria-label="Zona de monitorização">
+          <button type="button" class="alerts-pill-btn" data-alert-zone="global" aria-pressed="true" data-f-i18n="alerts_zone_global">Global</button>
+          <button type="button" class="alerts-pill-btn" data-alert-zone="radius" aria-pressed="false" data-f-i18n="alerts_zone_radius">Raio local</button>
+        </div>
+
+        <div id="alerts-radius-box" class="alerts-zone-card" hidden>
+          <div id="alerts-radius-group" class="alerts-chip-grid alerts-chip-grid--4" role="group" data-f-i18n-aria="alerts_radius_aria" aria-label="Raio em quilómetros"></div>
+          <div class="alerts-zone-ref">
+            <span class="alerts-zone-ref-label" data-f-i18n="alerts_zone_ref_label">Ponto de referência</span>
+            <span id="alerts-zone-location-text" class="mono alerts-zone-coords">—</span>
+          </div>
+          <div class="alerts-zone-actions">
+            <button id="alerts-zone-gps-btn" type="button" class="btn-secondary alerts-zone-btn" data-f-i18n="alerts_zone_use_gps">Usar o meu GPS</button>
+            <button id="alerts-zone-center-btn" type="button" class="btn-secondary alerts-zone-btn" data-f-i18n="alerts_zone_use_map">Usar centro do mapa</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alerts-section">
+        <span class="alerts-label" data-f-i18n="alerts_interval_heading">Atualização automática</span>
+        <div id="alerts-interval-group" class="alerts-seg-group" role="group" data-f-i18n-aria="alerts_interval_heading" aria-label="Atualização automática"></div>
+      </div>
+
+      <div class="alerts-footer-actions">
+        <button id="alerts-check-now-btn" type="button" class="btn-secondary" data-f-i18n="alerts_check_now_btn">Verificar agora</button>
+        <button id="alerts-test-btn" type="button" class="btn-primary-eq" data-f-i18n="alerts_test_btn">Enviar teste</button>
+      </div>
+
+      <div class="alerts-meta-footer">
+        <span id="alerts-last-check" class="mono alerts-last-check"></span>
+        <p class="alerts-meta-note" data-f-i18n="alerts_bg_note_web_parity">As atualizações e notificações funcionam enquanto este separador estiver aberto (mesmo em segundo plano) e ficam guardadas durante 7 dias no Histórico.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Guided Tutorial Overlay -->
+<div id="tutorial-root" class="tutorial-root" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-hidden="true" hidden>
+  <div id="tutorial-spotlight" class="tutorial-spotlight" hidden></div>
+  <div class="tutorial-backdrop" aria-hidden="true"></div>
+  <div id="tutorial-card" class="tutorial-card">
+    <div class="tutorial-card-head">
+      <span id="tutorial-step-badge" class="tutorial-step-badge">Passo 1 de 4</span>
+      <button id="tutorial-skip-btn" type="button" class="tutorial-skip-btn" data-f-i18n="tut_skip">Saltar</button>
+    </div>
+    <h3 id="tutorial-title" class="tutorial-title"></h3>
+    <p id="tutorial-desc" class="tutorial-desc"></p>
+    <div class="tutorial-footer">
+      <div id="tutorial-dots" class="tutorial-dots" aria-hidden="true"></div>
+      <div class="tutorial-nav-btns">
+        <button id="tutorial-prev-btn" type="button" class="btn-secondary" data-f-i18n="tut_prev">Anterior</button>
+        <button id="tutorial-next-btn" type="button" class="tutorial-btn-primary" data-f-i18n="tut_next">Seguinte</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="shell eq-shell footer-row">
+<span><span data-i18n="footer"></span> · <span data-current-year=""></span></span>
+<div class="footer-links">
+<a data-i18n="nav_contact" href="contact.html"></a><a data-profile-link="orcid" href="https://orcid.org/0000-0001-9567-1648" rel="noopener" target="_blank">ORCID</a><a data-profile-link="researchgate" href="https://www.researchgate.net/profile/Edgar-Figueira-2" rel="noopener" target="_blank">ResearchGate</a><a data-profile-link="googleScholar" href="https://scholar.google.com/citations?user=lm7kI1sAAAAJ&amp;hl=pt-PT&amp;oi=ao" rel="noopener" target="_blank">Google Scholar</a><a data-profile-link="cegot" href="https://cegot.pt/pt/membros/edgar-junceiro-ramos-carneiro-figueira" rel="noopener" target="_blank">CEGOT</a>
+</div>
+</div>
+</footer>
+<script src="js/data-loader.js"></script>
+<script src="js/app.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="js/floods/main.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c82ca2b2e62241f3a16d0745ad8053ce"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
