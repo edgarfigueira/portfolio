@@ -1,0 +1,466 @@
+/* Global Cyclone & Storm Observatory extensions on top of css/earthquakes.css
+ * Strict 1:1 visual parity with earthquakes.html, volcanoes.html, and tsunamis.html:
+ * - Same orange active filter chips, 4-tab Lista panel, left-aligned .quake-row-btn rows
+ * - Same Layer switches, opacity sliders, color swatches + picker + Auto
+ * - Same Basemap-adaptive Cartographic Legend (.legend-card + proportional SVG + ramp)
+ * - Same Bell unread badge & 7-day Alert Traceback modal
+ */
+
+#eq-stage .cyc-marker-wrap {
+  background: transparent;
+  border: 0;
+}
+
+#eq-stage .cyc-marker-svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.38));
+  transition: transform 160ms ease;
+}
+
+#eq-stage .cyc-marker-wrap:hover .cyc-marker-svg,
+#eq-stage .cyc-marker-wrap.is-selected .cyc-marker-svg {
+  transform: scale(1.25);
+}
+
+#eq-stage .cyc-pulse-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  border: 2px solid #dc2626;
+  animation: eqPulseRing 2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+#eq-stage .cyc-station-wrap {
+  background: transparent;
+  border: 0;
+}
+
+#eq-stage .cyc-station-svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  transition: transform 140ms ease;
+}
+
+#eq-stage .cyc-station-wrap:hover .cyc-station-svg {
+  transform: scale(1.28);
+}
+
+/* Saffir–Simpson status pills */
+#eq-stage .cyc-cat-pill--CAT5 {
+  background: rgba(190, 18, 60, 0.16);
+  color: #be123c;
+}
+
+html[data-theme="dark"] #eq-stage .cyc-cat-pill--CAT5 {
+  background: rgba(251, 113, 133, 0.18);
+  color: #fb7185;
+}
+
+#eq-stage .cyc-cat-pill--CAT4 {
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
+}
+
+#eq-stage .cyc-cat-pill--CAT3 {
+  background: rgba(234, 88, 12, 0.15);
+  color: #ea580c;
+}
+
+#eq-stage .cyc-cat-pill--CAT2,
+#eq-stage .cyc-cat-pill--CAT1 {
+  background: var(--status-warn-soft);
+  color: var(--status-warn);
+}
+
+#eq-stage .cyc-cat-pill--TS {
+  background: var(--status-info-soft);
+  color: var(--status-info);
+}
+
+#eq-stage .cyc-cat-pill--TD,
+#eq-stage .cyc-cat-pill--EX {
+  background: rgba(100, 116, 139, 0.16);
+  color: var(--ink-secondary);
+}
+
+/* Cyclone badge inside shared .quake-row-mag list & history cards */
+.eq-scope .cyc-row-badge {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1;
+}
+
+.eq-scope .cyc-row-badge-top {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+}
+
+.eq-scope .cyc-row-badge-val {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+/* Legend swatches for Saffir–Simpson scale & reference layers */
+.eq-scope .cyc-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.eq-scope .cyc-swatch--station {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.eq-scope .cyc-scale-label {
+  min-width: 52px;
+  font-size: 11px;
+  color: var(--ink-primary);
+  flex-shrink: 0;
+}
+
+/* Single-column full-width Saffir–Simpson tier chips: zero horizontal overflow in all 8 languages */
+.eq-scope #cyc-tier-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.eq-scope #cyc-tier-grid .mag-chip {
+  min-height: 40px;
+  padding: 7px 11px;
+}
+
+/* Clean symmetrical responsive grids for Live & Historical cyclone filters */
+.eq-scope #cyc-source-group,
+.eq-scope #cyc-basin-group,
+.eq-scope #cyc-cat-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #cyc-source-group .period-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 8px;
+}
+
+.eq-scope .cyc-source-sub {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.78;
+  font-family: var(--font-mono);
+}
+
+.eq-scope #cyc-basin-group .period-btn:first-child,
+.eq-scope #cyc-basin-group .period-btn:nth-child(2),
+.eq-scope #cyc-cat-group .period-btn:first-child {
+  grid-column: 1 / -1;
+  min-height: 36px;
+}
+
+.eq-scope #cyc-hist-source-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #cyc-hist-source-group .period-btn,
+.eq-scope #cyc-basin-group .period-btn,
+.eq-scope #cyc-cat-group .period-btn {
+  padding: 7px 6px;
+  font-size: 12px;
+}
+
+.eq-scope #cyc-wind-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope #cyc-wind-group .period-btn {
+  padding: 8px 5px;
+  font-size: 11.5px;
+}
+
+/* 4-column sort pill row on Lista tab */
+.eq-scope #cyc-list-sort {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.eq-scope #cyc-list-sort .sort-pill-btn {
+  padding: 6px 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Interactive Trajectory Simulator, Wind–Pressure Profile & Cyclone Physics Calculator */
+.eq-scope .cyc-calc-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.eq-scope .cyc-calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eq-scope .cyc-calc-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* Dual Wind–Pressure Temporal Profile Sparkline */
+.eq-scope .cyc-spark-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-panel-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.eq-scope .cyc-spark-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: 10px;
+  color: var(--ink-tertiary);
+}
+
+.eq-scope .cyc-spark-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.eq-scope .cyc-spark-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.eq-scope .cyc-spark-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.eq-scope .cyc-spark-svg {
+  display: block;
+  width: 100%;
+  height: 62px;
+}
+
+/* SST Ocean Presets */
+.eq-scope .cyc-sst-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.eq-scope .cyc-sst-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel-solid);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 5px 2px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.eq-scope .cyc-sst-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.eq-scope .cyc-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.eq-scope .cyc-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.eq-scope .cyc-slider-label strong {
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+}
+
+.eq-scope .cyc-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  touch-action: pan-x;
+}
+
+.eq-scope .cyc-physics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eq-scope .cyc-physics-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-panel-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.eq-scope .cyc-physics-stat span {
+  font-size: 10px;
+  color: var(--ink-tertiary);
+}
+
+.eq-scope .cyc-physics-stat strong {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--ink-primary);
+}
+
+.eq-scope .cyc-cpa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.eq-scope .cyc-cpa-head {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+  margin-bottom: 2px;
+}
+
+.eq-scope .cyc-cpa-row {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: var(--surface-panel-solid);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.eq-scope .cyc-cpa-row:hover,
+.eq-scope .cyc-cpa-row.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink-primary);
+}
+
+.eq-scope .cyc-cpa-row strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+/* Wind-ring & live vortex labels on map (strict pass-through so pan/zoom never blocks) */
+#eq-stage .cyc-ring-label {
+  background: rgba(15, 23, 42, 0.84);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+
+#eq-stage .cyc-ring-marker {
+  background: transparent;
+  border: 0;
+  pointer-events: none !important;
+}
+
+#eq-stage .leaflet-simPane-pane,
+#eq-stage .leaflet-simPane-pane *,
+#eq-stage .leaflet-rayPane-pane,
+#eq-stage .leaflet-rayPane-pane *,
+#eq-stage .leaflet-windPane-pane,
+#eq-stage .leaflet-windPane-pane * {
+  pointer-events: none !important;
+}
+
+@media (max-width: 400px) {
+  .eq-scope #cyc-hist-source-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eq-scope #cyc-hist-source-group .period-btn:first-child {
+    grid-column: 1 / -1;
+    min-height: 36px;
+  }
+  .eq-scope #cyc-wind-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eq-scope .cyc-sst-presets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -3254,5 +3254,93 @@
     "it": "Atlante Globale degli Tsunami in tempo reale (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) e archivio storico (NOAA NCEI + Atlantico Nord) — simulatore TTT, Legge di Green e boe DART®.",
     "no": "Globalt sanntids tsunamiatlas (NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet) og historisk arkiv (NOAA NCEI + Nord-Atlanteren) — TTT-simulator, Greens lov og DART®-bøyer.",
     "zh": "全球实时海啸图集（NOAA NWS/PTWC + USGS + EMSC/IPMA/GeoNet）与历史档案（NOAA NCEI + 北大西洋）——TTT 传播模拟、格林定律、DART® 浮标与板块构造。"
+  },
+  {
+    "key": "nav_cyclones",
+    "pt": "Ciclones",
+    "en": "Cyclones",
+    "es": "Ciclones",
+    "de": "Zyklone",
+    "fr": "Cyclones",
+    "it": "Cicloni",
+    "no": "Sykloner",
+    "zh": "气旋"
+  },
+  {
+    "key": "lab_cyc_badge",
+    "pt": "WebGIS · Tempo Real & IBTrACS",
+    "en": "WebGIS · Live & IBTrACS",
+    "es": "WebGIS · Tiempo Real e IBTrACS",
+    "de": "WebGIS · Echtzeit & IBTrACS",
+    "fr": "WebGIS · Temps Réel & IBTrACS",
+    "it": "WebGIS · Tempo Reale & IBTrACS",
+    "no": "WebGIS · Sanntid & IBTrACS",
+    "zh": "WebGIS · 实时与 IBTrACS"
+  },
+  {
+    "key": "lab_cyc_title",
+    "pt": "Observatório de Ciclones e Furacões",
+    "en": "Global Cyclone & Hurricane Observatory",
+    "es": "Observatorio de Ciclones y Huracanes",
+    "de": "Globales Zyklon- und Hurrikan-Observatorium",
+    "fr": "Observatoire des Cyclones et Ouragans",
+    "it": "Osservatorio di Cicloni e Uragani",
+    "no": "Globalt Syklon- og Orkanobservatorium",
+    "zh": "全球气旋与飓风观测台"
+  },
+  {
+    "key": "lab_cyc_desc",
+    "pt": "Trajetórias animadas de furacões, tufões e tempestades atlânticas (NOAA IBTrACS, NHC e NASA EONET) com relevância direta para os Açores e Madeira, escala Saffir–Simpson, campos de vento R34/R64 e simulador termodinâmico SST.",
+    "en": "Animated tracks of hurricanes, typhoons, and Atlantic storms (NOAA IBTrACS, NHC, and NASA EONET) with direct relevance to the Azores and Madeira, Saffir–Simpson scale, R34/R64 wind fields, and SST thermodynamic simulator.",
+    "es": "Trayectorias animadas de huracanes, tifones y borrascas atlánticas (NOAA IBTrACS, NHC y NASA EONET) con relevancia directa para Azores y Madeira, escala Saffir–Simpson, campos de viento R34/R64 y simulador TSM.",
+    "de": "Animierte Zugbahnen von Hurrikanen, Taifunen und Atlantikstürmen (NOAA IBTrACS, NHC und NASA EONET) mit direktem Bezug zu Azoren und Madeira, Saffir-Simpson-Skala, R34/R64-Windfeldern und SST-Simulator.",
+    "fr": "Trajectoires animées d'ouragans, typhons et tempêtes atlantiques (NOAA IBTrACS, NHC et NASA EONET) pertinentes pour les Açores et Madère, échelle Saffir–Simpson, champs de vent R34/R64 et simulateur SST.",
+    "it": "Traiettorie animate di uragani, tifoni e tempeste atlantiche (NOAA IBTrACS, NHC e NASA EONET) rilevanti per Azzorre e Madeira, scala Saffir–Simpson, campi di vento R34/R64 e simulatore SST.",
+    "no": "Animerte baner for orkaner, tyfoner og atlantiske stormer (NOAA IBTrACS, NHC og NASA EONET) med direkte relevans for Asorene og Madeira, Saffir–Simpson-skala, R34/R64-vindfelt og SST-simulator.",
+    "zh": "飓风、台风与大西洋风暴动态路径（NOAA IBTrACS、NHC 与 NASA EONET），聚焦亚速尔与马德拉群岛，内置萨菲尔–辛普森等级、R34/R64 风圈结构与海温热力学模拟器。"
+  },
+  {
+    "key": "cyc_kicker",
+    "pt": "Meteorologia · Climatologia Atlântica · Cartografia WebGIS",
+    "en": "Meteorology · Atlantic Climatology · WebGIS Cartography",
+    "es": "Meteorología · Climatología Atlántica · Cartografía WebGIS",
+    "de": "Meteorologie · Atlantik-Klimatologie · WebGIS-Kartografie",
+    "fr": "Météorologie · Climatologie Atlantique · Cartographie WebGIS",
+    "it": "Meteorologia · Climatologia Atlantica · Cartografia WebGIS",
+    "no": "Meteorologi · Atlantisk klimatologi · WebGIS-kartografi",
+    "zh": "气象学 · 大西洋气候学 · WebGIS 制图"
+  },
+  {
+    "key": "cyc_intro",
+    "pt": "Monitorização em tempo real (NASA EONET, NOAA NHC/NWS e vigilância sinótica nos Açores, Madeira e Lisboa) e arquivo histórico global NOAA IBTrACS com trajetórias animadas, escala Saffir–Simpson, campos de vento R34/R50/R64 e simulador termodinâmico SST.",
+    "en": "Real-time storm monitoring (NASA EONET, NOAA NHC/NWS, and live synoptic stations across the Azores, Madeira, and Lisbon) alongside the global NOAA IBTrACS archive with animated tracks, Saffir–Simpson scale, R34/R50/R64 wind fields, and an SST thermodynamic simulator.",
+    "es": "Monitorización en tiempo real (NASA EONET, NOAA NHC/NWS y estaciones sinópticas en Azores, Madeira y Lisboa) junto al archivo histórico global NOAA IBTrACS con trayectorias animadas, escala Saffir–Simpson, campos de viento R34/R50/R64 y simulador TSM.",
+    "de": "Echtzeit-Sturmüberwachung (NASA EONET, NOAA NHC/NWS sowie synoptische Stationen auf den Azoren, Madeira und in Lissabon) kombiniert mit dem globalen NOAA-IBTrACS-Archiv samt animierten Zugbahnen, Saffir-Simpson-Skala, R34/R50/R64-Windfeldern und SST-Simulator.",
+    "fr": "Suivi en temps réel (NASA EONET, NOAA NHC/NWS et veille synoptique aux Açores, à Madère et à Lisbonne) et archive historique mondiale NOAA IBTrACS avec trajectoires animées, échelle Saffir–Simpson, champs de vent R34/R50/R64 et simulateur SST.",
+    "it": "Monitoraggio in tempo reale (NASA EONET, NOAA NHC/NWS e stazioni sinottiche su Azzorre, Madeira e Lisbona) insieme all'archivio storico globale NOAA IBTrACS con traiettorie animate, scala Saffir–Simpson, campi di vento R34/R50/R64 e simulatore SST.",
+    "no": "Sanntidsovervåking av stormer (NASA EONET, NOAA NHC/NWS og synoptiske stasjoner på Asorene, Madeira og i Lisboa) samt det globale NOAA IBTrACS-arkivet med animerte baner, Saffir–Simpson-skala, R34/R50/R64-vindfelt og SST-simulator.",
+    "zh": "结合实时风暴监测（NASA EONET、NOAA NHC/NWS 及亚速尔、马德拉与里斯本实时气象站）与 NOAA IBTrACS 全球历史档案，提供动态路径回放、萨菲尔–辛普森等级、R34/R50/R64 风圈与海温热力学模拟。"
+  },
+  {
+    "key": "cyc_meta_title",
+    "pt": "Observatório Global de Ciclones (NOAA IBTrACS + NHC + EONET) · Edgar Figueira",
+    "en": "Global Cyclone Observatory (NOAA IBTrACS + NHC + EONET) · Edgar Figueira",
+    "es": "Observatorio Global de Ciclones (NOAA IBTrACS + NHC + EONET) · Edgar Figueira",
+    "de": "Globales Zyklon-Observatorium (NOAA IBTrACS + NHC + EONET) · Edgar Figueira",
+    "fr": "Observatoire Global des Cyclones (NOAA IBTrACS + NHC + EONET) · Edgar Figueira",
+    "it": "Osservatorio Globale dei Cicloni (NOAA IBTrACS + NHC + EONET) · Edgar Figueira",
+    "no": "Globalt Syklonobservatorium (NOAA IBTrACS + NHC + EONET) · Edgar Figueira",
+    "zh": "全球气旋观测台 (NOAA IBTrACS + NHC + EONET) · Edgar Figueira"
+  },
+  {
+    "key": "cyc_meta_description",
+    "pt": "Observatório Global de Ciclones, Furacões e Tempestades Atlânticas — trajetórias animadas NOAA IBTrACS (Açores, Madeira e Portugal), NASA EONET, NOAA NHC, escala Saffir–Simpson, perfil vento–pressão e simulador SST.",
+    "en": "Global Cyclone, Hurricane & Atlantic Storm Observatory — animated NOAA IBTrACS tracks (Azores, Madeira & Portugal), NASA EONET, NOAA NHC, Saffir–Simpson scale, wind–pressure profile, and SST simulator.",
+    "es": "Observatorio Global de Ciclones, Huracanes y Tormentas Atlánticas — trayectorias animadas NOAA IBTrACS (Azores, Madeira y Portugal), NASA EONET, NOAA NHC, escala Saffir–Simpson y simulador TSM.",
+    "de": "Globales Zyklon-, Hurrikan- und Atlantiksturm-Observatorium — animierte NOAA-IBTrACS-Zugbahnen (Azoren, Madeira & Portugal), NASA EONET, NOAA NHC, Saffir-Simpson-Skala und SST-Simulator.",
+    "fr": "Observatoire Global des Cyclones, Ouragans et Tempêtes Atlantiques — trajectoires animées NOAA IBTrACS (Açores, Madère & Portugal), NASA EONET, NOAA NHC, échelle Saffir–Simpson et simulateur SST.",
+    "it": "Osservatorio Globale di Cicloni, Uragani e Tempeste Atlantiche — traiettorie animate NOAA IBTrACS (Azzorre, Madeira e Portogallo), NASA EONET, NOAA NHC, scala Saffir–Simpson e simulatore SST.",
+    "no": "Globalt syklon-, orkan- og atlanterhavsstorm-observatorium — animerte NOAA IBTrACS-baner (Asorene, Madeira og Portugal), NASA EONET, NOAA NHC, Saffir–Simpson-skala og SST-simulator.",
+    "zh": "全球气旋、飓风与大西洋风暴观测台——NOAA IBTrACS 动态路径（亚速尔、马德拉与葡萄牙）、NASA EONET、NOAA NHC、萨菲尔–辛普森等级与海温模拟器。"
   }
 ]
